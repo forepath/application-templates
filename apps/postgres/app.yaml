@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: postgres
+title: PostgreSQL
+summary:
+  en: The relational database. Other applications of the service can use it.
+  de: Die relationale Datenbank. Andere Anwendungen des Dienstes können sie nutzen.
+categories: [database]
+license: PostgreSQL
+homepage: https://www.postgresql.org/
+source: https://git.postgresql.org/gitweb/?p=postgresql.git
+publisher: PostgreSQL Global Development Group (template by forepath)
+icon: icon.svg

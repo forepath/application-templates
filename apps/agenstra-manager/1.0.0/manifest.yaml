@@ -1,0 +1,67 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: agenstra-manager
+version: 1.0.0
+appVersion: "6.1.1"
+releaseNotes:
+  en: Agenstra Worker (manager API) 6.1 with gVisor sandboxes, behind the shared ingress.
+  de: Agenstra Worker (Manager-API) 6.1 mit gVisor-Sandboxen, hinter dem gemeinsamen Ingress.
+resources:
+  minMemoryMb: 4096
+  minCpus: 2
+  minDiskGb: 40
+requires:
+  host: [gvisor]
+http:
+  - name: web
+    service: api
+    port: 3000
+    label: { en: Worker API, de: Worker-API }
+dependencies:
+  - name: postgres
+    app: postgres
+    version: ">=1.0.0 <2.0.0"
+    label: PostgreSQL
+    bundled: { services: [postgres], volumes: [postgres_data] }
+    provides:
+      HOST: { bundled: "postgres", app: "${app.outputs.HOST}" }
+      PORT: { bundled: "5432", app: "${app.outputs.PORT}" }
+      USER: { bundled: "postgres", app: "${app.outputs.USER}" }
+      PASSWORD: { bundled: "${env.BUNDLED_DB_PASSWORD}", app: "${app.outputs.PASSWORD}" }
+      DATABASE: { bundled: "postgres", app: "${app.outputs.DATABASE}" }
+env:
+  - key: STATIC_API_KEY
+    label: { en: API key (for the controller), de: API-Schlüssel (für den Controller) }
+    secret: true
+    required: true
+    generate: { length: 48, charset: alnum }
+  - { key: SMTP_HOST, label: { en: SMTP server, de: SMTP-Server }, type: hostname, editable: advanced }
+  - { key: SMTP_PORT, label: { en: SMTP port, de: SMTP-Port }, type: integer, default: "587", editable: advanced }
+  - { key: SMTP_USER, label: { en: SMTP user, de: SMTP-Benutzer }, editable: advanced }
+  - { key: SMTP_PASSWORD, label: { en: SMTP password, de: SMTP-Passwort }, secret: true, editable: advanced }
+  - { key: EMAIL_FROM, label: { en: Sender address, de: Absenderadresse }, type: email, default: "noreply@${http.web.fqdn}", editable: advanced }
+  - key: GIT_REPOSITORY_URL
+    label: { en: Git repository of the agents (optional), de: Git-Repository der Agenten (optional) }
+    type: url
+  - { key: GIT_USERNAME, label: { en: Git user, de: Git-Benutzer }, editable: advanced }
+  - { key: GIT_TOKEN, label: { en: Git token, de: Git-Token }, secret: true, editable: advanced }
+  - { key: ENCRYPTION_KEY, secret: true, generate: { length: 43, charset: base64url } }
+  - { key: JWT_SECRET, secret: true, generate: { length: 64, charset: hex } }
+  - { key: AGENT_CONTEXT_TOKEN_SECRET, secret: true, generate: { length: 43, charset: base64url } }
+  - { key: BUNDLED_DB_PASSWORD, secret: true, generate: { length: 32, charset: alnum } }
+  - { key: DB_HOST, value: "${dep.postgres.HOST}" }
+  - { key: DB_PORT, value: "${dep.postgres.PORT}" }
+  - { key: DB_USERNAME, value: "${dep.postgres.USER}" }
+  - { key: DB_PASSWORD, value: "${dep.postgres.PASSWORD}" }
+  - { key: DB_DATABASE, value: "${dep.postgres.DATABASE}" }
+  - { key: AGENT_DOCKER_NETWORK, value: "${install.project}_default" }
+  - { key: MANAGER_INTERNAL_URL, value: "http://${host.api}:3000/api" }
+outputs:
+  - { key: URL, label: { en: Worker endpoint, de: Worker-Endpunkt }, value: "${http.web.url}" }
+  - { key: API_KEY, label: { en: API key, de: API-Schlüssel }, value: "${env.STATIC_API_KEY}", secret: true }
+updates:
+  from: ">=1.0.0"
+exceptions:
+  - rule: docker-socket
+    service: api
+    reason: The worker starts every agent in its own gVisor-sandboxed container through the Docker API.

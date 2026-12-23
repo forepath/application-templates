@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: agenstra-manager
+title: Agenstra Worker
+summary:
+  en: Runs Agenstra AI agents in sandboxed containers (gVisor). Connect it to an Agenstra Controller.
+  de: Führt KI-Agenten von Agenstra in abgeschotteten Containern (gVisor) aus. Verbinden Sie ihn mit einem Agenstra Controller.
+categories: [ai, developer-tools]
+license: MIT
+homepage: https://agenstra.com/
+source: https://github.com/forepath/one
+publisher: forepath
+icon: icon.svg

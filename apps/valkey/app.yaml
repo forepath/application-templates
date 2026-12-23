@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: valkey
+title: Valkey
+summary:
+  en: In-memory key-value store (cache, queues). Compatible with Redis clients.
+  de: In-Memory-Key-Value-Store (Cache, Queues). Kompatibel mit Redis-Clients.
+categories: [database, cache]
+license: BSD-3-Clause
+homepage: https://valkey.io/
+source: https://github.com/valkey-io/valkey
+publisher: Valkey (Linux Foundation, template by forepath)
+icon: icon.svg

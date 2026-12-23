@@ -1,0 +1,17 @@
+{
+  "name": "application-templates",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Templates of the Decabill Application Store",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build-index": "node scripts/build-index.mjs",
+    "sign": "node scripts/sign-index.mjs",
+    "verify": "node scripts/verify-index.mjs",
+    "keygen": "node scripts/keygen.mjs"
+  },
+  "dependencies": {
+    "yaml": "2.9.1"
+  }
+}

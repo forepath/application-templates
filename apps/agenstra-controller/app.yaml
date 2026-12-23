@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: agenstra-controller
+title: Agenstra Controller
+summary:
+  en: Control plane and console of Agenstra AI agents (tickets, knowledge, deployments). Connect Agenstra workers to it.
+  de: Steuerung und Konsole der KI-Agenten von Agenstra (Tickets, Wissen, Deployments). Verbinden Sie Agenstra-Worker damit.
+categories: [ai, developer-tools]
+license: MIT
+homepage: https://agenstra.com/
+source: https://github.com/forepath/one
+publisher: forepath
+icon: icon.svg

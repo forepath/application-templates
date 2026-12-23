@@ -1,0 +1,14 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: traefik
+role: ingress
+title: Traefik (shared ingress)
+summary:
+  en: Reverse proxy of a service. Publishes applications over HTTPS with Let's Encrypt certificates.
+  de: Reverse Proxy eines Dienstes. Veröffentlicht Anwendungen über HTTPS mit Let's-Encrypt-Zertifikaten.
+categories: [networking]
+license: MIT
+homepage: https://traefik.io/traefik/
+source: https://github.com/traefik/traefik
+publisher: Traefik Labs (template by forepath)
+icon: icon.svg

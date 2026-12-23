@@ -1,0 +1,6 @@
+# Versions withdrawn by the publisher. Decabill hides them and flags installations of them.
+# takedowns:
+#   - app: example
+#     versions: ["1.0.0"]   # or "*"
+#     reason: Security issue in the bundled image (CVE-...)
+takedowns: []

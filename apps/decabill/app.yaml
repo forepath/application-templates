@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: decabill
+title: Decabill
+summary:
+  en: Billing, invoicing and service provisioning for subscriptions, projects and offers.
+  de: Abrechnung, Rechnungsstellung und Bereitstellung von Diensten für Abos, Projekte und Angebote.
+categories: [business, billing]
+license: MIT
+homepage: https://decabill.com/
+source: https://github.com/forepath/one
+publisher: forepath
+icon: icon.svg

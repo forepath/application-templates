@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: uptime-kuma
+title: Uptime Kuma
+summary:
+  en: Self-hosted monitoring of websites, APIs and servers with status pages and notifications.
+  de: Selbst gehostetes Monitoring von Websites, APIs und Servern mit Statusseiten und Benachrichtigungen.
+categories: [monitoring]
+license: MIT
+homepage: https://uptime.kuma.pet/
+source: https://github.com/louislam/uptime-kuma
+publisher: Louis Lam (template by forepath)
+icon: icon.svg

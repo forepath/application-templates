@@ -1,0 +1,61 @@
+name: Index
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/**'
+      - 'repository.yaml'
+      - 'takedowns.yaml'
+      - 'scripts/**'
+
+permissions:
+  contents: write
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci || npm install
+      - name: Refuse private keys
+        run: |
+          if grep -rl "PRIVATE KEY" --include='*' . --exclude-dir=node_modules --exclude-dir=.git; then
+            echo "Private keys must not be committed"; exit 1
+          fi
+      - name: Build the index
+        run: npm run build-index
+      - name: Compose files are valid
+        run: |
+          for file in apps/*/*/compose.yaml; do
+            docker compose -f "$file" config -q --no-interpolate || { echo "Invalid: $file"; exit 1; }
+          done
+
+  publish:
+    needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci || npm install
+      - run: npm run build-index
+      - name: Sign
+        env:
+          APP_TEMPLATES_SIGNING_KEY: ${{ secrets.APP_TEMPLATES_SIGNING_KEY }}
+        run: npm run sign
+      - run: npm run verify
+      - name: Commit the signed index
+        run: |
+          git config user.name "decabill-templates-bot"
+          git config user.email "templates-bot@users.noreply.github.com"
+          git add index.yaml index.yaml.sig
+          git diff --cached --quiet || git commit -m "chore: signed index [skip ci]"
+          git push

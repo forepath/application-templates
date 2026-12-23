@@ -1,0 +1,119 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: decabill
+version: 1.0.0
+appVersion: "6.1.1"
+releaseNotes:
+  en: Decabill 6.1 (API, worker, scheduler, console) behind the shared ingress. PostgreSQL, Valkey and OpenSearch are included or taken from installed applications.
+  de: Decabill 6.1 (API, Worker, Scheduler, Konsole) hinter dem gemeinsamen Ingress. PostgreSQL, Valkey und OpenSearch sind enthalten oder kommen aus installierten Anwendungen.
+resources:
+  minMemoryMb: 3072
+  minCpus: 2
+  minDiskGb: 20
+requires:
+  host: [vm-max-map-count]
+http:
+  - name: web
+    service: nginx
+    port: 80
+    label: { en: Console, de: Konsole }
+dependencies:
+  - name: postgres
+    app: postgres
+    version: ">=1.0.0 <2.0.0"
+    label: PostgreSQL
+    bundled: { services: [postgres], volumes: [postgres_data] }
+    provides:
+      HOST: { bundled: "postgres", app: "${app.outputs.HOST}" }
+      PORT: { bundled: "5432", app: "${app.outputs.PORT}" }
+      USER: { bundled: "postgres", app: "${app.outputs.USER}" }
+      PASSWORD: { bundled: "${env.BUNDLED_DB_PASSWORD}", app: "${app.outputs.PASSWORD}" }
+      DATABASE: { bundled: "postgres", app: "${app.outputs.DATABASE}" }
+  - name: valkey
+    app: valkey
+    version: ">=1.0.0 <2.0.0"
+    label: Valkey
+    bundled: { services: [valkey], volumes: [valkey_data] }
+    provides:
+      HOST: { bundled: "valkey", app: "${app.outputs.HOST}" }
+      PORT: { bundled: "6379", app: "${app.outputs.PORT}" }
+      PASSWORD: { bundled: "${env.BUNDLED_VALKEY_PASSWORD}", app: "${app.outputs.PASSWORD}" }
+env:
+  # ---- customer settings ----
+  - key: AUTHENTICATION_METHOD
+    label: { en: Sign-in, de: Anmeldung }
+    type: enum
+    default: users
+    options:
+      - { value: users, label: { en: Users with password and 2FA, de: Benutzer mit Passwort und 2FA } }
+      - { value: api-key, label: { en: Static API key, de: Statischer API-Schlüssel } }
+  - key: DISABLE_SIGNUP
+    label: { en: Disable self sign-up, de: Selbstregistrierung deaktivieren }
+    description:
+      en: Turn on after the first administrator account exists.
+      de: Einschalten, sobald das erste Administratorkonto existiert.
+    type: boolean
+    default: "false"
+  - key: STATIC_API_KEY
+    label: { en: API key, de: API-Schlüssel }
+    secret: true
+    generate: { length: 48, charset: alnum }
+    when: { key: AUTHENTICATION_METHOD, equals: api-key }
+  - key: SMTP_HOST
+    label: { en: SMTP server, de: SMTP-Server }
+    type: hostname
+  - key: SMTP_PORT
+    label: { en: SMTP port, de: SMTP-Port }
+    type: integer
+    default: "587"
+    min: 1
+    max: 65535
+  - key: SMTP_USER
+    label: { en: SMTP user, de: SMTP-Benutzer }
+  - key: SMTP_PASSWORD
+    label: { en: SMTP password, de: SMTP-Passwort }
+    secret: true
+  - key: EMAIL_FROM
+    label: { en: Sender address, de: Absenderadresse }
+    type: email
+    default: "noreply@${http.web.fqdn}"
+  - key: BILLING_ISSUER_COUNTRY
+    label: { en: Country of the issuer (ISO code), de: Land des Ausstellers (ISO-Code) }
+    default: DE
+    pattern: "[A-Z]{2}"
+    editable: advanced
+  - key: HETZNER_API_TOKEN
+    label: { en: Hetzner Cloud API token, de: Hetzner-Cloud-API-Token }
+    description: { en: Only to provision servers from Decabill., de: Nur um aus Decabill Server bereitzustellen. }
+    secret: true
+    editable: advanced
+  - key: DIGITALOCEAN_API_TOKEN
+    label: { en: DigitalOcean API token, de: DigitalOcean-API-Token }
+    secret: true
+    editable: advanced
+  # ---- generated ----
+  - { key: ENCRYPTION_KEY, secret: true, generate: { length: 43, charset: base64url } }
+  - { key: JWT_SECRET, secret: true, generate: { length: 64, charset: hex } }
+  - { key: BILLING_FILE_SIGNING_SECRET, secret: true, generate: { length: 64, charset: hex } }
+  - { key: BUNDLED_DB_PASSWORD, secret: true, generate: { length: 32, charset: alnum } }
+  - { key: BUNDLED_VALKEY_PASSWORD, secret: true, generate: { length: 32, charset: alnum } }
+  # ---- derived ----
+  - { key: PUBLIC_HOST, value: "${http.web.fqdn}" }
+  - { key: PUBLIC_URL, value: "${http.web.url}" }
+  - { key: DB_HOST, value: "${dep.postgres.HOST}" }
+  - { key: DB_PORT, value: "${dep.postgres.PORT}" }
+  - { key: DB_USERNAME, value: "${dep.postgres.USER}" }
+  - { key: DB_PASSWORD, value: "${dep.postgres.PASSWORD}" }
+  - { key: DB_DATABASE, value: "${dep.postgres.DATABASE}" }
+  - { key: VALKEY_HOST, value: "${dep.valkey.HOST}" }
+  - { key: VALKEY_PORT, value: "${dep.valkey.PORT}" }
+  - { key: VALKEY_PASSWORD, value: "${dep.valkey.PASSWORD}" }
+  - { key: CONSOLE_AUTH_TYPE, value: "${env.AUTHENTICATION_METHOD}" }
+  - { key: API_HOST, value: "${host.api}" }
+  - { key: CONSOLE_HOST, value: "${host.console}" }
+outputs:
+  - { key: URL, label: { en: Console, de: Konsole }, value: "${http.web.url}" }
+  - { key: API_URL, label: { en: REST API, de: REST-API }, value: "${http.web.url}/api" }
+  - { key: API_KEY, label: { en: API key, de: API-Schlüssel }, value: "${env.STATIC_API_KEY}", secret: true }
+updates:
+  from: ">=1.0.0"

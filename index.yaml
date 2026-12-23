@@ -1,0 +1,168 @@
+apiVersion: apps.decabill.io/v1
+kind: RepositoryIndex
+repository:
+  name: official
+  title:
+    en: Decabill official templates
+    de: Offizielle Decabill-Vorlagen
+generatedAt: 2026-12-23T06:36:42.287Z
+apps:
+  - name: agenstra-controller
+    title: Agenstra Controller
+    summary:
+      en: Control plane and console of Agenstra AI agents (tickets, knowledge, deployments). Connect Agenstra workers to it.
+      de: Steuerung und Konsole der KI-Agenten von Agenstra (Tickets, Wissen, Deployments). Verbinden Sie Agenstra-Worker damit.
+    categories:
+      - ai
+      - developer-tools
+    license: MIT
+    homepage: https://agenstra.com/
+    source: https://github.com/forepath/one
+    publisher: forepath
+    role: app
+    icon: 3176616d40f669cf8e5331d46a8451e5df058c40271e0ad4e236cc5eed4f6a07
+    versions:
+      - version: 1.0.0
+        appVersion: 6.1.1
+        channel: stable
+        files:
+          README.de.md: 61e1a7dd2319471f95c6992239ada71567111ed3db058b1f6b7a6d6823c32a50
+          README.md: bacc6af60dbe39518292c23ae5990dd903bf3c367deab93d35504475a256b377
+          compose.yaml: 1a7e61c372d6b20f114ff6e69d3d5ade3ac064c3e73c988a5846113b707bca03
+          manifest.yaml: f384c3c4bd07c33b02770d02a2013e595d7d6648625fd3228038dd604a4596b5
+  - name: agenstra-manager
+    title: Agenstra Worker
+    summary:
+      en: Runs Agenstra AI agents in sandboxed containers (gVisor). Connect it to an Agenstra Controller.
+      de: Führt KI-Agenten von Agenstra in abgeschotteten Containern (gVisor) aus. Verbinden Sie ihn mit einem Agenstra Controller.
+    categories:
+      - ai
+      - developer-tools
+    license: MIT
+    homepage: https://agenstra.com/
+    source: https://github.com/forepath/one
+    publisher: forepath
+    role: app
+    icon: 5aa596097f52c65f6e5c58fb9852a877b21253656065c650bf4fb99676f52c12
+    versions:
+      - version: 1.0.0
+        appVersion: 6.1.1
+        channel: stable
+        files:
+          README.de.md: dad6ba3f3e1a55429a28eae63eea1f96ab89fa0362391c10c9d58f34d8178192
+          README.md: 28c5d24d508c4d7a5b6fdabd530ce84f2629e173bc44fc9dafd82a8fe40abd89
+          compose.yaml: 247c5c37775e671e59c3d0d994efe2ebfcdabf8db398614f832c0964b1c2854f
+          manifest.yaml: c7d7265d36d819b4e2d8db5c312a204a3ba560dabfe4f6dfc139c28270f4b3f1
+  - name: decabill
+    title: Decabill
+    summary:
+      en: Billing, invoicing and service provisioning for subscriptions, projects and offers.
+      de: Abrechnung, Rechnungsstellung und Bereitstellung von Diensten für Abos, Projekte und Angebote.
+    categories:
+      - business
+      - billing
+    license: MIT
+    homepage: https://decabill.com/
+    source: https://github.com/forepath/one
+    publisher: forepath
+    role: app
+    icon: 800433782025c6247dd014da88b10068161bb8514fee2e5b85114ed4accd269c
+    versions:
+      - version: 1.0.0
+        appVersion: 6.1.1
+        channel: stable
+        files:
+          README.de.md: 0e631ea6ef7f9a008cd04954d720d7e8c6783baf51d5804fabfba4ff4778450b
+          README.md: 34cb5e6005b7d63ef55aea3021371438b030026a0a3e8054123ecb4cb42e690f
+          compose.yaml: f023c5fe167a15ee6114441190bc58e9ca2da2b4d89e4ea9f628bdd2230430f6
+          manifest.yaml: 4b40e93459b9c1f2234c760441f526ad070dfb53e0908cd97c315a2fdc066104
+  - name: postgres
+    title: PostgreSQL
+    summary:
+      en: The relational database. Other applications of the service can use it.
+      de: Die relationale Datenbank. Andere Anwendungen des Dienstes können sie nutzen.
+    categories:
+      - database
+    license: PostgreSQL
+    homepage: https://www.postgresql.org/
+    source: https://git.postgresql.org/gitweb/?p=postgresql.git
+    publisher: PostgreSQL Global Development Group (template by forepath)
+    role: app
+    icon: 1a8d0dfe762cf7df0ab173c7ebdf3d6819e58925f6c6e615dc1b96404a79de8f
+    versions:
+      - version: 1.0.0
+        appVersion: "17.12"
+        channel: stable
+        files:
+          README.de.md: 356e8620224bead8bbb313b280ef49fe2a4ccc7bad823a1ffa5192036766ef69
+          README.md: db3eeb48798316a67d98f1a452d4b77214a2120a114c4d44b29ca2ba405b2e3f
+          compose.yaml: 3e43592894a74fc1f2cd697771c9918af89d682df2dfc43a7104c45f511b5a6a
+          manifest.yaml: 6f86a16d98c490614522a24722668613d226a9e95d4f103ab2151aa4255b03ef
+  - name: traefik
+    title: Traefik (shared ingress)
+    summary:
+      en: Reverse proxy of a service. Publishes applications over HTTPS with Let's Encrypt certificates.
+      de: Reverse Proxy eines Dienstes. Veröffentlicht Anwendungen über HTTPS mit Let's-Encrypt-Zertifikaten.
+    categories:
+      - networking
+    license: MIT
+    homepage: https://traefik.io/traefik/
+    source: https://github.com/traefik/traefik
+    publisher: Traefik Labs (template by forepath)
+    role: ingress
+    icon: c59174b3affd815f4657953978e40db06b5b59645f4197f8afbf946afa8f2eee
+    versions:
+      - version: 1.0.0
+        appVersion: 3.8.3
+        channel: stable
+        files:
+          README.de.md: 31c652915690e8843d1e16daa4491d46f5968dbcb1ad29d00b06ba58e8dc81cf
+          README.md: b474b2c6574dbbdcad3dfcdf8734cdd506e40ba844a4c35ca83512b5e368d3cd
+          compose.yaml: 3ebd327adc711e5661b3dbbda6f039e9518936fb65a217f047237322f29fd643
+          manifest.yaml: acf1d3913f511ba7a2de42a727a9e46a9d80b6c9dabb724b71423fd30ff7cba7
+  - name: uptime-kuma
+    title: Uptime Kuma
+    summary:
+      en: Self-hosted monitoring of websites, APIs and servers with status pages and notifications.
+      de: Selbst gehostetes Monitoring von Websites, APIs und Servern mit Statusseiten und Benachrichtigungen.
+    categories:
+      - monitoring
+    license: MIT
+    homepage: https://uptime.kuma.pet/
+    source: https://github.com/louislam/uptime-kuma
+    publisher: Louis Lam (template by forepath)
+    role: app
+    icon: beb89ab68c59a590bf711f7f2e2a635015990712f35ebf22fb18012d6b48b445
+    versions:
+      - version: 1.0.0
+        appVersion: 2.5.13
+        channel: stable
+        files:
+          README.de.md: dcfb29344ae7c213c0e533b1a9181f005333fd01d456e5f46fc2432f3ced5d1f
+          README.md: a33282dd1a7ea76d59028d8b63c0bf57cc8a921635cc31cde3dfc00226df3af9
+          compose.yaml: 4fb70b79ff77434b276529380ad27a0560322c7676e62b169ad36908ffbb699e
+          manifest.yaml: 4106d7d3c06bff50c2d809d0e974245a80a178d8abbe6d7994ede72cf3d26536
+  - name: valkey
+    title: Valkey
+    summary:
+      en: In-memory key-value store (cache, queues). Compatible with Redis clients.
+      de: In-Memory-Key-Value-Store (Cache, Queues). Kompatibel mit Redis-Clients.
+    categories:
+      - database
+      - cache
+    license: BSD-3-Clause
+    homepage: https://valkey.io/
+    source: https://github.com/valkey-io/valkey
+    publisher: Valkey (Linux Foundation, template by forepath)
+    role: app
+    icon: 7655d324131d6b0f15383460363e36ecbfcd76bb77e56802df90dc20b2b304bf
+    versions:
+      - version: 1.0.0
+        appVersion: 9.2.2
+        channel: stable
+        files:
+          README.de.md: eb1350f740e81453731394dfc9e8a267f1af68c3337d732b90c2dd7781c9cdd1
+          README.md: 39de499489e27497aed5a757431ae9e2a366f9a7fa33ba50a1d73f0222be3459
+          compose.yaml: 5ebb202499e4efc3b77a28e0fe38e97560157458c7ce1794ac7f9a46d3aceede
+          manifest.yaml: 3b28f0493af51547c97b16f98be929ea394187ceee407badc7b7cbddfd856563
+takedowns: []

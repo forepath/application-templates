@@ -1,0 +1,15 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: uptime-kuma
+version: 1.0.0
+appVersion: "2.5.13"
+releaseNotes: Uptime Kuma 2.5 with its built-in database.
+resources:
+  minMemoryMb: 256
+http:
+  - name: web
+    service: uptime-kuma
+    port: 3001
+    label: { en: Dashboard, de: Dashboard }
+outputs:
+  - { key: URL, label: { en: Dashboard, de: Dashboard }, value: "${http.web.url}" }

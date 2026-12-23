@@ -1,0 +1,53 @@
+services:
+  postgres:
+    image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${BUNDLED_DB_PASSWORD}
+      POSTGRES_DB: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    image: ghcr.io/forepath/agenstra-manager-api:6.1.1@sha256:59d0c8f1ac925c01cab6b9b31fa53e22d5f4a47bcb709bbbc14c18e867fa193c
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3000"
+      WEBSOCKET_NAMESPACE: socket/agents
+      NODE_ENV: production
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_DATABASE: ${DB_DATABASE}
+      AUTHENTICATION_METHOD: api-key
+      STATIC_API_KEY: ${STATIC_API_KEY}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+      JWT_SECRET: ${JWT_SECRET}
+      AGENT_DOCKER_NETWORK: ${AGENT_DOCKER_NETWORK}
+      AGENT_CONTEXT_MCP_MANAGER_URL: ${MANAGER_INTERNAL_URL}
+      AGENT_CONTEXT_TOKEN_SECRET: ${AGENT_CONTEXT_TOKEN_SECRET}
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_PASSWORD: ${SMTP_PASSWORD}
+      EMAIL_FROM: ${EMAIL_FROM}
+      CORS_ORIGIN: "*"
+      GIT_REPOSITORY_URL: ${GIT_REPOSITORY_URL}
+      GIT_USERNAME: ${GIT_USERNAME}
+      GIT_TOKEN: ${GIT_TOKEN}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data: {}

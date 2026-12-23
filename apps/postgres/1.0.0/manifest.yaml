@@ -1,0 +1,44 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: postgres
+version: 1.0.0
+appVersion: "17.12"
+releaseNotes: PostgreSQL 17 (Alpine).
+resources:
+  minMemoryMb: 256
+env:
+  - key: POSTGRES_DB
+    label: { en: Database, de: Datenbank }
+    default: app
+    required: true
+    pattern: "[a-z_][a-z0-9_]{0,62}"
+  - key: POSTGRES_USER
+    label: { en: User, de: Benutzer }
+    default: app
+    required: true
+    editable: advanced
+    pattern: "[a-z_][a-z0-9_]{0,62}"
+  - key: POSTGRES_PASSWORD
+    label: { en: Password, de: Passwort }
+    secret: true
+    required: true
+    generate: { length: 32, charset: alnum }
+ports:
+  - name: postgres
+    service: postgres
+    target: 5432
+    hostPort: 5432
+    default: private
+    label: PostgreSQL
+    description:
+      en: Keep it private when only applications of this service use the database.
+      de: Privat lassen, wenn nur Anwendungen dieses Dienstes die Datenbank nutzen.
+outputs:
+  - { key: HOST, value: "${host.postgres}" }
+  - { key: PORT, value: "5432" }
+  - { key: DATABASE, value: "${env.POSTGRES_DB}" }
+  - { key: USER, value: "${env.POSTGRES_USER}" }
+  - { key: PASSWORD, value: "${env.POSTGRES_PASSWORD}", secret: true }
+  - key: URL
+    secret: true
+    value: "postgres://${env.POSTGRES_USER}:${env.POSTGRES_PASSWORD}@${host.postgres}:5432/${env.POSTGRES_DB}"

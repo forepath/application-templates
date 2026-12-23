@@ -1,0 +1,8 @@
+apiVersion: apps.decabill.io/v1
+kind: Repository
+name: official
+title:
+  en: Decabill official templates
+  de: Offizielle Decabill-Vorlagen
+homepage: https://github.com/forepath/application-templates
+reportUrl: https://github.com/forepath/application-templates/issues/new

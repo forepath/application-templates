@@ -1,0 +1,34 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: valkey
+version: 1.0.0
+appVersion: "9.2.2"
+releaseNotes: Valkey 9.2 (Alpine) with a password and append-only persistence.
+resources:
+  minMemoryMb: 128
+env:
+  - key: VALKEY_PASSWORD
+    label: { en: Password, de: Passwort }
+    secret: true
+    required: true
+    generate: { length: 32, charset: alnum }
+  - key: APPEND_ONLY
+    label: { en: Persist every write (append-only file), de: Jeden Schreibvorgang speichern (Append-only-Datei) }
+    type: enum
+    default: "yes"
+    editable: advanced
+    options:
+      - { value: "yes", label: { en: "Yes", de: "Ja" } }
+      - { value: "no", label: { en: "No", de: "Nein" } }
+ports:
+  - name: valkey
+    service: valkey
+    target: 6379
+    hostPort: 6379
+    default: private
+    label: Valkey
+outputs:
+  - { key: HOST, value: "${host.valkey}" }
+  - { key: PORT, value: "6379" }
+  - { key: PASSWORD, value: "${env.VALKEY_PASSWORD}", secret: true }
+  - { key: URL, value: "redis://:${env.VALKEY_PASSWORD}@${host.valkey}:6379/0", secret: true }

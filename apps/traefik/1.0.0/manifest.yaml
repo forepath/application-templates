@@ -1,0 +1,40 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: traefik
+version: 1.0.0
+appVersion: "3.8.3"
+releaseNotes: Traefik 3.8 with HTTP to HTTPS redirect, Let's Encrypt (HTTP-01) and Prometheus metrics.
+env:
+  - key: ACME_EMAIL
+    value: "${platform.acmeEmail}"
+  - key: LOG_LEVEL
+    label: { en: Log level, de: Log-Level }
+    type: enum
+    default: WARN
+    editable: advanced
+    options:
+      - { value: ERROR }
+      - { value: WARN }
+      - { value: INFO }
+      - { value: DEBUG }
+ports:
+  - name: http
+    service: traefik
+    target: 80
+    hostPort: 80
+    modes: [public]
+    default: public
+    label: HTTP (redirects to HTTPS, Let's Encrypt challenges)
+  - name: https
+    service: traefik
+    target: 443
+    hostPort: 443
+    modes: [public]
+    default: public
+    label: HTTPS
+networks:
+  attachExternal: false
+exceptions:
+  - rule: docker-socket
+    service: traefik
+    reason: Traefik reads the labels of the store's containers (read-only socket) to route their hostnames.
