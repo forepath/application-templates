@@ -9,6 +9,9 @@ on:
       - 'repository.yaml'
       - 'takedowns.yaml'
       - 'scripts/**'
+      - '.github/workflows/index.yml'
+  # Re-sign by hand, e.g. after rotating the signing key.
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -23,8 +26,9 @@ jobs:
           node-version: 22
       - run: npm ci || npm install
       - name: Refuse private keys
+        # Matches PEM private key headers in tracked files; the pattern itself never matches its own text.
         run: |
-          if grep -rl "PRIVATE KEY" --include='*' . --exclude-dir=node_modules --exclude-dir=.git; then
+          if git grep -lE -e '-----BEGIN ([A-Z0-9]+ )?PRIVATE KEY-----'; then
             echo "Private keys must not be committed"; exit 1
           fi
       - name: Build the index
@@ -37,7 +41,7 @@ jobs:
 
   publish:
     needs: validate
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: production
     steps:
