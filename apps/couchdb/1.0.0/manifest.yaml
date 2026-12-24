@@ -1,0 +1,47 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: couchdb
+version: 1.0.0
+appVersion: "3.5.4"
+releaseNotes: Apache CouchDB 3.5 as a single node with the Fauxton web interface.
+resources:
+  minMemoryMb: 256
+http:
+  - name: api
+    service: couchdb
+    port: 5984
+    hostname: optional
+    label: { en: API and Fauxton, de: API und Fauxton }
+env:
+  - key: COUCHDB_USER
+    label: { en: Administrator, de: Administrator }
+    default: admin
+    required: true
+    editable: advanced
+    pattern: "[A-Za-z0-9_.-]{1,64}"
+  - key: COUCHDB_PASSWORD
+    label: { en: Password, de: Passwort }
+    secret: true
+    required: true
+    generate: { length: 32, charset: alnum }
+  - { key: COUCHDB_SECRET, secret: true, generate: { length: 64, charset: hex } }
+  - { key: COUCHDB_UUID, editable: never, generate: { length: 32, charset: hex } }
+ports:
+  - name: couchdb
+    service: couchdb
+    target: 5984
+    hostPort: 5984
+    default: private
+    label: { en: HTTP API, de: HTTP-API }
+    description:
+      en: Unencrypted. Use the hostname (HTTPS) for clients outside the server.
+      de: Unverschlüsselt. Für Clients außerhalb des Servers den Hostnamen (HTTPS) nutzen.
+outputs:
+  - { key: HOST, value: "${host.couchdb}" }
+  - { key: PORT, value: "5984" }
+  - { key: USER, value: "${env.COUCHDB_USER}" }
+  - { key: PASSWORD, value: "${env.COUCHDB_PASSWORD}", secret: true }
+  - key: URL
+    secret: true
+    value: "http://${env.COUCHDB_USER}:${env.COUCHDB_PASSWORD}@${host.couchdb}:5984"
+  - { key: PUBLIC_URL, label: { en: API (HTTPS), de: API (HTTPS) }, value: "${http.api.url}" }

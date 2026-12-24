@@ -1,0 +1,32 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: influxdb
+version: 1.0.0
+appVersion: "3.12.4"
+releaseNotes: InfluxDB 3.12 Core with local file storage and a generated admin token.
+resources:
+  minMemoryMb: 512
+env:
+  - key: INFLUXDB_TOKEN_SECRET
+    label: { en: Admin token secret, de: Geheimnis des Admin-Tokens }
+    secret: true
+    required: true
+    editable: never
+    generate: { length: 48, charset: base64url }
+  - key: INFLUXDB_ADMIN_TOKEN
+    value: "apiv3_${env.INFLUXDB_TOKEN_SECRET}"
+ports:
+  - name: influxdb
+    service: influxdb
+    target: 8181
+    hostPort: 8181
+    default: private
+    label: InfluxDB (HTTP API)
+    description:
+      en: Keep it private when only applications of this service write and query data.
+      de: Privat lassen, wenn nur Anwendungen dieses Dienstes Daten schreiben und abfragen.
+outputs:
+  - { key: HOST, value: "${host.influxdb}" }
+  - { key: PORT, value: "8181" }
+  - { key: URL, value: "http://${host.influxdb}:8181" }
+  - { key: TOKEN, label: { en: Admin token, de: Admin-Token }, value: "${env.INFLUXDB_ADMIN_TOKEN}", secret: true }

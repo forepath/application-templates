@@ -1,0 +1,51 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: mariadb
+version: 1.0.0
+appVersion: "12.3.4"
+releaseNotes: MariaDB 12.3 LTS (Ubuntu Noble) with automatic upgrades of the data directory.
+resources:
+  minMemoryMb: 512
+env:
+  - key: MARIADB_DATABASE
+    label: { en: Database, de: Datenbank }
+    default: app
+    required: true
+    pattern: "[A-Za-z_][A-Za-z0-9_]{0,63}"
+  - key: MARIADB_USER
+    label: { en: User, de: Benutzer }
+    default: app
+    required: true
+    editable: advanced
+    pattern: "[A-Za-z_][A-Za-z0-9_]{0,79}"
+  - key: MARIADB_PASSWORD
+    label: { en: Password, de: Passwort }
+    secret: true
+    required: true
+    generate: { length: 32, charset: alnum }
+  - key: MARIADB_ROOT_PASSWORD
+    label: { en: Root password, de: Root-Passwort }
+    secret: true
+    required: true
+    editable: advanced
+    generate: { length: 32, charset: alnum }
+ports:
+  - name: mariadb
+    service: mariadb
+    target: 3306
+    hostPort: 3306
+    default: private
+    label: MariaDB
+    description:
+      en: Keep it private when only applications of this service use the database.
+      de: Privat lassen, wenn nur Anwendungen dieses Dienstes die Datenbank nutzen.
+outputs:
+  - { key: HOST, value: "${host.mariadb}" }
+  - { key: PORT, value: "3306" }
+  - { key: DATABASE, value: "${env.MARIADB_DATABASE}" }
+  - { key: USER, value: "${env.MARIADB_USER}" }
+  - { key: PASSWORD, value: "${env.MARIADB_PASSWORD}", secret: true }
+  - { key: ROOT_PASSWORD, label: { en: Root password, de: Root-Passwort }, value: "${env.MARIADB_ROOT_PASSWORD}", secret: true }
+  - key: URL
+    secret: true
+    value: "mysql://${env.MARIADB_USER}:${env.MARIADB_PASSWORD}@${host.mariadb}:3306/${env.MARIADB_DATABASE}"

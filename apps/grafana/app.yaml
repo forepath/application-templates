@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: grafana
+title: Grafana
+summary:
+  en: Dashboards and alerting for metrics, logs and traces from Prometheus, InfluxDB, PostgreSQL and many more sources.
+  de: Dashboards und Alarme für Metriken, Logs und Traces aus Prometheus, InfluxDB, PostgreSQL und vielen weiteren Quellen.
+categories: [monitoring, analytics]
+license: AGPL-3.0-only
+homepage: https://grafana.com/oss/grafana/
+source: https://github.com/grafana/grafana
+publisher: Grafana Labs (template by forepath)
+icon: icon.svg

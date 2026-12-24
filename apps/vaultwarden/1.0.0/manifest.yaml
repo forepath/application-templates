@@ -1,0 +1,32 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: vaultwarden
+version: 1.0.0
+appVersion: "1.38.0"
+releaseNotes: Vaultwarden 1.38 with its built-in database and the admin page.
+resources:
+  minMemoryMb: 128
+http:
+  - name: web
+    service: vaultwarden
+    port: 80
+    label: { en: Web vault, de: Web-Tresor }
+env:
+  - key: SIGNUPS_ALLOWED
+    label: { en: Allow sign-ups, de: Registrierung erlauben }
+    description:
+      en: Create your accounts, then switch this off; invite further users from the admin page.
+      de: Legen Sie Ihre Konten an und schalten Sie dies dann ab; weitere Benutzer laden Sie über die Admin-Seite ein.
+    type: boolean
+    default: "true"
+  - key: ADMIN_TOKEN
+    label: { en: Admin page token, de: Token der Admin-Seite }
+    secret: true
+    required: true
+    editable: advanced
+    generate: { length: 48, charset: alnum }
+  - { key: DOMAIN, value: "${http.web.url}" }
+outputs:
+  - { key: URL, label: { en: Web vault, de: Web-Tresor }, value: "${http.web.url}" }
+  - { key: ADMIN_URL, label: { en: Admin page, de: Admin-Seite }, value: "${http.web.url}/admin" }
+  - { key: ADMIN_TOKEN, label: { en: Admin page token, de: Token der Admin-Seite }, value: "${env.ADMIN_TOKEN}", secret: true }

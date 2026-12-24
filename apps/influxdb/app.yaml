@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: influxdb
+title: InfluxDB
+summary:
+  en: Time series database for metrics, events and sensor data (InfluxDB 3 Core) with a generated admin token.
+  de: Zeitreihendatenbank für Metriken, Ereignisse und Sensordaten (InfluxDB 3 Core) mit erzeugtem Admin-Token.
+categories: [database, monitoring]
+license: Apache-2.0
+homepage: https://www.influxdata.com/products/influxdb/
+source: https://github.com/influxdata/influxdb
+publisher: InfluxData (template by forepath)
+icon: icon.svg

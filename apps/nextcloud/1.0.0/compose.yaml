@@ -1,0 +1,114 @@
+x-nextcloud-environment: &nextcloud-environment
+  POSTGRES_HOST: ${DB_HOST}:${DB_PORT}
+  POSTGRES_DB: ${DB_NAME}
+  POSTGRES_USER: ${DB_USER}
+  POSTGRES_PASSWORD: ${DB_PASSWORD}
+  REDIS_HOST: ${VALKEY_HOST}
+  REDIS_HOST_PORT: ${VALKEY_PORT}
+  REDIS_HOST_PASSWORD: ${VALKEY_PASSWORD}
+  NEXTCLOUD_ADMIN_USER: ${NEXTCLOUD_ADMIN_USER}
+  NEXTCLOUD_ADMIN_PASSWORD: ${NEXTCLOUD_ADMIN_PASSWORD}
+  NEXTCLOUD_TRUSTED_DOMAINS: ${NEXTCLOUD_DOMAIN}
+  # TLS ends at the shared ingress (a container on a private Docker network).
+  OVERWRITEPROTOCOL: https
+  OVERWRITEHOST: ${NEXTCLOUD_DOMAIN}
+  OVERWRITECLIURL: ${NEXTCLOUD_URL}
+  TRUSTED_PROXIES: 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16
+  APACHE_DISABLE_REWRITE_IP: "1"
+  PHP_UPLOAD_LIMIT: ${PHP_UPLOAD_LIMIT}
+  PHP_MEMORY_LIMIT: ${PHP_MEMORY_LIMIT}
+
+services:
+  postgres:
+    image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    environment:
+      POSTGRES_USER: nextcloud
+      POSTGRES_PASSWORD: ${BUNDLED_DB_PASSWORD}
+      POSTGRES_DB: nextcloud
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nextcloud -d nextcloud"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  valkey:
+    image: valkey/valkey:9.2.2-alpine@sha256:63acba13b60aa26caba528dd1db935fc635607daf043cd49f76162187059784c
+    command: ["valkey-server", "--appendonly", "yes", "--requirepass", "${BUNDLED_VALKEY_PASSWORD}"]
+    environment:
+      REDISCLI_AUTH: ${BUNDLED_VALKEY_PASSWORD}
+    volumes:
+      - valkey_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "valkey-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  nextcloud:
+    image: nextcloud:35.0.4-apache@sha256:5595ae2387a168ecb18f68deb26bd6d18da38e10da689a1b229cc74a231a40cc
+    environment: *nextcloud-environment
+    configs:
+      - source: post_installation
+        target: /docker-entrypoint-hooks.d/post-installation/10-decabill.sh
+        mode: 493 # 0755, written in decimal so every YAML parser reads it the same
+      - source: apache_https
+        target: /etc/apache2/sites-available/000-default.conf
+    volumes:
+      - data:/var/www/html
+    healthcheck:
+      # Healthy once the installation finished and Nextcloud is not in maintenance mode.
+      test:
+        - CMD-SHELL
+        - >-
+          curl -fs -H "Host: $${NEXTCLOUD_TRUSTED_DOMAINS}" http://127.0.0.1/status.php |
+          grep -q '"installed":true,"maintenance":false'
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 180s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Background jobs every five minutes (the image's cron runs as www-data on the same files).
+  cron:
+    image: nextcloud:35.0.4-apache@sha256:5595ae2387a168ecb18f68deb26bd6d18da38e10da689a1b229cc74a231a40cc
+    entrypoint: ["/cron.sh"]
+    environment: *nextcloud-environment
+    volumes:
+      - data:/var/www/html
+    depends_on:
+      nextcloud:
+        condition: service_healthy
+    restart: unless-stopped
+
+configs:
+  # The image's default site with the public https address: TLS ends at the shared ingress, and Apache's own
+  # redirects (e.g. /.well-known/caldav) must stay on https.
+  apache_https:
+    content: |
+      <VirtualHost *:80>
+        ServerName https://${NEXTCLOUD_DOMAIN}
+        ServerAdmin webmaster@localhost
+        DocumentRoot /var/www/html
+        ErrorLog $${APACHE_LOG_DIR}/error.log
+        CustomLog $${APACHE_LOG_DIR}/access.log combined
+      </VirtualHost>
+  post_installation:
+    content: |
+      #!/bin/sh
+      set -e
+      php /var/www/html/occ background:cron
+      php /var/www/html/occ config:system:set maintenance_window_start --type=integer --value=1
+
+volumes:
+  data: {}
+  postgres_data: {}
+  valkey_data: {}

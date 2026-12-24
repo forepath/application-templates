@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: vaultwarden
+title: Vaultwarden
+summary:
+  en: Lightweight password manager server compatible with the Bitwarden apps and browser extensions.
+  de: Schlanker Passwortmanager-Server, kompatibel mit den Bitwarden-Apps und Browsererweiterungen.
+categories: [security, productivity]
+license: AGPL-3.0-only
+homepage: https://github.com/dani-garcia/vaultwarden
+source: https://github.com/dani-garcia/vaultwarden
+publisher: The Vaultwarden contributors (template by forepath)
+icon: icon.svg

@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: couchdb
+title: Apache CouchDB
+summary:
+  en: Document database with an HTTP/JSON API and replication, with a generated administrator.
+  de: Dokumentendatenbank mit HTTP/JSON-API und Replikation, mit erzeugtem Administrator.
+categories: [database]
+license: Apache-2.0
+homepage: https://couchdb.apache.org/
+source: https://github.com/apache/couchdb
+publisher: Apache Software Foundation (template by forepath)
+icon: icon.svg

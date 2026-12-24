@@ -1,0 +1,89 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: nextcloud
+version: 1.0.0
+appVersion: "35.0.4"
+releaseNotes:
+  en: Nextcloud 35 (Apache) with background jobs (cron) and Valkey for caching and file locking. PostgreSQL and Valkey are included or taken from installed applications.
+  de: Nextcloud 35 (Apache) mit Hintergrundaufgaben (Cron) und Valkey für Caching und Dateisperren. PostgreSQL und Valkey sind enthalten oder kommen aus installierten Anwendungen.
+resources:
+  minMemoryMb: 1536
+  minDiskGb: 10
+http:
+  - name: web
+    service: nextcloud
+    port: 80
+    label: { en: Web interface, de: Weboberfläche }
+dependencies:
+  - name: postgres
+    app: postgres
+    version: ">=1.0.0 <2.0.0"
+    label: PostgreSQL
+    bundled: { services: [postgres], volumes: [postgres_data] }
+    provides:
+      HOST: { bundled: "postgres", app: "${app.outputs.HOST}" }
+      PORT: { bundled: "5432", app: "${app.outputs.PORT}" }
+      USER: { bundled: "nextcloud", app: "${app.outputs.USER}" }
+      PASSWORD: { bundled: "${env.BUNDLED_DB_PASSWORD}", app: "${app.outputs.PASSWORD}" }
+      DATABASE: { bundled: "nextcloud", app: "${app.outputs.DATABASE}" }
+  - name: valkey
+    app: valkey
+    version: ">=1.0.0 <2.0.0"
+    label: Valkey
+    bundled: { services: [valkey], volumes: [valkey_data] }
+    provides:
+      HOST: { bundled: "valkey", app: "${app.outputs.HOST}" }
+      PORT: { bundled: "6379", app: "${app.outputs.PORT}" }
+      PASSWORD: { bundled: "${env.BUNDLED_VALKEY_PASSWORD}", app: "${app.outputs.PASSWORD}" }
+env:
+  - key: NEXTCLOUD_ADMIN_USER
+    label: { en: Administrator, de: Administrator }
+    default: admin
+    required: true
+    editable: advanced
+    pattern: "[A-Za-z0-9_.@-]{1,64}"
+  - key: NEXTCLOUD_ADMIN_PASSWORD
+    label: { en: Administrator password, de: Administratorpasswort }
+    description:
+      en: Used for the installation on the first start; change it in Nextcloud afterwards.
+      de: Wird bei der Installation beim ersten Start verwendet; ändern Sie es danach in Nextcloud.
+    secret: true
+    required: true
+    generate: { length: 24, charset: alnum }
+  - key: PHP_UPLOAD_LIMIT
+    label: { en: Upload limit, de: Upload-Grenze }
+    description:
+      en: Largest file the browser uploads in one piece (the desktop and mobile apps upload in chunks).
+      de: Größte Datei, die der Browser am Stück hochlädt (Desktop- und Mobil-Apps laden in Teilen hoch).
+    default: 2G
+    required: true
+    editable: advanced
+    pattern: "[0-9]{1,5}[MG]"
+  - key: PHP_MEMORY_LIMIT
+    label: { en: PHP memory limit, de: PHP-Speichergrenze }
+    default: 1G
+    required: true
+    editable: advanced
+    pattern: "[0-9]{1,5}[MG]"
+  # ---- generated ----
+  - { key: BUNDLED_DB_PASSWORD, secret: true, generate: { length: 32, charset: alnum } }
+  - { key: BUNDLED_VALKEY_PASSWORD, secret: true, generate: { length: 32, charset: alnum } }
+  # ---- derived ----
+  - { key: NEXTCLOUD_DOMAIN, value: "${http.web.fqdn}" }
+  - { key: NEXTCLOUD_URL, value: "${http.web.url}" }
+  - { key: DB_HOST, value: "${dep.postgres.HOST}" }
+  - { key: DB_PORT, value: "${dep.postgres.PORT}" }
+  - { key: DB_USER, value: "${dep.postgres.USER}" }
+  - { key: DB_PASSWORD, value: "${dep.postgres.PASSWORD}" }
+  - { key: DB_NAME, value: "${dep.postgres.DATABASE}" }
+  - { key: VALKEY_HOST, value: "${dep.valkey.HOST}" }
+  - { key: VALKEY_PORT, value: "${dep.valkey.PORT}" }
+  - { key: VALKEY_PASSWORD, value: "${dep.valkey.PASSWORD}" }
+outputs:
+  - { key: URL, label: { en: Web interface, de: Weboberfläche }, value: "${http.web.url}" }
+  - { key: WEBDAV_URL, label: { en: WebDAV, de: WebDAV }, value: "${http.web.url}/remote.php/dav" }
+  - { key: ADMIN_USER, label: { en: Administrator, de: Administrator }, value: "${env.NEXTCLOUD_ADMIN_USER}" }
+  - key: ADMIN_PASSWORD
+    label: { en: Initial administrator password, de: Erstes Administratorpasswort }
+    value: "${env.NEXTCLOUD_ADMIN_PASSWORD}"
+    secret: true

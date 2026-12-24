@@ -1,0 +1,33 @@
+services:
+  nats:
+    image: nats:2.15.4-alpine@sha256:fa092d225d8f01cf6a2e8dd0cb51f2dc9457a4cabc47996c18eb1c0bd79aa523
+    command: ["--config", "/etc/nats/decabill.conf"]
+    configs:
+      - source: nats_conf
+        target: /etc/nats/decabill.conf
+    volumes:
+      - data:/data
+    healthcheck:
+      # The monitoring endpoint stays inside the container (it is not published).
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8222/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+configs:
+  nats_conf:
+    content: |
+      server_name: nats
+      port: 4222
+      http: 127.0.0.1:8222
+      authorization {
+        token: "${NATS_TOKEN}"
+      }
+      jetstream {
+        store_dir: /data
+        max_file_store: ${JETSTREAM_MAX_FILE}
+      }
+
+volumes:
+  data: {}

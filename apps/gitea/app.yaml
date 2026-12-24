@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: gitea
+title: Gitea
+summary:
+  en: Self-hosted Git service with pull requests, issues, packages and CI (Actions), with a generated administrator.
+  de: Selbst gehosteter Git-Dienst mit Pull-Requests, Issues, Paketen und CI (Actions), mit erzeugtem Administrator.
+categories: [developer-tools]
+license: MIT
+homepage: https://about.gitea.com/
+source: https://github.com/go-gitea/gitea
+publisher: The Gitea authors (template by forepath)
+icon: icon.svg

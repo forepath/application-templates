@@ -1,0 +1,38 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: nats
+version: 1.0.0
+appVersion: "2.15.4"
+releaseNotes: NATS server 2.15 (Alpine) with JetStream and token authentication.
+resources:
+  minMemoryMb: 128
+env:
+  - key: NATS_TOKEN
+    label: { en: Token, de: Token }
+    secret: true
+    required: true
+    generate: { length: 48, charset: alnum }
+  - key: JETSTREAM_MAX_FILE
+    label: { en: JetStream storage limit, de: JetStream-Speichergrenze }
+    description:
+      en: Disk space JetStream may use for streams and key-value buckets (e.g. 1G, 10G).
+      de: Speicherplatz, den JetStream für Streams und Key-Value-Buckets nutzen darf (z. B. 1G, 10G).
+    default: 10G
+    required: true
+    editable: advanced
+    pattern: "[0-9]{1,6}[KMGT]"
+ports:
+  - name: client
+    service: nats
+    target: 4222
+    hostPort: 4222
+    default: private
+    label: { en: NATS clients, de: NATS-Clients }
+    description:
+      en: Keep it private when only applications of this service use NATS.
+      de: Privat lassen, wenn nur Anwendungen dieses Dienstes NATS nutzen.
+outputs:
+  - { key: HOST, value: "${host.nats}" }
+  - { key: PORT, value: "4222" }
+  - { key: TOKEN, value: "${env.NATS_TOKEN}", secret: true }
+  - { key: URL, value: "nats://${env.NATS_TOKEN}@${host.nats}:4222", secret: true }

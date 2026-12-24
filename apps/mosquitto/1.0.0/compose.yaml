@@ -1,0 +1,43 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0.23@sha256:6a332cc7a8dbe011cbc076180cbb76b37c6f0f55809682ea08e7980ef0112ad9
+    # The password file holds hashes only: it is written from the user and password on every start.
+    command:
+      - sh
+      - -c
+      - >-
+        mosquitto_passwd -c -b /mosquitto/data/passwd "$$MQTT_USER" "$$MQTT_PASSWORD" &&
+        chown mosquitto:mosquitto /mosquitto/data/passwd && chmod 0600 /mosquitto/data/passwd &&
+        exec /usr/sbin/mosquitto -c /mosquitto/config/decabill.conf
+    environment:
+      MQTT_USER: ${MQTT_USER}
+      MQTT_PASSWORD: ${MQTT_PASSWORD}
+    configs:
+      - source: mosquitto_conf
+        target: /mosquitto/config/decabill.conf
+    volumes:
+      - data:/mosquitto/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - mosquitto_sub -h 127.0.0.1 -u "$$MQTT_USER" -P "$$MQTT_PASSWORD" -t '$$SYS/broker/uptime' -C 1 -W 5 > /dev/null
+      interval: 15s
+      timeout: 10s
+      retries: 10
+    restart: unless-stopped
+
+configs:
+  mosquitto_conf:
+    content: |
+      per_listener_settings false
+      allow_anonymous false
+      password_file /mosquitto/data/passwd
+      persistence true
+      persistence_location /mosquitto/data/
+      log_dest stdout
+      listener 1883
+      listener 9001
+      protocol websockets
+
+volumes:
+  data: {}

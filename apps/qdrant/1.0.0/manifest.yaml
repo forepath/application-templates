@@ -1,0 +1,46 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: qdrant
+version: 1.0.0
+appVersion: "1.21.0"
+releaseNotes: Qdrant 1.21 with API key authentication and telemetry switched off.
+resources:
+  minMemoryMb: 512
+env:
+  - key: QDRANT_API_KEY
+    label: { en: API key, de: API-Schlüssel }
+    secret: true
+    required: true
+    generate: { length: 48, charset: alnum }
+  - key: QDRANT_READ_ONLY_API_KEY
+    label: { en: Read-only API key, de: Nur-Lese-API-Schlüssel }
+    secret: true
+    required: true
+    editable: advanced
+    generate: { length: 48, charset: alnum }
+ports:
+  - name: http
+    service: qdrant
+    target: 6333
+    hostPort: 6333
+    default: private
+    label: { en: REST API, de: REST-API }
+    description:
+      en: Keep it private when only applications of this service use the database.
+      de: Privat lassen, wenn nur Anwendungen dieses Dienstes die Datenbank nutzen.
+  - name: grpc
+    service: qdrant
+    target: 6334
+    hostPort: 6334
+    default: private
+    label: gRPC
+outputs:
+  - { key: HOST, value: "${host.qdrant}" }
+  - { key: HTTP_PORT, value: "6333" }
+  - { key: GRPC_PORT, value: "6334" }
+  - { key: URL, value: "http://${host.qdrant}:6333" }
+  - { key: API_KEY, label: { en: API key, de: API-Schlüssel }, value: "${env.QDRANT_API_KEY}", secret: true }
+  - key: READ_ONLY_API_KEY
+    label: { en: Read-only API key, de: Nur-Lese-API-Schlüssel }
+    value: "${env.QDRANT_READ_ONLY_API_KEY}"
+    secret: true

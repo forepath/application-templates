@@ -1,0 +1,42 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: mosquitto
+version: 1.0.0
+appVersion: "2.0.23"
+releaseNotes: Eclipse Mosquitto 2.0 with password authentication and persistence.
+resources:
+  minMemoryMb: 64
+env:
+  - key: MQTT_USER
+    label: { en: User, de: Benutzer }
+    default: mqtt
+    required: true
+    pattern: "[A-Za-z0-9_.-]{1,64}"
+  - key: MQTT_PASSWORD
+    label: { en: Password, de: Passwort }
+    secret: true
+    required: true
+    generate: { length: 32, charset: alnum }
+ports:
+  - name: mqtt
+    service: mosquitto
+    target: 1883
+    hostPort: 1883
+    default: private
+    label: MQTT
+    description:
+      en: Unencrypted MQTT. Publish it only to a private network or put a TLS proxy in front of it.
+      de: Unverschlüsseltes MQTT. Nur in ein privates Netzwerk veröffentlichen oder einen TLS-Proxy davorschalten.
+  - name: websockets
+    service: mosquitto
+    target: 9001
+    hostPort: 9001
+    default: private
+    label: { en: MQTT over WebSockets, de: MQTT über WebSockets }
+outputs:
+  - { key: HOST, value: "${host.mosquitto}" }
+  - { key: PORT, value: "1883" }
+  - { key: WEBSOCKETS_PORT, value: "9001" }
+  - { key: USER, value: "${env.MQTT_USER}" }
+  - { key: PASSWORD, value: "${env.MQTT_PASSWORD}", secret: true }
+  - { key: URL, value: "mqtt://${env.MQTT_USER}:${env.MQTT_PASSWORD}@${host.mosquitto}:1883", secret: true }

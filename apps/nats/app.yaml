@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: nats
+title: NATS
+summary:
+  en: Lightweight messaging server for publish-subscribe, request-reply and JetStream persistence, with a generated token.
+  de: Schlanker Messaging-Server für Publish-Subscribe, Request-Reply und JetStream-Persistenz, mit erzeugtem Token.
+categories: [messaging]
+license: Apache-2.0
+homepage: https://nats.io/
+source: https://github.com/nats-io/nats-server
+publisher: The NATS authors (CNCF, template by forepath)
+icon: icon.svg

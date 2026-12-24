@@ -1,0 +1,39 @@
+services:
+  influxdb:
+    image: influxdb:3.12.4-core@sha256:99894fb21b9e988f24194a33801e375d94cd1c2fd9611ec248e76493eaed028f
+    command:
+      - influxdb3
+      - serve
+      - --node-id
+      - node0
+      - --object-store
+      - file
+      - --data-dir
+      - /var/lib/influxdb3/data
+      - --admin-token-file
+      - /etc/influxdb3/admin-token.json
+    environment:
+      INFLUXDB3_AUTH_TOKEN: ${INFLUXDB_ADMIN_TOKEN}
+    configs:
+      - source: admin_token
+        target: /etc/influxdb3/admin-token.json
+        uid: "1500"
+        gid: "1500"
+        mode: 256 # 0400 (owner read-only), written in decimal so every YAML parser reads it the same
+    volumes:
+      - data:/var/lib/influxdb3
+    healthcheck:
+      test: ["CMD", "influxdb3", "show", "databases"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+configs:
+  admin_token:
+    content: |
+      {"token": "${INFLUXDB_ADMIN_TOKEN}", "name": "_admin"}
+
+volumes:
+  data: {}

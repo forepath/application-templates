@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: clickhouse
+title: ClickHouse
+summary:
+  en: Column-oriented database for real-time analytics on large data sets, with a generated user and password.
+  de: Spaltenorientierte Datenbank für Echtzeit-Analysen großer Datenmengen, mit erzeugtem Benutzer und Passwort.
+categories: [database, analytics]
+license: Apache-2.0
+homepage: https://clickhouse.com/
+source: https://github.com/ClickHouse/ClickHouse
+publisher: ClickHouse, Inc. (template by forepath)
+icon: icon.svg

@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: mosquitto
+title: Eclipse Mosquitto
+summary:
+  en: MQTT broker for IoT devices and home automation, with a generated user and password.
+  de: MQTT-Broker für IoT-Geräte und Hausautomation, mit erzeugtem Benutzer und Passwort.
+categories: [messaging, iot]
+license: EPL-2.0
+homepage: https://mosquitto.org/
+source: https://github.com/eclipse-mosquitto/mosquitto
+publisher: Eclipse Foundation (template by forepath)
+icon: icon.svg

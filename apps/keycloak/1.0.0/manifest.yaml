@@ -1,0 +1,60 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: keycloak
+version: 1.0.0
+appVersion: "26.8.4"
+releaseNotes:
+  en: Keycloak 26.8 behind the shared ingress. PostgreSQL is included or taken from an installed application.
+  de: Keycloak 26.8 hinter dem gemeinsamen Ingress. PostgreSQL ist enthalten oder kommt aus einer installierten Anwendung.
+resources:
+  minMemoryMb: 1536
+http:
+  - name: web
+    service: keycloak
+    port: 8080
+    label: { en: Sign-in and administration, de: Anmeldung und Verwaltung }
+dependencies:
+  - name: postgres
+    app: postgres
+    version: ">=1.0.0 <2.0.0"
+    label: PostgreSQL
+    bundled: { services: [postgres], volumes: [postgres_data] }
+    provides:
+      HOST: { bundled: "postgres", app: "${app.outputs.HOST}" }
+      PORT: { bundled: "5432", app: "${app.outputs.PORT}" }
+      USER: { bundled: "keycloak", app: "${app.outputs.USER}" }
+      PASSWORD: { bundled: "${env.BUNDLED_DB_PASSWORD}", app: "${app.outputs.PASSWORD}" }
+      DATABASE: { bundled: "keycloak", app: "${app.outputs.DATABASE}" }
+env:
+  - key: KEYCLOAK_ADMIN_USER
+    label: { en: Temporary administrator, de: Temporärer Administrator }
+    default: admin
+    required: true
+    editable: advanced
+    pattern: "[A-Za-z0-9_.@-]{1,64}"
+  - key: KEYCLOAK_ADMIN_PASSWORD
+    label: { en: Temporary administrator password, de: Passwort des temporären Administrators }
+    description:
+      en: Used on the first start only. Create a permanent administrator in Keycloak and delete the temporary one.
+      de: Nur beim ersten Start verwendet. Legen Sie in Keycloak einen dauerhaften Administrator an und löschen Sie den temporären.
+    secret: true
+    required: true
+    generate: { length: 24, charset: alnum }
+  # ---- generated ----
+  - { key: BUNDLED_DB_PASSWORD, secret: true, generate: { length: 32, charset: alnum } }
+  # ---- derived ----
+  - { key: KEYCLOAK_URL, value: "${http.web.url}" }
+  - { key: DB_HOST, value: "${dep.postgres.HOST}" }
+  - { key: DB_PORT, value: "${dep.postgres.PORT}" }
+  - { key: DB_USER, value: "${dep.postgres.USER}" }
+  - { key: DB_PASSWORD, value: "${dep.postgres.PASSWORD}" }
+  - { key: DB_NAME, value: "${dep.postgres.DATABASE}" }
+outputs:
+  - { key: URL, label: { en: Sign-in and administration, de: Anmeldung und Verwaltung }, value: "${http.web.url}" }
+  - { key: ADMIN_CONSOLE_URL, label: { en: Admin console, de: Admin-Konsole }, value: "${http.web.url}/admin/" }
+  - { key: ISSUER_MASTER, label: { en: Issuer of the master realm, de: Issuer des Master-Realms }, value: "${http.web.url}/realms/master" }
+  - { key: ADMIN_USER, label: { en: Temporary administrator, de: Temporärer Administrator }, value: "${env.KEYCLOAK_ADMIN_USER}" }
+  - key: ADMIN_PASSWORD
+    label: { en: Temporary administrator password, de: Passwort des temporären Administrators }
+    value: "${env.KEYCLOAK_ADMIN_PASSWORD}"
+    secret: true
