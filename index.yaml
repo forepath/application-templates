@@ -5,7 +5,7 @@ repository:
   title:
     en: Decabill official templates
     de: Offizielle Decabill-Vorlagen
-generatedAt: 2026-12-24T09:21:31.941Z
+generatedAt: 2026-12-24T09:23:31.271Z
 apps:
   - name: agenstra-controller
     title: Agenstra Controller
