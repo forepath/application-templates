@@ -1,0 +1,59 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: wordpress
+version: 1.0.0
+appVersion: "7.2.0"
+releaseNotes:
+  en: WordPress 7.2 (PHP 8.3, Apache) behind the shared ingress. MariaDB is included or taken from an installed application.
+  de: WordPress 7.2 (PHP 8.3, Apache) hinter dem gemeinsamen Ingress. MariaDB ist enthalten oder kommt aus einer installierten Anwendung.
+resources:
+  minMemoryMb: 768
+http:
+  - name: web
+    service: wordpress
+    port: 80
+    label: { en: Website, de: Website }
+dependencies:
+  - name: mariadb
+    app: mariadb
+    version: ">=1.0.0 <2.0.0"
+    label: MariaDB
+    bundled: { services: [mariadb], volumes: [mariadb_data] }
+    provides:
+      HOST: { bundled: "mariadb", app: "${app.outputs.HOST}" }
+      PORT: { bundled: "3306", app: "${app.outputs.PORT}" }
+      USER: { bundled: "wordpress", app: "${app.outputs.USER}" }
+      PASSWORD: { bundled: "${env.BUNDLED_DB_PASSWORD}", app: "${app.outputs.PASSWORD}" }
+      DATABASE: { bundled: "wordpress", app: "${app.outputs.DATABASE}" }
+env:
+  - key: TABLE_PREFIX
+    label: { en: Table prefix, de: Tabellenpräfix }
+    description:
+      en: Lets several WordPress sites share one database.
+      de: Erlaubt mehreren WordPress-Seiten, eine Datenbank zu teilen.
+    default: wp_
+    required: true
+    editable: advanced
+    pattern: "[A-Za-z0-9_]{1,16}_"
+  # ---- generated ----
+  - { key: BUNDLED_DB_PASSWORD, secret: true, generate: { length: 32, charset: alnum } }
+  - { key: BUNDLED_DB_ROOT_PASSWORD, secret: true, generate: { length: 32, charset: alnum } }
+  - { key: AUTH_KEY, secret: true, generate: { length: 64, charset: alnum } }
+  - { key: SECURE_AUTH_KEY, secret: true, generate: { length: 64, charset: alnum } }
+  - { key: LOGGED_IN_KEY, secret: true, generate: { length: 64, charset: alnum } }
+  - { key: NONCE_KEY, secret: true, generate: { length: 64, charset: alnum } }
+  - { key: AUTH_SALT, secret: true, generate: { length: 64, charset: alnum } }
+  - { key: SECURE_AUTH_SALT, secret: true, generate: { length: 64, charset: alnum } }
+  - { key: LOGGED_IN_SALT, secret: true, generate: { length: 64, charset: alnum } }
+  - { key: NONCE_SALT, secret: true, generate: { length: 64, charset: alnum } }
+  # ---- derived ----
+  - { key: SITE_URL, value: "${http.web.url}" }
+  - { key: SITE_HOST, value: "${http.web.fqdn}" }
+  - { key: DB_HOST, value: "${dep.mariadb.HOST}" }
+  - { key: DB_PORT, value: "${dep.mariadb.PORT}" }
+  - { key: DB_USER, value: "${dep.mariadb.USER}" }
+  - { key: DB_PASSWORD, value: "${dep.mariadb.PASSWORD}" }
+  - { key: DB_NAME, value: "${dep.mariadb.DATABASE}" }
+outputs:
+  - { key: URL, label: { en: Website, de: Website }, value: "${http.web.url}" }
+  - { key: ADMIN_URL, label: { en: Dashboard, de: Dashboard }, value: "${http.web.url}/wp-admin/" }

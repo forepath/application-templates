@@ -1,0 +1,74 @@
+services:
+  mariadb:
+    image: mariadb:12.3.4-noble@sha256:b34e1f2b9d369e43e98f3345357ad009bbbe05ccba97c83f1ee616b6f614d021
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: ${BUNDLED_DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${BUNDLED_DB_ROOT_PASSWORD}
+      MARIADB_AUTO_UPGRADE: "1"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+  wordpress:
+    image: wordpress:7.2.0-php8.3-apache@sha256:8d801e7fb2d029f6c8c98c64e342bd20aff3e35eb0f7a6bb9b7cb303d126bfa4
+    environment:
+      WORDPRESS_DB_HOST: ${DB_HOST}:${DB_PORT}
+      WORDPRESS_DB_USER: ${DB_USER}
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
+      WORDPRESS_DB_NAME: ${DB_NAME}
+      WORDPRESS_TABLE_PREFIX: ${TABLE_PREFIX}
+      WORDPRESS_AUTH_KEY: ${AUTH_KEY}
+      WORDPRESS_SECURE_AUTH_KEY: ${SECURE_AUTH_KEY}
+      WORDPRESS_LOGGED_IN_KEY: ${LOGGED_IN_KEY}
+      WORDPRESS_NONCE_KEY: ${NONCE_KEY}
+      WORDPRESS_AUTH_SALT: ${AUTH_SALT}
+      WORDPRESS_SECURE_AUTH_SALT: ${SECURE_AUTH_SALT}
+      WORDPRESS_LOGGED_IN_SALT: ${LOGGED_IN_SALT}
+      WORDPRESS_NONCE_SALT: ${NONCE_SALT}
+      WORDPRESS_SITE_URL: ${SITE_URL}
+      # TLS ends at the shared ingress: WordPress takes the scheme from X-Forwarded-Proto and keeps the store's address.
+      WORDPRESS_CONFIG_EXTRA: |
+        if (isset($$_SERVER['HTTP_X_FORWARDED_PROTO']) && $$_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https') { $$_SERVER['HTTPS'] = 'on'; }
+        define('WP_HOME', getenv_docker('WORDPRESS_SITE_URL', ''));
+        define('WP_SITEURL', getenv_docker('WORDPRESS_SITE_URL', ''));
+    configs:
+      - source: apache_https
+        target: /etc/apache2/sites-available/000-default.conf
+    volumes:
+      - data:/var/www/html
+    healthcheck:
+      # 200 or a redirect to the installation wizard; a database error answers 500.
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://127.0.0.1/wp-login.php"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    restart: unless-stopped
+
+configs:
+  # The image's default site with the public https address: TLS ends at the shared ingress, and Apache's own
+  # redirects (e.g. a missing trailing slash) must stay on https.
+  apache_https:
+    content: |
+      <VirtualHost *:80>
+        ServerName https://${SITE_HOST}
+        ServerAdmin webmaster@localhost
+        DocumentRoot /var/www/html
+        ErrorLog $${APACHE_LOG_DIR}/error.log
+        CustomLog $${APACHE_LOG_DIR}/access.log combined
+      </VirtualHost>
+
+volumes:
+  data: {}
+  mariadb_data: {}

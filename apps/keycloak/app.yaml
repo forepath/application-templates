@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: keycloak
+title: Keycloak
+summary:
+  en: Identity and access management with single sign-on over OpenID Connect and SAML, user federation and 2FA.
+  de: Identitäts- und Zugriffsverwaltung mit Single Sign-on über OpenID Connect und SAML, Benutzerföderation und 2FA.
+categories: [security, identity]
+license: Apache-2.0
+homepage: https://www.keycloak.org/
+source: https://github.com/keycloak/keycloak
+publisher: The Keycloak authors (CNCF, template by forepath)
+icon: icon.svg

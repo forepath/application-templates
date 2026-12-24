@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: rabbitmq
+title: RabbitMQ
+summary:
+  en: Message broker for AMQP queues and streams, with a generated user and the management console.
+  de: Message-Broker für AMQP-Warteschlangen und Streams, mit erzeugtem Benutzer und der Verwaltungskonsole.
+categories: [messaging]
+license: MPL-2.0
+homepage: https://www.rabbitmq.com/
+source: https://github.com/rabbitmq/rabbitmq-server
+publisher: Broadcom, Inc. and the RabbitMQ contributors (template by forepath)
+icon: icon.svg

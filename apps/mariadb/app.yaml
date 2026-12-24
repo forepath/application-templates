@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: mariadb
+title: MariaDB
+summary:
+  en: Relational database compatible with MySQL, with a generated database, user and password.
+  de: Relationale, MySQL-kompatible Datenbank mit erzeugter Datenbank, Benutzer und Passwort.
+categories: [database]
+license: GPL-2.0-only
+homepage: https://mariadb.org/
+source: https://github.com/MariaDB/server
+publisher: MariaDB Foundation (template by forepath)
+icon: icon.svg

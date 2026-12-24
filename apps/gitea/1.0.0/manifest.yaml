@@ -1,0 +1,91 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: gitea
+version: 1.0.0
+appVersion: "28.5.0"
+releaseNotes:
+  en: Gitea 28.5 (rootless) with Git over HTTPS and SSH. PostgreSQL is included or taken from an installed application.
+  de: Gitea 28.5 (rootless) mit Git über HTTPS und SSH. PostgreSQL ist enthalten oder kommt aus einer installierten Anwendung.
+resources:
+  minMemoryMb: 512
+http:
+  - name: web
+    service: gitea
+    port: 3000
+    label: { en: Web interface, de: Weboberfläche }
+dependencies:
+  - name: postgres
+    app: postgres
+    version: ">=1.0.0 <2.0.0"
+    label: PostgreSQL
+    bundled: { services: [postgres], volumes: [postgres_data] }
+    provides:
+      HOST: { bundled: "postgres", app: "${app.outputs.HOST}" }
+      PORT: { bundled: "5432", app: "${app.outputs.PORT}" }
+      USER: { bundled: "gitea", app: "${app.outputs.USER}" }
+      PASSWORD: { bundled: "${env.BUNDLED_DB_PASSWORD}", app: "${app.outputs.PASSWORD}" }
+      DATABASE: { bundled: "gitea", app: "${app.outputs.DATABASE}" }
+env:
+  - key: GITEA_ADMIN_USER
+    label: { en: Administrator, de: Administrator }
+    description:
+      en: Created on the first start ("admin" is reserved by Gitea).
+      de: Wird beim ersten Start angelegt ("admin" ist bei Gitea reserviert).
+    default: gitea-admin
+    required: true
+    pattern: "[A-Za-z0-9][A-Za-z0-9_.-]{0,38}"
+  - key: GITEA_ADMIN_EMAIL
+    label: { en: Administrator e-mail, de: E-Mail des Administrators }
+    type: email
+    default: "admin@${http.web.fqdn}"
+    required: true
+  - key: GITEA_ADMIN_PASSWORD
+    label: { en: Administrator password, de: Administratorpasswort }
+    description:
+      en: Used for the first start only; change it in Gitea afterwards.
+      de: Nur für den ersten Start; ändern Sie es danach in Gitea.
+    secret: true
+    required: true
+    generate: { length: 24, charset: alnum }
+  - key: GITEA_DISABLE_REGISTRATION
+    label: { en: Disable self sign-up, de: Selbstregistrierung deaktivieren }
+    type: boolean
+    default: "true"
+  - key: GITEA_REQUIRE_SIGNIN_VIEW
+    label: { en: Require sign-in to view anything, de: Anmeldung zum Ansehen verlangen }
+    type: boolean
+    default: "false"
+  # ---- generated ----
+  - { key: GITEA_SECRET_KEY, secret: true, generate: { length: 64, charset: alnum } }
+  - { key: GITEA_INTERNAL_TOKEN, secret: true, generate: { length: 64, charset: alnum } }
+  - { key: GITEA_JWT_SECRET, secret: true, generate: { length: 43, charset: base64url } }
+  - { key: GITEA_LFS_JWT_SECRET, secret: true, generate: { length: 43, charset: base64url } }
+  - { key: BUNDLED_DB_PASSWORD, secret: true, generate: { length: 32, charset: alnum } }
+  # ---- derived ----
+  - { key: GITEA_DOMAIN, value: "${http.web.fqdn}" }
+  - { key: GITEA_ROOT_URL, value: "${http.web.url}/" }
+  - { key: GITEA_SSH_PORT, value: "${port.ssh.hostPort}" }
+  - { key: DB_HOST, value: "${dep.postgres.HOST}" }
+  - { key: DB_PORT, value: "${dep.postgres.PORT}" }
+  - { key: DB_USER, value: "${dep.postgres.USER}" }
+  - { key: DB_PASSWORD, value: "${dep.postgres.PASSWORD}" }
+  - { key: DB_NAME, value: "${dep.postgres.DATABASE}" }
+ports:
+  - name: ssh
+    service: gitea
+    target: 2222
+    hostPort: 2222
+    modes: [localhost, address, public]
+    default: public
+    label: { en: Git over SSH, de: Git über SSH }
+    description:
+      en: Clone and push with SSH keys. The port is shown in the clone URLs.
+      de: Klonen und Pushen mit SSH-Schlüsseln. Der Port erscheint in den Klon-URLs.
+outputs:
+  - { key: URL, label: { en: Web interface, de: Weboberfläche }, value: "${http.web.url}" }
+  - { key: SSH, label: { en: Git over SSH, de: Git über SSH }, value: "ssh://git@${http.web.fqdn}:${port.ssh.hostPort}" }
+  - { key: ADMIN_USER, label: { en: Administrator, de: Administrator }, value: "${env.GITEA_ADMIN_USER}" }
+  - key: ADMIN_PASSWORD
+    label: { en: Initial administrator password, de: Erstes Administratorpasswort }
+    value: "${env.GITEA_ADMIN_PASSWORD}"
+    secret: true

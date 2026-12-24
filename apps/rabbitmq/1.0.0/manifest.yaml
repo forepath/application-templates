@@ -1,0 +1,45 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: rabbitmq
+version: 1.0.0
+appVersion: "4.4.2"
+releaseNotes: RabbitMQ 4.4 with the management plugin.
+resources:
+  minMemoryMb: 512
+http:
+  - name: management
+    service: rabbitmq
+    port: 15672
+    hostname: optional
+    label: { en: Management console, de: Verwaltungskonsole }
+env:
+  - key: RABBITMQ_USER
+    label: { en: User, de: Benutzer }
+    default: admin
+    required: true
+    editable: advanced
+    pattern: "[A-Za-z0-9_.-]{1,64}"
+  - key: RABBITMQ_PASSWORD
+    label: { en: Password, de: Passwort }
+    secret: true
+    required: true
+    generate: { length: 32, charset: alnum }
+ports:
+  - name: amqp
+    service: rabbitmq
+    target: 5672
+    hostPort: 5672
+    default: private
+    label: AMQP
+    description:
+      en: Keep it private when only applications of this service use the broker.
+      de: Privat lassen, wenn nur Anwendungen dieses Dienstes den Broker nutzen.
+outputs:
+  - { key: HOST, value: "${host.rabbitmq}" }
+  - { key: PORT, value: "5672" }
+  - { key: USER, value: "${env.RABBITMQ_USER}" }
+  - { key: PASSWORD, value: "${env.RABBITMQ_PASSWORD}", secret: true }
+  - key: URL
+    secret: true
+    value: "amqp://${env.RABBITMQ_USER}:${env.RABBITMQ_PASSWORD}@${host.rabbitmq}:5672/"
+  - { key: MANAGEMENT_URL, label: { en: Management console, de: Verwaltungskonsole }, value: "${http.management.url}" }

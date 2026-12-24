@@ -5,7 +5,7 @@ repository:
   title:
     en: Decabill official templates
     de: Offizielle Decabill-Vorlagen
-generatedAt: 2026-12-23T08:42:57.857Z
+generatedAt: 2026-12-24T09:21:31.941Z
 apps:
   - name: agenstra-controller
     title: Agenstra Controller
@@ -53,6 +53,51 @@ apps:
           README.md: 28c5d24d508c4d7a5b6fdabd530ce84f2629e173bc44fc9dafd82a8fe40abd89
           compose.yaml: 247c5c37775e671e59c3d0d994efe2ebfcdabf8db398614f832c0964b1c2854f
           manifest.yaml: c7d7265d36d819b4e2d8db5c312a204a3ba560dabfe4f6dfc139c28270f4b3f1
+  - name: clickhouse
+    title: ClickHouse
+    summary:
+      en: Column-oriented database for real-time analytics on large data sets, with a generated user and password.
+      de: Spaltenorientierte Datenbank für Echtzeit-Analysen großer Datenmengen, mit erzeugtem Benutzer und Passwort.
+    categories:
+      - database
+      - analytics
+    license: Apache-2.0
+    homepage: https://clickhouse.com/
+    source: https://github.com/ClickHouse/ClickHouse
+    publisher: ClickHouse, Inc. (template by forepath)
+    role: app
+    icon: 218c7068fa3f18aa620df001e41e599e18a393f408ce9b46ffb9cea01a8cc02a
+    versions:
+      - version: 1.0.0
+        appVersion: 26.8.74.6
+        channel: stable
+        files:
+          README.de.md: 421a71bf3c47344950fb99b346ec23ecc7b76202ad7d8afac5c9e4559f8ac124
+          README.md: bd93f5e18f502d2accb35d4fa89bcc258418c71c87509e9399a42fb008711763
+          compose.yaml: 2fec0285a1aa0e03ff4f35d7019b1f9d1ce5d0da119a849349ccaa99e40ccef0
+          manifest.yaml: 8aca2bb98c05b8dabc4cf9af818ab7dc8baf8e6ab1ec9e4d7f981c5c9d7204b2
+  - name: couchdb
+    title: Apache CouchDB
+    summary:
+      en: Document database with an HTTP/JSON API and replication, with a generated administrator.
+      de: Dokumentendatenbank mit HTTP/JSON-API und Replikation, mit erzeugtem Administrator.
+    categories:
+      - database
+    license: Apache-2.0
+    homepage: https://couchdb.apache.org/
+    source: https://github.com/apache/couchdb
+    publisher: Apache Software Foundation (template by forepath)
+    role: app
+    icon: f39baf7a6ce21e8d14cd95d1525742fe1fda5e734091e3c9be7c075d6be5c425
+    versions:
+      - version: 1.0.0
+        appVersion: 3.5.4
+        channel: stable
+        files:
+          README.de.md: 9b7e2c36e5083cc22d612a42eb6cf39f5752f8a31057818a85d5d331cdba86b2
+          README.md: c46d51b34fd42fbbf3d8f132a5b304ae4fb172cd7678bc37da8811d1e9ce19bb
+          compose.yaml: 668041cc529a5b99029d5f931e2ff035449161567f26aa6906421eeb072e0129
+          manifest.yaml: 320b2e028c5c9c6e16912866bc4c305cdd8cc55f7524de4eb8a64ad54954f95e
   - name: decabill
     title: Decabill
     summary:
@@ -76,6 +121,210 @@ apps:
           README.md: 34cb5e6005b7d63ef55aea3021371438b030026a0a3e8054123ecb4cb42e690f
           compose.yaml: f023c5fe167a15ee6114441190bc58e9ca2da2b4d89e4ea9f628bdd2230430f6
           manifest.yaml: 4b40e93459b9c1f2234c760441f526ad070dfb53e0908cd97c315a2fdc066104
+  - name: gitea
+    title: Gitea
+    summary:
+      en: Self-hosted Git service with pull requests, issues, packages and CI (Actions), with a generated administrator.
+      de: Selbst gehosteter Git-Dienst mit Pull-Requests, Issues, Paketen und CI (Actions), mit erzeugtem Administrator.
+    categories:
+      - developer-tools
+    license: MIT
+    homepage: https://about.gitea.com/
+    source: https://github.com/go-gitea/gitea
+    publisher: The Gitea authors (template by forepath)
+    role: app
+    icon: 58f0e14bc7e67b27ebfe91c89836e5618ba73a6a101746028c0be1513be40ebc
+    versions:
+      - version: 1.0.0
+        appVersion: 28.5.0
+        channel: stable
+        files:
+          README.de.md: fc350767831af8be2d29aea9214ac3a9607615cfab7330fbefbc1b41a90401af
+          README.md: a591e2d5917196b3ab2ccc9ddb99599362e715d88b5686644be5a38fa743ac64
+          compose.yaml: 8d210dfacb48ee322ff09368454ffb6c9df38723e3a58b5a0129962d02f03cef
+          manifest.yaml: ac8a9a1d89333f909329f156e211e23ceef2b9c2ff56862a94a92bf553460c09
+  - name: grafana
+    title: Grafana
+    summary:
+      en: Dashboards and alerting for metrics, logs and traces from Prometheus, InfluxDB, PostgreSQL and many more sources.
+      de: Dashboards und Alarme für Metriken, Logs und Traces aus Prometheus, InfluxDB, PostgreSQL und vielen weiteren Quellen.
+    categories:
+      - monitoring
+      - analytics
+    license: AGPL-3.0-only
+    homepage: https://grafana.com/oss/grafana/
+    source: https://github.com/grafana/grafana
+    publisher: Grafana Labs (template by forepath)
+    role: app
+    icon: 2ddc015e3525467ef3893af83096915cb54525c2b769553b3a1af84d5860c361
+    versions:
+      - version: 1.0.0
+        appVersion: 13.4.1
+        channel: stable
+        files:
+          README.de.md: cd4041f88a24e49cd0b6cbf7466475c114b9bc21183a8031e73b3a6fc2aa9d40
+          README.md: 18ed8e0d902d7cd912b205572e11f03cf063612dc6b1a949eada2fe2df80b9b7
+          compose.yaml: eda3d526ae9d90da54f4b7b7849783fddb6dc5cba6893d12e1a6b67dbd28e7e9
+          manifest.yaml: 95a028555b77ff3aa85d344965466161dd88e6af182ac619cf47a551c0725a9a
+  - name: influxdb
+    title: InfluxDB
+    summary:
+      en: Time series database for metrics, events and sensor data (InfluxDB 3 Core) with a generated admin token.
+      de: Zeitreihendatenbank für Metriken, Ereignisse und Sensordaten (InfluxDB 3 Core) mit erzeugtem Admin-Token.
+    categories:
+      - database
+      - monitoring
+    license: Apache-2.0
+    homepage: https://www.influxdata.com/products/influxdb/
+    source: https://github.com/influxdata/influxdb
+    publisher: InfluxData (template by forepath)
+    role: app
+    icon: bb20d8f3b063f1aabfdff7580e6fbafdf20c990bb3da8ca73fc9e3fd9838380f
+    versions:
+      - version: 1.0.0
+        appVersion: 3.12.4
+        channel: stable
+        files:
+          README.de.md: 49cc1ae4a4e7303c9a59f5a11d4805240a1685dbb7fdea829e7b5b16dc9b2323
+          README.md: ede1e8994bf5a019c19bd56dff1d2c587a85b05f96b6a52d40f09ba1784517bc
+          compose.yaml: 0d7efc1654cf363db680288ca8fc06e26fcff66af8ff2c2fa2afbde18116162b
+          manifest.yaml: b56e97771a6de70cba84199409881db5f4a0825af679ecec41246f4862f54105
+  - name: keycloak
+    title: Keycloak
+    summary:
+      en: Identity and access management with single sign-on over OpenID Connect and SAML, user federation and 2FA.
+      de: Identitäts- und Zugriffsverwaltung mit Single Sign-on über OpenID Connect und SAML, Benutzerföderation und 2FA.
+    categories:
+      - security
+      - identity
+    license: Apache-2.0
+    homepage: https://www.keycloak.org/
+    source: https://github.com/keycloak/keycloak
+    publisher: The Keycloak authors (CNCF, template by forepath)
+    role: app
+    icon: 1e13b6b228cda0216bd2888438420c6e33c5a09741831fbdf34a5b19079ad988
+    versions:
+      - version: 1.0.0
+        appVersion: 26.8.4
+        channel: stable
+        files:
+          README.de.md: 95e705b391f28c684af7ca8091464eee10de4578ca51740e19537af46c4631eb
+          README.md: 050d1204bef9946e51e5cf9c8aa939337eab17c86508d19fb52b35839f7aad10
+          compose.yaml: 951d209a202b24f47d7a7b15d06279edb81d5183ea5520db9330bc0a63a8c583
+          manifest.yaml: d951e2214daa40d196321a2cb472a0f4190f19390f271fea9afc181071318184
+  - name: mariadb
+    title: MariaDB
+    summary:
+      en: Relational database compatible with MySQL, with a generated database, user and password.
+      de: Relationale, MySQL-kompatible Datenbank mit erzeugter Datenbank, Benutzer und Passwort.
+    categories:
+      - database
+    license: GPL-2.0-only
+    homepage: https://mariadb.org/
+    source: https://github.com/MariaDB/server
+    publisher: MariaDB Foundation (template by forepath)
+    role: app
+    icon: c7e43506eadede5ca4203e98929996687e309d65499064c94f3e434f005bb04f
+    versions:
+      - version: 1.0.0
+        appVersion: 12.3.4
+        channel: stable
+        files:
+          README.de.md: 79d9116c8b9cb6f41f68eee9ec4400ea1cf685c665621888c77311f6c46ad693
+          README.md: fb9d73a56f9d622932a4807072d5c3f677d16a6489de3d96d7a9a68f84460057
+          compose.yaml: cadc629a77056a10980255dbc1338e010d31644b1f323ecf0b54a759c0ad8ad6
+          manifest.yaml: 3c74b0369819c00991700432f757d59e57c20fcfc32c16b4abedb85d95bca4a6
+  - name: mosquitto
+    title: Eclipse Mosquitto
+    summary:
+      en: MQTT broker for IoT devices and home automation, with a generated user and password.
+      de: MQTT-Broker für IoT-Geräte und Hausautomation, mit erzeugtem Benutzer und Passwort.
+    categories:
+      - messaging
+      - iot
+    license: EPL-2.0
+    homepage: https://mosquitto.org/
+    source: https://github.com/eclipse-mosquitto/mosquitto
+    publisher: Eclipse Foundation (template by forepath)
+    role: app
+    icon: dba23ea65ac268aa1c1967ce16c378015cf4bfc898cc5c113bd9491a6a598332
+    versions:
+      - version: 1.0.0
+        appVersion: 2.0.23
+        channel: stable
+        files:
+          README.de.md: c9aee7315a7093219e6c8702d9d3a43e910ce66c10cfbbedf214a50a5707ef12
+          README.md: 05ddad36883319ef0c6ec76ddcf1912dac6da5edc8ce7fffc6d46664c0d8a2d5
+          compose.yaml: b97dea7af4699465e0dcfe4023a8bc8f1d56308574e9bbf7ecf4e68642014277
+          manifest.yaml: b567c5ea07e74384770d5fe0d51763663ae5c6c7faf95e01dcbf2e106a1634d6
+  - name: nats
+    title: NATS
+    summary:
+      en: Lightweight messaging server for publish-subscribe, request-reply and JetStream persistence, with a generated token.
+      de: Schlanker Messaging-Server für Publish-Subscribe, Request-Reply und JetStream-Persistenz, mit erzeugtem Token.
+    categories:
+      - messaging
+    license: Apache-2.0
+    homepage: https://nats.io/
+    source: https://github.com/nats-io/nats-server
+    publisher: The NATS authors (CNCF, template by forepath)
+    role: app
+    icon: 439fea0ba11af3586d8a696d99d9e2f468dc7e8a11ff32431e4b734940493bbd
+    versions:
+      - version: 1.0.0
+        appVersion: 2.15.4
+        channel: stable
+        files:
+          README.de.md: 445db5f9a4f36e909ca4303887c8776f19182954d353b7f98484130dba639b54
+          README.md: 3eff5352ed8d930f52279720d9ab9e1edb6a647da8492b291bd54b2babd69e14
+          compose.yaml: 256d99f9db27b3f4c9a04670c9cc7a485605c54736946f1a0b3fc8602bf8e65f
+          manifest.yaml: 380661b9fd083c55851cfdc91782280e60e74b69517c6db9b2c00b0a6fa5d509
+  - name: nextcloud
+    title: Nextcloud
+    summary:
+      en: Content collaboration platform for files, calendars, contacts and sharing, with a generated administrator.
+      de: Plattform für die Zusammenarbeit an Dateien, Kalendern, Kontakten und Freigaben, mit erzeugtem Administrator.
+    categories:
+      - productivity
+      - storage
+    license: AGPL-3.0-or-later
+    homepage: https://nextcloud.com/
+    source: https://github.com/nextcloud/server
+    publisher: Nextcloud GmbH and the Nextcloud contributors (template by forepath)
+    role: app
+    icon: 8a4840fdfcbb88f8dc173f6a3c89eca4229220838d4ca2ead71ba9f0f7f943d2
+    versions:
+      - version: 1.0.0
+        appVersion: 35.0.4
+        channel: stable
+        files:
+          README.de.md: 0281a071b6c43464b2849000d36f74a69021e3852bf4295284667d0fbabc638b
+          README.md: ae9fc1bc02dfd29b026b1536746afc5d8b5649d477586535525c967e9bb3a258
+          compose.yaml: b717f591c1e2706dafd8d600001e302787f1015fd66d957e6389198b73de44f3
+          manifest.yaml: 173d110a50cb4d73baad331afe665c94120f3244a9bdbc93c49bcc06bfd9daf9
+  - name: opensearch
+    title: OpenSearch
+    summary:
+      en: Search and analytics engine (full-text search, logs, metrics) with the security plugin and a generated admin password.
+      de: Such- und Analyse-Engine (Volltextsuche, Logs, Metriken) mit Security-Plugin und erzeugtem Admin-Passwort.
+    categories:
+      - database
+      - search
+    license: Apache-2.0
+    homepage: https://opensearch.org/
+    source: https://github.com/opensearch-project/OpenSearch
+    publisher: OpenSearch Project (Linux Foundation, template by forepath)
+    role: app
+    icon: bc94881fc7e0862d6042758a4eb7dab6138308e4f6d611e6d74db7c44aa454c4
+    versions:
+      - version: 1.0.0
+        appVersion: 3.10.1
+        channel: stable
+        files:
+          README.de.md: b722617eccca5b3090958614d52eed90e5b08451b1d8d19e0c0d5cb5cd1e49f2
+          README.md: a89edc546433bf4c1eddc8db70962f563cc55f21a6cd1c3fcc0d8b2c48dbc06d
+          compose.yaml: 7f8eda38ad1fd01f621a676b4ad809aba1181c74e8c576bd51fb5c25015442bf
+          manifest.yaml: 0796ae9551646421e62465b73cc3fbebe5084f8c99e9b47110847cbce5daf1e0
   - name: postgres
     title: PostgreSQL
     summary:
@@ -98,6 +347,51 @@ apps:
           README.md: db3eeb48798316a67d98f1a452d4b77214a2120a114c4d44b29ca2ba405b2e3f
           compose.yaml: 3e43592894a74fc1f2cd697771c9918af89d682df2dfc43a7104c45f511b5a6a
           manifest.yaml: 6f86a16d98c490614522a24722668613d226a9e95d4f103ab2151aa4255b03ef
+  - name: qdrant
+    title: Qdrant
+    summary:
+      en: Vector database for similarity search and AI retrieval, with a generated API key.
+      de: Vektordatenbank für Ähnlichkeitssuche und KI-Retrieval, mit erzeugtem API-Schlüssel.
+    categories:
+      - database
+      - ai
+    license: Apache-2.0
+    homepage: https://qdrant.tech/
+    source: https://github.com/qdrant/qdrant
+    publisher: Qdrant Solutions GmbH (template by forepath)
+    role: app
+    icon: 34539e1c27c1966a215e8618af471226a1598d18dcbe9ea80e8b5cde0abccbc4
+    versions:
+      - version: 1.0.0
+        appVersion: 1.21.0
+        channel: stable
+        files:
+          README.de.md: a723784cd2484083686ab5b48820edaba4f0cc901001ba609b1b5e8fc8b89256
+          README.md: 61679cc8fce4a54142ca2ce85684e08e58c814b5ec1b2ce792306de5501ad61f
+          compose.yaml: 437d5521589412163b2d9fd44076ab7f8ca7c56cf51d4b41c30a9e512e807a9c
+          manifest.yaml: 09ce92484eacaa450b1bfe93e07dea335a8cfdce922342432ee8ce6f0eab46a4
+  - name: rabbitmq
+    title: RabbitMQ
+    summary:
+      en: Message broker for AMQP queues and streams, with a generated user and the management console.
+      de: Message-Broker für AMQP-Warteschlangen und Streams, mit erzeugtem Benutzer und der Verwaltungskonsole.
+    categories:
+      - messaging
+    license: MPL-2.0
+    homepage: https://www.rabbitmq.com/
+    source: https://github.com/rabbitmq/rabbitmq-server
+    publisher: Broadcom, Inc. and the RabbitMQ contributors (template by forepath)
+    role: app
+    icon: ade08ab66d948cbe9f11cf02ee6181e47286df8c954ce9752d3ad70d2546d12e
+    versions:
+      - version: 1.0.0
+        appVersion: 4.4.2
+        channel: stable
+        files:
+          README.de.md: 578203b2af4eff17677a08adb5b72850aaced72cfdf60bc3b862666f55d009d1
+          README.md: 54506b921c3c9006888d0226fcfdc68f26dc0757c5ad8c131830e18bb1bff8da
+          compose.yaml: 76bcd86810737144aca80913980b3d7db0d4ae93d298e206ea8aa06b10e0e5c9
+          manifest.yaml: e130c6a1a991724660e1a38e01f797dc5eb081bada5731b0621091a78c988f7e
   - name: traefik
     title: Traefik (shared ingress)
     summary:
@@ -165,4 +459,50 @@ apps:
           README.md: 39de499489e27497aed5a757431ae9e2a366f9a7fa33ba50a1d73f0222be3459
           compose.yaml: 5ebb202499e4efc3b77a28e0fe38e97560157458c7ce1794ac7f9a46d3aceede
           manifest.yaml: 3b28f0493af51547c97b16f98be929ea394187ceee407badc7b7cbddfd856563
+  - name: vaultwarden
+    title: Vaultwarden
+    summary:
+      en: Lightweight password manager server compatible with the Bitwarden apps and browser extensions.
+      de: Schlanker Passwortmanager-Server, kompatibel mit den Bitwarden-Apps und Browsererweiterungen.
+    categories:
+      - security
+      - productivity
+    license: AGPL-3.0-only
+    homepage: https://github.com/dani-garcia/vaultwarden
+    source: https://github.com/dani-garcia/vaultwarden
+    publisher: The Vaultwarden contributors (template by forepath)
+    role: app
+    icon: 8fb37f8a6c61c66f2f1feeadccb80313e2cade4d292f0d1a7c4861fd59527096
+    versions:
+      - version: 1.0.0
+        appVersion: 1.38.0
+        channel: stable
+        files:
+          README.de.md: 24f2cb76e6bb8f913390d64f6959d0cc1224705bddfee52fa9b28139fcb3356b
+          README.md: fb91853302057a542d0babda278776e3d35515f4696c3e4d24d111e1480d79fe
+          compose.yaml: f8b32111e390e52316a74b761423ec7f481916ea8db0bce1e9c6a847f1db3d67
+          manifest.yaml: 2f0d8b042773a1c212c559679664481ef7df638625af0dabb70d9a4ad47f14eb
+  - name: wordpress
+    title: WordPress
+    summary:
+      en: Content management system for websites and blogs, with themes, plugins and the block editor.
+      de: Content-Management-System für Websites und Blogs, mit Themes, Plugins und dem Block-Editor.
+    categories:
+      - cms
+      - website
+    license: GPL-2.0-or-later
+    homepage: https://wordpress.org/
+    source: https://github.com/WordPress/WordPress
+    publisher: The WordPress contributors (template by forepath)
+    role: app
+    icon: b8722b28fb83fec5a3c6df46b47eedc19d159fc1433013d9be68bed631c08f56
+    versions:
+      - version: 1.0.0
+        appVersion: 7.2.0
+        channel: stable
+        files:
+          README.de.md: ee15bc07218cc7e25f9230fc5234edd055c1532cd9ab96a0fe92dd7d3f4c28d2
+          README.md: 76a9506334000a35b04395723fb9cfe4b5e5061669324382c5443f360585715b
+          compose.yaml: 190dc56f2973199fba51a50fed6ee4928c4c60543ca03b9c5d38f7ec90394af9
+          manifest.yaml: a2926a3638c66433506d3ecfc2e091268c39dfdd581111fd1c0273b2d0e9a4ca
 takedowns: []

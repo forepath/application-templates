@@ -1,0 +1,48 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: opensearch
+version: 1.0.0
+appVersion: "3.10.1"
+releaseNotes: OpenSearch 3.10 (single node) with the security plugin, HTTPS and a generated admin password.
+resources:
+  minMemoryMb: 2048
+requires:
+  host: [vm-max-map-count]
+env:
+  - key: OPENSEARCH_ADMIN_PASSWORD
+    label: { en: Admin password, de: Admin-Passwort }
+    secret: true
+    required: true
+    generate: { length: 32, charset: alnum }
+  - key: OPENSEARCH_HEAP
+    label: { en: Java heap size, de: Java-Heap-Größe }
+    type: enum
+    default: 1g
+    editable: advanced
+    description:
+      en: At most half of the server's memory; the rest is used by the operating system's file cache.
+      de: Höchstens die Hälfte des Arbeitsspeichers des Servers; den Rest nutzt der Datei-Cache des Betriebssystems.
+    options:
+      - { value: 512m, label: { en: 512 MB, de: 512 MB } }
+      - { value: 1g, label: { en: 1 GB, de: 1 GB } }
+      - { value: 2g, label: { en: 2 GB, de: 2 GB } }
+      - { value: 4g, label: { en: 4 GB, de: 4 GB } }
+      - { value: 8g, label: { en: 8 GB, de: 8 GB } }
+ports:
+  - name: opensearch
+    service: opensearch
+    target: 9200
+    hostPort: 9200
+    default: private
+    label: OpenSearch (HTTPS)
+    description:
+      en: Keep it private when only applications of this service use the cluster.
+      de: Privat lassen, wenn nur Anwendungen dieses Dienstes den Cluster nutzen.
+outputs:
+  - { key: HOST, value: "${host.opensearch}" }
+  - { key: PORT, value: "9200" }
+  - { key: USER, value: admin }
+  - { key: PASSWORD, value: "${env.OPENSEARCH_ADMIN_PASSWORD}", secret: true }
+  - key: URL
+    secret: true
+    value: "https://admin:${env.OPENSEARCH_ADMIN_PASSWORD}@${host.opensearch}:9200"

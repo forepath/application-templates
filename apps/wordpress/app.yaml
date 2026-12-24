@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: wordpress
+title: WordPress
+summary:
+  en: Content management system for websites and blogs, with themes, plugins and the block editor.
+  de: Content-Management-System für Websites und Blogs, mit Themes, Plugins und dem Block-Editor.
+categories: [cms, website]
+license: GPL-2.0-or-later
+homepage: https://wordpress.org/
+source: https://github.com/WordPress/WordPress
+publisher: The WordPress contributors (template by forepath)
+icon: icon.svg

@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: nextcloud
+title: Nextcloud
+summary:
+  en: Content collaboration platform for files, calendars, contacts and sharing, with a generated administrator.
+  de: Plattform für die Zusammenarbeit an Dateien, Kalendern, Kontakten und Freigaben, mit erzeugtem Administrator.
+categories: [productivity, storage]
+license: AGPL-3.0-or-later
+homepage: https://nextcloud.com/
+source: https://github.com/nextcloud/server
+publisher: Nextcloud GmbH and the Nextcloud contributors (template by forepath)
+icon: icon.svg

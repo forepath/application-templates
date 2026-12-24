@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: opensearch
+title: OpenSearch
+summary:
+  en: Search and analytics engine (full-text search, logs, metrics) with the security plugin and a generated admin password.
+  de: Such- und Analyse-Engine (Volltextsuche, Logs, Metriken) mit Security-Plugin und erzeugtem Admin-Passwort.
+categories: [database, search]
+license: Apache-2.0
+homepage: https://opensearch.org/
+source: https://github.com/opensearch-project/OpenSearch
+publisher: OpenSearch Project (Linux Foundation, template by forepath)
+icon: icon.svg

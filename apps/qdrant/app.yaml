@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: qdrant
+title: Qdrant
+summary:
+  en: Vector database for similarity search and AI retrieval, with a generated API key.
+  de: Vektordatenbank für Ähnlichkeitssuche und KI-Retrieval, mit erzeugtem API-Schlüssel.
+categories: [database, ai]
+license: Apache-2.0
+homepage: https://qdrant.tech/
+source: https://github.com/qdrant/qdrant
+publisher: Qdrant Solutions GmbH (template by forepath)
+icon: icon.svg

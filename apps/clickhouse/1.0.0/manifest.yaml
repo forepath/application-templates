@@ -1,0 +1,54 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: clickhouse
+version: 1.0.0
+appVersion: "26.8.74.6"
+releaseNotes: ClickHouse 26.8 LTS (single server) with a generated user and password.
+resources:
+  minMemoryMb: 1024
+env:
+  - key: CLICKHOUSE_DB
+    label: { en: Database, de: Datenbank }
+    default: app
+    required: true
+    pattern: "[a-z_][a-z0-9_]{0,62}"
+  - key: CLICKHOUSE_USER
+    label: { en: User, de: Benutzer }
+    default: app
+    required: true
+    editable: advanced
+    pattern: "[a-z_][a-z0-9_]{0,62}"
+  - key: CLICKHOUSE_PASSWORD
+    label: { en: Password, de: Passwort }
+    secret: true
+    required: true
+    generate: { length: 32, charset: alnum }
+ports:
+  - name: http
+    service: clickhouse
+    target: 8123
+    hostPort: 8123
+    default: private
+    label: ClickHouse (HTTP)
+    description:
+      en: Keep it private when only applications of this service use the database.
+      de: Privat lassen, wenn nur Anwendungen dieses Dienstes die Datenbank nutzen.
+  - name: native
+    service: clickhouse
+    target: 9000
+    hostPort: 9000
+    default: private
+    label: ClickHouse (native protocol)
+outputs:
+  - { key: HOST, value: "${host.clickhouse}" }
+  - { key: HTTP_PORT, value: "8123" }
+  - { key: NATIVE_PORT, value: "9000" }
+  - { key: DATABASE, value: "${env.CLICKHOUSE_DB}" }
+  - { key: USER, value: "${env.CLICKHOUSE_USER}" }
+  - { key: PASSWORD, value: "${env.CLICKHOUSE_PASSWORD}", secret: true }
+  - key: URL
+    secret: true
+    value: "clickhouse://${env.CLICKHOUSE_USER}:${env.CLICKHOUSE_PASSWORD}@${host.clickhouse}:9000/${env.CLICKHOUSE_DB}"
+  - key: HTTP_URL
+    secret: true
+    value: "http://${env.CLICKHOUSE_USER}:${env.CLICKHOUSE_PASSWORD}@${host.clickhouse}:8123/?database=${env.CLICKHOUSE_DB}"
