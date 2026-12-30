@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: nextjs
+title: Next.js
+summary:
+  en: "React framework for websites and web applications with server rendering, from Git or a starter project."
+  de: "React-Framework für Websites und Webanwendungen mit Server-Rendering, aus Git oder als Startprojekt."
+categories: [framework, website]
+license: MIT
+homepage: https://nextjs.org/
+source: https://github.com/vercel/next.js
+publisher: "Vercel, Inc. (template by forepath)"
+icon: icon.svg

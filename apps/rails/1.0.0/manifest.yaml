@@ -1,0 +1,98 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: rails
+version: 1.0.0
+appVersion: "8.1"
+releaseNotes:
+  en: "Ruby on Rails with your code from a Git repository or a starter project."
+  de: "Ruby on Rails mit Ihrem Code aus einem Git-Repository oder einem Startprojekt."
+resources:
+  minMemoryMb: 1024
+http:
+  - name: web
+    service: app
+    port: 3000
+    label: { en: "Website", de: "Website" }
+dependencies:
+  - name: postgres
+    app: postgres
+    version: ">=1.0.0 <2.0.0"
+    label: PostgreSQL
+    bundled: { services: [postgres], volumes: [postgres_data] }
+    provides:
+      HOST: { bundled: "${host.postgres}", app: "${app.outputs.HOST}" }
+      PORT: { bundled: "5432", app: "${app.outputs.PORT}" }
+      PASSWORD: { bundled: "${env.BUNDLED_DB_PASSWORD}", app: "${app.outputs.PASSWORD}" }
+      USER: { bundled: "app", app: "${app.outputs.USER}" }
+      DATABASE: { bundled: "app", app: "${app.outputs.DATABASE}" }
+env:
+  - key: GIT_URL
+    label: { en: "Git repository (HTTPS)", de: "Git-Repository (HTTPS)" }
+    description:
+      en: "Your project. Leave it empty to start with a runnable starter project."
+      de: "Ihr Projekt. Leer lassen, um mit einem lauffähigen Startprojekt zu beginnen."
+    type: url
+  - key: GIT_BRANCH
+    label: { en: "Branch", de: "Branch" }
+    description:
+      en: "Empty: the default branch of the repository."
+      de: "Leer: der Standard-Branch des Repositorys."
+    pattern: "[A-Za-z0-9][A-Za-z0-9._/-]{0,199}"
+  - key: GIT_USER
+    label: { en: "Git user", de: "Git-Benutzer" }
+    description:
+      en: "Only when your Git host asks for a certain user name with the token."
+      de: "Nur wenn Ihr Git-Anbieter zum Token einen bestimmten Benutzernamen verlangt."
+    editable: advanced
+  - key: GIT_TOKEN
+    label: { en: "Access token", de: "Zugriffstoken" }
+    description:
+      en: "For private repositories. Read access is enough."
+      de: "Für private Repositorys. Lesezugriff genügt."
+    secret: true
+  - key: APP_DIRECTORY
+    label: { en: "Folder in the repository", de: "Ordner im Repository" }
+    description:
+      en: "When the project is not in the top folder."
+      de: "Wenn das Projekt nicht im obersten Ordner liegt."
+    default: "."
+    required: true
+    editable: advanced
+    pattern: "[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*"
+  - key: INSTALL_COMMAND
+    label: { en: "Install command", de: "Installationsbefehl" }
+    description:
+      en: "Empty: found automatically."
+      de: "Leer: wird automatisch ermittelt."
+    editable: advanced
+  - key: BUILD_COMMAND
+    label: { en: "Build command", de: "Build-Befehl" }
+    description:
+      en: "Empty: found automatically."
+      de: "Leer: wird automatisch ermittelt."
+    editable: advanced
+  - key: START_COMMAND
+    label: { en: "Start command", de: "Startbefehl" }
+    description:
+      en: "Empty: found automatically."
+      de: "Leer: wird automatisch ermittelt."
+    editable: advanced
+  - key: EXTRA_ENV
+    label: { en: "Further environment variables", de: "Weitere Umgebungsvariablen" }
+    description:
+      en: "NAME=value pairs, separated by semicolons."
+      de: "Paare NAME=Wert, getrennt durch Semikolons."
+    type: text
+    secret: true
+    editable: advanced
+  - { key: BUNDLED_DB_PASSWORD, secret: true, generate: { length: 32, charset: alnum } }
+  - { key: DB_HOST, value: "${dep.postgres.HOST}" }
+  - { key: DB_PORT, value: "${dep.postgres.PORT}" }
+  - { key: DB_USER, value: "${dep.postgres.USER}" }
+  - { key: DB_PASSWORD, value: "${dep.postgres.PASSWORD}" }
+  - { key: DB_NAME, value: "${dep.postgres.DATABASE}" }
+  - { key: SECRET_KEY_BASE, secret: true, generate: { length: 128, charset: hex } }
+  - { key: APP_URL, value: "${http.web.url}" }
+  - { key: APP_HOST, value: "${http.web.fqdn}" }
+outputs:
+  - { key: URL, label: { en: "Website", de: "Website" }, value: "${http.web.url}" }

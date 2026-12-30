@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: matomo
+title: Matomo
+summary:
+  en: "Website statistics as an alternative to Google Analytics."
+  de: "Website-Statistik als Alternative zu Google Analytics."
+categories: [analytics, website]
+license: GPL-3.0-or-later
+homepage: https://matomo.org/
+source: https://github.com/matomo-org/matomo
+publisher: "Matomo (InnoCraft Ltd) and the Matomo contributors (template by forepath)"
+icon: icon.svg

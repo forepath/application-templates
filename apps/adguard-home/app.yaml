@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: adguard-home
+title: AdGuard Home
+summary:
+  en: "DNS filter against ads and trackers for private networks."
+  de: "DNS-Filter gegen Werbung und Tracker für private Netze."
+categories: [networking, security]
+license: GPL-3.0-only
+homepage: https://adguard.com/adguard-home/overview.html
+source: https://github.com/AdguardTeam/AdGuardHome
+publisher: "AdGuard (template by forepath)"
+icon: icon.svg

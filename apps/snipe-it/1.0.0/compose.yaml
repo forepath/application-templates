@@ -1,0 +1,113 @@
+services:
+  mariadb:
+    image: mariadb:12.3.4-noble@sha256:b34e1f2b9d369e43e98f3345357ad009bbbe05ccba97c83f1ee616b6f614d021
+    environment:
+      MARIADB_DATABASE: snipeit
+      MARIADB_USER: snipeit
+      MARIADB_PASSWORD: ${BUNDLED_DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${BUNDLED_DB_ROOT_PASSWORD}
+      MARIADB_AUTO_UPGRADE: "1"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+    restart: unless-stopped
+
+  snipe-it:
+    image: snipe/snipe-it:v8.8.7@sha256:9e28c4fb0da8d4f55f542eab2ebb854fa6010efa0517d70a6a2be86cbbf31846
+    # Creates the administrator on the first start, so that nobody else can run the setup.
+    command:
+      - bash
+      - -c
+      - php artisan migrate --force && php /decabill/setup.php && exec /startup.sh
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: ${APP_KEY}
+      APP_URL: ${SITE_URL}
+      APP_TIMEZONE: ${TIMEZONE}
+      APP_LOCALE: ${SITE_LANGUAGE}
+      APP_FORCE_TLS: "true"
+      APP_TRUSTED_PROXIES: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      APP_TRUSTED_HEADERS: HEADER_X_FORWARDED_FOR,HEADER_X_FORWARDED_HOST,HEADER_X_FORWARDED_PROTO,HEADER_X_FORWARDED_PORT
+      SECURE_COOKIES: "true"
+      DB_CONNECTION: mysql
+      DB_HOST: "${DB_HOST}"
+      DB_PORT: "${DB_PORT}"
+      DB_USERNAME: "${DB_USER}"
+      DB_PASSWORD: "${DB_PASSWORD}"
+      DB_DATABASE: "${DB_NAME}"
+      MAIL_MAILER: smtp
+      MAIL_HOST: ${SMTP_HOST}
+      MAIL_PORT: "${SMTP_PORT}"
+      MAIL_USERNAME: ${SMTP_USER}
+      MAIL_PASSWORD: ${SMTP_PASSWORD}
+      MAIL_FROM_ADDR: ${EMAIL_FROM}
+      MAIL_FROM_NAME: Snipe-IT
+      MAIL_REPLYTO_ADDR: ${EMAIL_FROM}
+      MAIL_REPLYTO_NAME: Snipe-IT
+      ADMIN_USER: ${ADMIN_USER}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    configs:
+      - source: setup_php
+        target: /decabill/setup.php
+    volumes:
+      - data:/var/lib/snipeit
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs -o /dev/null -H 'X-Forwarded-Proto: https' http://127.0.0.1:80/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 180s
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    restart: unless-stopped
+
+configs:
+  setup_php:
+    content: |
+      <?php
+      require '/var/www/html/vendor/autoload.php';
+      $$app = require '/var/www/html/bootstrap/app.php';
+      $$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+      if (App\Models\User::withTrashed()->count() === 0) {
+          $$user = new App\Models\User;
+          $$user->first_name = 'Admin';
+          $$user->last_name = 'Admin';
+          $$user->username = getenv('ADMIN_USER');
+          $$user->email = getenv('ADMIN_EMAIL');
+          $$user->password = bcrypt(getenv('ADMIN_PASSWORD'));
+          $$user->permissions = '{"superuser":1}';
+          $$user->activated = 1;
+          if (!$$user->save()) {
+              fwrite(STDERR, $$user->getErrors());
+              exit(1);
+          }
+          $$settings = new App\Models\Setting;
+          $$settings->site_name = 'Snipe-IT';
+          $$settings->alert_email = getenv('ADMIN_EMAIL');
+          $$settings->alerts_enabled = 1;
+          $$settings->pwd_secure_min = 10;
+          $$settings->brand = 1;
+          $$settings->locale = getenv('APP_LOCALE');
+          $$settings->default_currency = 'EUR';
+          $$settings->created_by = $$user->id;
+          $$settings->email_domain = substr(strrchr(getenv('ADMIN_EMAIL'), '@'), 1);
+          $$settings->email_format = 'filastname';
+          $$settings->next_auto_tag_base = 1;
+          if (!$$settings->save()) {
+              fwrite(STDERR, $$settings->getErrors());
+              exit(1);
+          }
+          echo "Administrator created\n";
+      }
+
+volumes:
+  data: {}
+  mariadb_data: {}

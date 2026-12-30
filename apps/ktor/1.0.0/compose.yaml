@@ -1,0 +1,215 @@
+services:
+  # Runs once per deployment: clones or updates the repository. The access token and the Git data stay out of the
+  # application's containers.
+  source:
+    image: alpine/git:v2.56.1@sha256:6b1d697616ee661cada7b2eb3e46202087ccb6aa14cdee2b316b3cf0f2930d06
+    entrypoint: ["sh", "/decabill/source.sh"]
+    environment:
+      GIT_URL: ${GIT_URL}
+      GIT_BRANCH: ${GIT_BRANCH}
+      GIT_USER: ${GIT_USER}
+      GIT_TOKEN: ${GIT_TOKEN}
+      APP_UID: "1000"
+    configs:
+      - source: source_sh
+        target: /decabill/source.sh
+    volumes:
+      - app:/srv
+      - repository:/repository
+    # The image declares a volume here, which would otherwise be left behind.
+    tmpfs:
+      - /git
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+
+  app:
+    image: gradle:9.9.4-jdk25-noble@sha256:54f0395d71dc22fdead6084b929a7ef5d1f355bd2c0837e544ecced86daa3341
+    user: "1000:1000"
+    init: true
+    entrypoint: ["sh", "/decabill/start.sh"]
+    environment:
+      APP_DIRECTORY: ${APP_DIRECTORY}
+      INSTALL_COMMAND: ${INSTALL_COMMAND}
+      BUILD_COMMAND: ${BUILD_COMMAND}
+      START_COMMAND: ${START_COMMAND}
+      EXTRA_ENV: ${EXTRA_ENV}
+      # A changed repository or branch has to recreate this container, so that it installs and builds again.
+      GIT_URL: ${GIT_URL}
+      GIT_BRANCH: ${GIT_BRANCH}
+      PORT: "8080"
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=50 -Duser.home=/srv/home
+      GRADLE_USER_HOME: /srv/home/.gradle
+      APP_URL: ${APP_URL}
+      APP_HOST: ${APP_HOST}
+      GRADLE_TASKS: "installDist -x test"
+    configs:
+      - source: start_sh
+        target: /decabill/start.sh
+    volumes:
+      - app:/srv
+      - tools:/tools:ro
+    healthcheck:
+      test: ["CMD-SHELL", "test \"$$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/)\" -lt 500 && curl -s -o /dev/null http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+      start_period: 600s
+    depends_on:
+      source:
+        condition: service_completed_successfully
+      tools:
+        condition: service_completed_successfully
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  # Runs once per deployment: provides Maven next to the Gradle of the application's image.
+  tools:
+    image: maven:3.10.3-eclipse-temurin-25@sha256:76d19431f9ac48f100fc7b0ba10590c643816dfbe302edc8edeca954c4772cbd
+    entrypoint: ["sh", "-c", "rm -rf /tools/maven && cp -r /usr/share/maven /tools/maven"]
+    volumes:
+      - tools:/tools
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+
+configs:
+  source_sh:
+    content: |
+      set -eu
+      export HOME=/tmp GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/tmp/askpass
+      mkdir -p /srv/app /srv/home
+      finish() { chown -R "$$APP_UID:$$APP_UID" /srv; exit "$${1:-0}"; }
+      if [ -z "$$GIT_URL" ]; then
+        finish
+      fi
+      printf '%s\n' '#!/bin/sh' 'case "$$1" in Username*) printf "%s" "$${GIT_USER:-oauth2}";; *) printf "%s" "$$GIT_TOKEN";; esac' > "$$GIT_ASKPASS"
+      chmod 700 "$$GIT_ASKPASS"
+      git config --global protocol.allow never
+      git config --global protocol.https.allow always
+      git config --global protocol.http.allow always
+      git config --global --add safe.directory '*'
+      repo() { git --git-dir=/repository/git --work-tree=/srv/app "$$@"; }
+      cd /srv/app
+      if [ ! -d /repository/git ]; then
+        rm -rf /repository/new
+        git clone --quiet --no-checkout $${GIT_BRANCH:+--branch "$$GIT_BRANCH"} --separate-git-dir=/repository/new "$$GIT_URL" /tmp/clone
+        if [ -n "$$(ls -A /srv/app)" ]; then
+          kept="previous-$$(date +%Y%m%d-%H%M%S)"
+          echo "Keeping the files that were here before in $$kept"
+          mkdir "/srv/$$kept"
+          find /srv/app -mindepth 1 -maxdepth 1 -exec mv {} "/srv/$$kept/" \;
+        fi
+        mv /repository/new /repository/git
+        git --git-dir=/repository/git config --unset core.worktree || true
+        repo reset --quiet --hard
+        echo "Cloned $$(repo log -1 --format='%h %s')"
+        finish
+      fi
+      repo remote set-url origin "$$GIT_URL"
+      if ! repo fetch --quiet --prune origin; then
+        echo "WARNING: the repository could not be read. The files of the last deployment stay in use."
+        finish
+      fi
+      repo remote set-head origin --auto > /dev/null 2>&1 || true
+      branch="$${GIT_BRANCH:-$$(repo symbolic-ref --short refs/remotes/origin/HEAD | sed 's#^origin/##')}"
+      if [ "$$(repo branch --show-current)" != "$$branch" ] && ! repo checkout --quiet "$$branch"; then
+        echo "WARNING: local changes conflict with the branch $$branch. The local state stays in use."
+        finish
+      fi
+      if repo merge --quiet --ff-only "origin/$$branch"; then
+        echo "At $$(repo log -1 --format='%h %s')"
+      else
+        echo "WARNING: local changes conflict with the repository. The local state stays in use."
+      fi
+      finish
+  start_sh:
+    content: |
+      set -euf
+      export HOME=/srv/home
+      if [ -n "$${EXTRA_ENV:-}" ]; then
+        old_ifs=$$IFS; IFS=';'
+        for pair in $$EXTRA_ENV; do
+          pair=$$(printf '%s' "$$pair" | sed 's/^ *//')
+          case "$$pair" in
+            '') ;;
+            [A-Za-z_]*=*) export "$$pair" ;;
+            *) echo "Ignored a variable without a valid name or value" ;;
+          esac
+        done
+        IFS=$$old_ifs
+      fi
+      unset EXTRA_ENV
+      cd /srv/app
+      if [ -z "$$(ls -A .)" ]; then
+        echo "Creating the starter project"
+        cat > settings.gradle.kts <<'EOF'
+      rootProject.name = "app"
+      EOF
+        cat > build.gradle.kts <<'EOF'
+      plugins {
+          kotlin("jvm") version "2.5.0"
+          application
+      }
+
+      repositories {
+          mavenCentral()
+      }
+
+      dependencies {
+          implementation("io.ktor:ktor-server-core:3.6.3")
+          implementation("io.ktor:ktor-server-netty:3.6.3")
+          implementation("ch.qos.logback:logback-classic:1.6.10")
+      }
+
+      application {
+          mainClass = "MainKt"
+      }
+      EOF
+        mkdir -p src/main/kotlin
+        cat > src/main/kotlin/Main.kt <<'EOF'
+      import io.ktor.http.ContentType
+      import io.ktor.server.engine.embeddedServer
+      import io.ktor.server.netty.Netty
+      import io.ktor.server.response.respondText
+      import io.ktor.server.routing.get
+      import io.ktor.server.routing.routing
+
+      fun main() {
+          embeddedServer(Netty, port = System.getenv("PORT")?.toInt() ?: 8080, host = "0.0.0.0") {
+              routing {
+                  get("/") {
+                      call.respondText("<h1>It works</h1><p>Edit src/main/kotlin/Main.kt or connect a Git repository.</p>", ContentType.Text.Html)
+                  }
+              }
+          }.start(wait = true)
+      }
+      EOF
+      fi
+      cd "$$APP_DIRECTORY"
+      # A new container installs and builds; a restart of the same one starts right away.
+      if [ ! -f /tmp/built ]; then
+        if [ -n "$$INSTALL_COMMAND" ]; then sh -c "$$INSTALL_COMMAND"; else
+          :
+        fi
+        if [ -n "$$BUILD_COMMAND" ]; then sh -c "$$BUILD_COMMAND"; else
+          if [ -f gradlew ]; then sh ./gradlew --no-daemon $$GRADLE_TASKS
+          elif [ -f settings.gradle.kts ] || [ -f settings.gradle ] || [ -f build.gradle.kts ] || [ -f build.gradle ]; then gradle --no-daemon $$GRADLE_TASKS
+          elif [ -f mvnw ]; then sh ./mvnw -B -q -DskipTests package
+          elif [ -f pom.xml ]; then /tools/maven/bin/mvn -B -q -DskipTests package
+          else echo "No Gradle or Maven project found"; exit 1; fi
+        fi
+        touch /tmp/built
+      fi
+      if [ -n "$$START_COMMAND" ]; then exec sh -c "$$START_COMMAND"; fi
+      run=$$(find . -path '*/build/install/*/bin/*' -type f -not -name '*.bat' | head -n 1)
+      if [ -n "$$run" ]; then exec sh "$$run"; fi
+      jar=$$(find . \( -path '*/build/libs/*.jar' -o -path '*/target/*.jar' \) -not -name '*-plain.jar' -not -name '*-sources.jar' -not -name 'original-*' -size +0 -printf '%s %p\n' | sort -rn | head -n 1 | cut -d ' ' -f 2-)
+      if [ -z "$$jar" ]; then echo "No runnable JAR found: set the start command"; exit 1; fi
+      exec java -jar "$$jar"
+
+volumes:
+  app: {}
+  repository: {}
+  tools: {}

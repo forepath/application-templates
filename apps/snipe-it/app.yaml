@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: snipe-it
+title: Snipe-IT
+summary:
+  en: "Inventory of devices, licences and accessories, and who has them."
+  de: "Inventar von Geräten, Lizenzen und Zubehör und wer sie hat."
+categories: [business, it-management]
+license: AGPL-3.0-or-later
+homepage: https://snipeitapp.com/
+source: https://github.com/grokability/snipe-it
+publisher: "Grokability, Inc. and the Snipe-IT contributors (template by forepath)"
+icon: icon.svg

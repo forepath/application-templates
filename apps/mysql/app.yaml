@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: mysql
+title: MySQL
+summary:
+  en: "The widely used relational database."
+  de: "Die weit verbreitete relationale Datenbank."
+categories: [database]
+license: GPL-2.0-only
+homepage: https://www.mysql.com/
+source: https://github.com/mysql/mysql-server
+publisher: "Oracle Corporation (template by forepath)"
+icon: icon.svg

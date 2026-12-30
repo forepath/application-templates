@@ -1,0 +1,49 @@
+services:
+  actual:
+    image: actualbudget/actual-server:26.12.0@sha256:8d54b6672b0f006b24280899baa16feb84f68b4e79b14040aaaed4227ebe3316
+    volumes:
+      - data:/data
+    # Healthy, and thus reachable from the internet, once the first account exists.
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5006/account/needs-bootstrap',{headers:{'X-Forwarded-Proto':'https'}}).then(async r=>process.exit(r.ok&&(d=>d.data.bootstrapped)(await r.json())?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 120s
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  # Sets the password on the first start, before anyone else can.
+  setup:
+    image: actualbudget/actual-server:26.12.0@sha256:8d54b6672b0f006b24280899baa16feb84f68b4e79b14040aaaed4227ebe3316
+    entrypoint: ["node", "-e"]
+    command:
+      - |
+        const up = async (url, options) => {
+          for (let i = 0; i < 200; i++) {
+            try { const reply = await fetch(url, options); if (reply.ok) return reply; } catch {}
+            await new Promise((resolve) => setTimeout(resolve, 3000));
+          }
+          throw new Error('Not reachable: ' + url);
+        };
+        (async () => {
+          const state = await (await up('http://actual:5006/account/needs-bootstrap')).json();
+          if (state.data.bootstrapped) return console.log('Already set up');
+          const reply = await fetch('http://actual:5006/account/bootstrap', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: process.env.SERVER_PASSWORD }),
+          });
+          if (!reply.ok) throw new Error(await reply.text());
+          console.log('Password set');
+        })().catch((error) => { console.error(error.message); process.exit(1); });
+    environment:
+      SERVER_PASSWORD: ${SERVER_PASSWORD}
+    depends_on:
+      actual:
+        condition: service_started
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+
+volumes:
+  data: {}

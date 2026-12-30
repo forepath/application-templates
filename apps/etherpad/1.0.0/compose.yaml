@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    environment:
+      POSTGRES_USER: etherpad
+      POSTGRES_PASSWORD: ${BUNDLED_DB_PASSWORD}
+      POSTGRES_DB: etherpad
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U etherpad -d etherpad"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  etherpad:
+    image: etherpad/etherpad:3.5.0@sha256:ab32a8f31cf49391625c3c16889db3da0c4f05080d5e956a5ce2fa43482699ef
+    environment:
+      TITLE: ${SITE_NAME}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      USER_PASSWORD: ${USER_PASSWORD}
+      REQUIRE_AUTHENTICATION: "${REQUIRE_SIGNIN}"
+      TRUST_PROXY: "true"
+      SSO_ISSUER: ${SITE_URL}
+      OIDC_COOKIE_KEY: ${COOKIE_KEY}
+      ADMIN_SECRET: ${ADMIN_CLIENT_SECRET}
+      ADMIN_REDIRECT: ${SITE_URL}/admin/
+      USER_SECRET: ${USER_CLIENT_SECRET}
+      USER_REDIRECT: ${SITE_URL}/
+      DB_TYPE: postgres
+      DB_HOST: "${DB_HOST}"
+      DB_PORT: "${DB_PORT}"
+      DB_USER: "${DB_USER}"
+      DB_PASS: "${DB_PASSWORD}"
+      DB_NAME: "${DB_NAME}"
+    volumes:
+      - plugins:/opt/etherpad-lite/src/plugin_packages
+      - var:/opt/etherpad-lite/var
+    depends_on:
+      postgres:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+volumes:
+  plugins: {}
+  var: {}
+  postgres_data: {}

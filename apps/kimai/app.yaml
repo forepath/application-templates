@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: kimai
+title: Kimai
+summary:
+  en: "Time tracking for projects, teams and invoices."
+  de: "Zeiterfassung für Projekte, Teams und Rechnungen."
+categories: [business, productivity]
+license: AGPL-3.0-or-later
+homepage: https://www.kimai.org/
+source: https://github.com/kimai/kimai
+publisher: "Kevin Papst and the Kimai contributors (template by forepath)"
+icon: icon.svg

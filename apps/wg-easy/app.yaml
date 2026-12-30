@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: wg-easy
+title: WireGuard Easy
+summary:
+  en: "VPN server with WireGuard and web administration."
+  de: "VPN-Server mit WireGuard und Weboberfläche."
+categories: [networking, security]
+license: AGPL-3.0-only
+homepage: https://wg-easy.github.io/wg-easy/
+source: https://github.com/wg-easy/wg-easy
+publisher: "The wg-easy contributors (template by forepath)"
+icon: icon.svg

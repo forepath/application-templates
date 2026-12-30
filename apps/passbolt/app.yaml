@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: passbolt
+title: Passbolt
+summary:
+  en: "Password manager for teams with end-to-end encryption."
+  de: "Passwortmanager für Teams mit Ende-zu-Ende-Verschlüsselung."
+categories: [security, productivity]
+license: AGPL-3.0-only
+homepage: https://www.passbolt.com/
+source: https://github.com/passbolt/passbolt_api
+publisher: "Passbolt SA (template by forepath)"
+icon: icon.svg

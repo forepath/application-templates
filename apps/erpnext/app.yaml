@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: erpnext
+title: ERPNext
+summary:
+  en: "ERP with accounting, purchasing, sales, stock, projects and production."
+  de: "ERP mit Buchhaltung, Einkauf, Verkauf, Lager, Projekten und Produktion."
+categories: [business, crm]
+license: GPL-3.0-only
+homepage: https://frappe.io/erpnext
+source: https://github.com/frappe/erpnext
+publisher: "Frappe Technologies Pvt. Ltd. (template by forepath)"
+icon: icon.svg

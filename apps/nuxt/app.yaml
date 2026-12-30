@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: nuxt
+title: Nuxt
+summary:
+  en: "Vue framework for websites and web applications with server rendering, from Git or a starter project."
+  de: "Vue-Framework für Websites und Webanwendungen mit Server-Rendering, aus Git oder als Startprojekt."
+categories: [framework, website]
+license: MIT
+homepage: https://nuxt.com/
+source: https://github.com/nuxt/nuxt
+publisher: "The Nuxt team (template by forepath)"
+icon: icon.svg

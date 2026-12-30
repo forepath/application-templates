@@ -1,0 +1,79 @@
+services:
+  openbao:
+    image: openbao/openbao:2.7.4@sha256:6e7c059d654591ae0bc342e9d86d7f8e8c63ecc3353d1b7ea9087da302969908
+    command: ["server", "-config=/etc/openbao/openbao.hcl"]
+    environment:
+      BAO_ADDR: http://127.0.0.1:8200
+      BAO_API_ADDR: ${SITE_URL}
+      SEAL_KEY: ${SEAL_KEY}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    configs:
+      - source: openbao_hcl
+        target: /etc/openbao/openbao.hcl
+    volumes:
+      - data:/openbao/file
+    healthcheck:
+      test: ["CMD", "bao", "status"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 60s
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+configs:
+  openbao_hcl:
+    content: |
+      ui = true
+      disable_mlock = true
+      cluster_addr = "http://127.0.0.1:8201"
+
+      listener "tcp" {
+        address = "[::]:8200"
+        tls_disable = true
+        x_forwarded_for_authorized_addrs = "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
+        x_forwarded_for_reject_not_present = false
+      }
+
+      storage "raft" {
+        path = "/openbao/file"
+        node_id = "openbao"
+      }
+
+      seal "static" {
+        current_key_id = "decabill-1"
+        current_key = "env://SEAL_KEY"
+      }
+
+      # Runs once, when the storage is empty.
+      initialize "administrator" {
+        request "policy" {
+          operation = "update"
+          path = "sys/policies/acl/administrator"
+          data = {
+            policy = "path \"*\" { capabilities = [\"create\", \"read\", \"update\", \"patch\", \"delete\", \"list\", \"sudo\"] }"
+          }
+        }
+        request "userpass" {
+          operation = "update"
+          path = "sys/auth/userpass"
+          data = { type = "userpass" }
+        }
+        request "user" {
+          operation = "update"
+          path = "auth/userpass/users/${ADMIN_USER}"
+          data = {
+            password = { eval_type = "string", eval_source = "env", env_var = "ADMIN_PASSWORD" }
+            token_policies = ["administrator"]
+          }
+        }
+        request "secrets" {
+          operation = "update"
+          path = "sys/mounts/secret"
+          data = { type = "kv", options = { version = "2" } }
+        }
+      }
+
+volumes:
+  data: {}

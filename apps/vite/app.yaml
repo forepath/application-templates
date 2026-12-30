@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: vite
+title: Vite (React, Vue, Svelte)
+summary:
+  en: "Builds and serves single-page applications with React, Vue or Svelte, from Git or a starter project."
+  de: "Baut und liefert Single-Page-Anwendungen mit React, Vue oder Svelte aus, aus Git oder als Startprojekt."
+categories: [framework, website]
+license: MIT
+homepage: https://vite.dev/
+source: https://github.com/vitejs/vite
+publisher: "VoidZero Inc. and the Vite contributors (template by forepath)"
+icon: icon.svg

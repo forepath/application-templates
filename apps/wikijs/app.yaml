@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: wikijs
+title: Wiki.js
+summary:
+  en: "Modern wiki with visual editor, Markdown and access rights."
+  de: "Modernes Wiki mit visuellem Editor, Markdown und Zugriffsrechten."
+categories: [knowledge]
+license: AGPL-3.0-only
+homepage: https://js.wiki/
+source: https://github.com/requarks/wiki
+publisher: "Nicolas Giard (Requarks) and the Wiki.js contributors (template by forepath)"
+icon: icon.svg

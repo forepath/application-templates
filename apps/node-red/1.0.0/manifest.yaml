@@ -1,0 +1,37 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: node-red
+version: 1.0.0
+appVersion: "5.0.12"
+releaseNotes:
+  en: "Node-RED 5.0 with a protected editor."
+  de: "Node-RED 5.0 mit geschütztem Editor."
+resources:
+  minMemoryMb: 256
+http:
+  - name: web
+    service: node-red
+    port: 1880
+    label: { en: "Editor", de: "Editor" }
+env:
+  - key: ADMIN_USER
+    label: { en: "Administrator", de: "Administrator" }
+    default: "admin"
+    required: true
+    pattern: "[A-Za-z0-9][A-Za-z0-9_.-]{0,38}"
+  - key: ADMIN_PASSWORD
+    label: { en: "Administrator password", de: "Administratorpasswort" }
+    secret: true
+    required: true
+    generate: { length: 24, charset: alnum }
+    minLength: 8
+  - key: TIMEZONE
+    label: { en: "Time zone", de: "Zeitzone" }
+    default: "Europe/Berlin"
+    required: true
+    pattern: "[A-Za-z0-9_+/-]{1,64}"
+  - { key: CREDENTIAL_SECRET, secret: true, generate: { length: 48, charset: alnum } }
+outputs:
+  - { key: URL, label: { en: "Web interface", de: "Weboberfläche" }, value: "${http.web.url}" }
+  - { key: ADMIN_USER, label: { en: "Administrator", de: "Administrator" }, value: "${env.ADMIN_USER}" }
+  - { key: ADMIN_PASSWORD, label: { en: "Administrator password", de: "Administratorpasswort" }, value: "${env.ADMIN_PASSWORD}", secret: true }

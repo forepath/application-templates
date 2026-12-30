@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: jellyfin
+title: Jellyfin
+summary:
+  en: "Media server for your films, series, music and photos."
+  de: "Medienserver für Ihre Filme, Serien, Musik und Fotos."
+categories: [media]
+license: GPL-2.0-only
+homepage: https://jellyfin.org/
+source: https://github.com/jellyfin/jellyfin
+publisher: "The Jellyfin contributors (template by forepath)"
+icon: icon.svg

@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: prometheus
+title: Prometheus
+summary:
+  en: "Collects metrics from applications and servers and raises alerts."
+  de: "Sammelt Messwerte von Anwendungen und Servern und löst Alarme aus."
+categories: [monitoring, developer-tools]
+license: Apache-2.0
+homepage: https://prometheus.io/
+source: https://github.com/prometheus/prometheus
+publisher: "The Prometheus Authors (template by forepath)"
+icon: icon.svg

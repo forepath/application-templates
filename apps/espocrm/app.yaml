@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: espocrm
+title: EspoCRM
+summary:
+  en: "Customer management with contacts, sales opportunities, calendar and e-mail."
+  de: "Kundenverwaltung mit Kontakten, Verkaufschancen, Kalender und E-Mail."
+categories: [business, crm]
+license: AGPL-3.0-or-later
+homepage: https://www.espocrm.com/
+source: https://github.com/espocrm/espocrm
+publisher: "EspoCRM, Inc. (template by forepath)"
+icon: icon.svg

@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: actual-budget
+title: Actual Budget
+summary:
+  en: "Personal finance with envelope budgeting on all your devices."
+  de: "Persönliche Finanzen mit Budget nach Umschlägen auf allen Geräten."
+categories: [productivity, business]
+license: MIT
+homepage: https://actualbudget.org/
+source: https://github.com/actualbudget/actual
+publisher: "The Actual Budget contributors (template by forepath)"
+icon: icon.svg

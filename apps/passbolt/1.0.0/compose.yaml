@@ -1,0 +1,107 @@
+services:
+  mariadb:
+    image: mariadb:12.3.4-noble@sha256:b34e1f2b9d369e43e98f3345357ad009bbbe05ccba97c83f1ee616b6f614d021
+    environment:
+      MARIADB_DATABASE: passbolt
+      MARIADB_USER: passbolt
+      MARIADB_PASSWORD: ${BUNDLED_DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${BUNDLED_DB_ROOT_PASSWORD}
+      MARIADB_AUTO_UPGRADE: "1"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+    restart: unless-stopped
+
+  passbolt:
+    image: passbolt/passbolt:5.19.0-1-ce-non-root@sha256:9b64b8b4e6bfb9757432f684e077458398da8a916aadda022f2c20a5631eb0e1
+    command: ["bash", "-c", "/usr/bin/wait-for.sh -t 60 $$DATASOURCES_DEFAULT_HOST:$$DATASOURCES_DEFAULT_PORT -- /docker-entrypoint.sh"]
+    environment:
+      APP_FULL_BASE_URL: ${SITE_URL}
+      DATASOURCES_DEFAULT_HOST: "${DB_HOST}"
+      DATASOURCES_DEFAULT_PORT: "${DB_PORT}"
+      DATASOURCES_DEFAULT_USERNAME: "${DB_USER}"
+      DATASOURCES_DEFAULT_PASSWORD: "${DB_PASSWORD}"
+      DATASOURCES_DEFAULT_DATABASE: "${DB_NAME}"
+      # TLS ends at the shared ingress: every request arrived over https.
+      HTTPS: "on"
+      PASSBOLT_SSL_FORCE: "true"
+      PASSBOLT_SECURITY_PROXIES_ACTIVE: "true"
+      PASSBOLT_REGISTRATION_PUBLIC: "false"
+      PASSBOLT_KEY_EMAIL: ${ADMIN_EMAIL}
+      EMAIL_DEFAULT_FROM: ${EMAIL_FROM}
+      EMAIL_TRANSPORT_DEFAULT_HOST: ${SMTP_HOST}
+      EMAIL_TRANSPORT_DEFAULT_PORT: "${SMTP_PORT}"
+      EMAIL_TRANSPORT_DEFAULT_USERNAME: ${SMTP_USER}
+      EMAIL_TRANSPORT_DEFAULT_PASSWORD: ${SMTP_PASSWORD}
+      EMAIL_TRANSPORT_DEFAULT_TLS: "true"
+    volumes:
+      - gpg:/etc/passbolt/gpg
+      - jwt:/etc/passbolt/jwt
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs -H 'X-Forwarded-Proto: https' http://127.0.0.1:8080/healthcheck/status.json | grep -q success"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 180s
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  # Creates the first administrator; the log shows the personal link.
+  setup:
+    image: passbolt/passbolt:5.19.0-1-ce-non-root@sha256:9b64b8b4e6bfb9757432f684e077458398da8a916aadda022f2c20a5631eb0e1
+    entrypoint: ["bash", "-c"]
+    command:
+      - |
+        cd /usr/share/php/passbolt
+        out=$$(bin/cake passbolt register_user --interactive=false -u "$$ADMIN_EMAIL" -f Admin -l Admin -r admin 2>&1) && { echo "$$out"; exit 0; }
+        case "$$out" in *"already in use"*|*"already"*) ;; *) echo "$$out"; exit 1;; esac
+        # While the administrator has not finished the setup, the personal link is shown again and stays valid.
+        php -r '
+        $$db = new PDO(sprintf("mysql:host=%s;port=%s;dbname=%s", getenv("DATASOURCES_DEFAULT_HOST"), getenv("DATASOURCES_DEFAULT_PORT"), getenv("DATASOURCES_DEFAULT_DATABASE")), getenv("DATASOURCES_DEFAULT_USERNAME"), getenv("DATASOURCES_DEFAULT_PASSWORD"));
+        $$q = $$db->prepare("SELECT t.id, t.token, t.user_id FROM authentication_tokens t JOIN users u ON u.id = t.user_id WHERE u.username = ? AND u.active = 0 AND u.deleted = 0 AND t.type = ? AND t.active = 1 ORDER BY t.created DESC LIMIT 1");
+        $$q->execute([strtolower(getenv("ADMIN_EMAIL")), "register"]);
+        $$t = $$q->fetch(PDO::FETCH_ASSOC);
+        if (!$$t) { echo "Already set up\n"; exit(0); }
+        $$db->prepare("UPDATE authentication_tokens SET created = UTC_TIMESTAMP(), modified = UTC_TIMESTAMP() WHERE id = ?")->execute([$$t["id"]]);
+        echo "The administrator has not finished the setup yet. Personal link:\n", getenv("APP_FULL_BASE_URL"), "/setup/start/", $$t["user_id"], "/", $$t["token"], "\n";
+        '
+    environment:
+      APP_FULL_BASE_URL: ${SITE_URL}
+      DATASOURCES_DEFAULT_HOST: "${DB_HOST}"
+      DATASOURCES_DEFAULT_PORT: "${DB_PORT}"
+      DATASOURCES_DEFAULT_USERNAME: "${DB_USER}"
+      DATASOURCES_DEFAULT_PASSWORD: "${DB_PASSWORD}"
+      DATASOURCES_DEFAULT_DATABASE: "${DB_NAME}"
+      # TLS ends at the shared ingress: every request arrived over https.
+      HTTPS: "on"
+      PASSBOLT_SSL_FORCE: "true"
+      PASSBOLT_SECURITY_PROXIES_ACTIVE: "true"
+      PASSBOLT_REGISTRATION_PUBLIC: "false"
+      PASSBOLT_KEY_EMAIL: ${ADMIN_EMAIL}
+      EMAIL_DEFAULT_FROM: ${EMAIL_FROM}
+      EMAIL_TRANSPORT_DEFAULT_HOST: ${SMTP_HOST}
+      EMAIL_TRANSPORT_DEFAULT_PORT: "${SMTP_PORT}"
+      EMAIL_TRANSPORT_DEFAULT_USERNAME: ${SMTP_USER}
+      EMAIL_TRANSPORT_DEFAULT_PASSWORD: ${SMTP_PASSWORD}
+      EMAIL_TRANSPORT_DEFAULT_TLS: "true"
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+    depends_on:
+      passbolt:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+
+volumes:
+  gpg: {}
+  jwt: {}
+  mariadb_data: {}

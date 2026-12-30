@@ -1,0 +1,74 @@
+services:
+  postgres:
+    image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    environment:
+      POSTGRES_USER: umami
+      POSTGRES_PASSWORD: ${BUNDLED_DB_PASSWORD}
+      POSTGRES_DB: umami
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U umami -d umami"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  umami:
+    image: ghcr.io/umami-software/umami:3.5.1@sha256:3a7d6bc4a873db874c0674fd38cddb2507d416dc7beccacd19e2d196d02222a0
+    environment:
+      DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}
+      APP_SECRET: ${APP_SECRET}
+      DISABLE_TELEMETRY: "1"
+    # Healthy, and thus reachable from the internet, once the default password is replaced.
+    healthcheck:
+      test: ["CMD", "node", "-e", "const fs=require('fs'),u='http://127.0.0.1:3000/api/';(async()=>{if(fs.existsSync('/tmp/.closed'))return (await fetch(u+'heartbeat')).ok;const r=await fetch(u+'auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'admin',password:'umami'})});if(r.status!==401)return false;fs.writeFileSync('/tmp/.closed','');return true})().then(o=>process.exit(o?0:1),()=>process.exit(1))"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 300s
+    depends_on:
+      postgres:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  # Replaces the default password on the first start.
+  setup:
+    image: ghcr.io/umami-software/umami:3.5.1@sha256:3a7d6bc4a873db874c0674fd38cddb2507d416dc7beccacd19e2d196d02222a0
+    entrypoint: ["node", "-e"]
+    command:
+      - |
+        const up = async (url, options) => {
+          for (let i = 0; i < 200; i++) {
+            try { const reply = await fetch(url, options); if (reply.ok) return reply; } catch {}
+            await new Promise((resolve) => setTimeout(resolve, 3000));
+          }
+          throw new Error('Not reachable: ' + url);
+        };
+        const api = 'http://umami:3000/api/';
+        const post = (path, body, token) => fetch(api + path, {
+          method: 'POST', headers: { 'Content-Type': 'application/json', ...(token && { Authorization: 'Bearer ' + token }) }, body: JSON.stringify(body),
+        });
+        (async () => {
+          await up(api + 'heartbeat');
+          const login = await post('auth/login', { username: 'admin', password: 'umami' });
+          if (login.status === 401) return console.log('Already set up');
+          if (!login.ok) throw new Error('Sign-in failed: ' + login.status);
+          const { token } = await login.json();
+          const reply = await post('me/password', { currentPassword: 'umami', newPassword: process.env.ADMIN_PASSWORD }, token);
+          if (!reply.ok) throw new Error(await reply.text());
+          console.log('Password set');
+        })().catch((error) => { console.error(error.message); process.exit(1); });
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    depends_on:
+      umami:
+        condition: service_started
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+
+volumes:
+  postgres_data: {}

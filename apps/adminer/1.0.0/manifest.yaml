@@ -1,0 +1,30 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: adminer
+version: 1.0.0
+appVersion: "6.3.4"
+releaseNotes:
+  en: "Adminer 6.3 for an installed PostgreSQL application of this service."
+  de: "Adminer 6.3 für eine installierte PostgreSQL-Anwendung dieses Dienstes."
+resources:
+  minMemoryMb: 128
+http:
+  - name: web
+    service: adminer
+    port: 8080
+    label: { en: "Web interface", de: "Weboberfläche" }
+dependencies:
+  - name: postgres
+    app: postgres
+    version: ">=1.0.0 <2.0.0"
+    label: PostgreSQL
+    default: app
+    provides:
+      HOST: { app: "${app.outputs.HOST}" }
+      PORT: { app: "${app.outputs.PORT}" }
+env:
+  - { key: DB_HOST, value: "${dep.postgres.HOST}" }
+outputs:
+  - { key: URL, label: { en: "Web interface", de: "Weboberfläche" }, value: "${http.web.url}/?pgsql=${dep.postgres.HOST}" }
+networks:
+  attachExternal: true

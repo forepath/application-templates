@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: jenkins
+title: Jenkins
+summary:
+  en: "Automation server that builds, tests and delivers software."
+  de: "Automatisierungsserver, der Software baut, testet und ausliefert."
+categories: [developer-tools, automation]
+license: MIT
+homepage: https://www.jenkins.io/
+source: https://github.com/jenkinsci/jenkins
+publisher: "The Jenkins project (Continuous Delivery Foundation) (template by forepath)"
+icon: icon.svg

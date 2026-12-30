@@ -1,0 +1,38 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: phpmyadmin
+version: 1.0.0
+appVersion: "5.2.3"
+releaseNotes:
+  en: "phpMyAdmin 5.2 for an installed MariaDB application of this service."
+  de: "phpMyAdmin 5.2 für eine installierte MariaDB-Anwendung dieses Dienstes."
+resources:
+  minMemoryMb: 128
+http:
+  - name: web
+    service: phpmyadmin
+    port: 80
+    label: { en: "Web interface", de: "Weboberfläche" }
+dependencies:
+  - name: mariadb
+    app: mariadb
+    version: ">=1.0.0 <2.0.0"
+    label: MariaDB
+    default: app
+    provides:
+      HOST: { app: "${app.outputs.HOST}" }
+      PORT: { app: "${app.outputs.PORT}" }
+env:
+  - { key: DB_HOST, value: "${dep.mariadb.HOST}" }
+  - { key: DB_PORT, value: "${dep.mariadb.PORT}" }
+  - key: UPLOAD_LIMIT
+    label: { en: "Largest import file", de: "Größte Importdatei" }
+    default: "256M"
+    required: true
+    pattern: "[0-9]{1,4}[MG]"
+    editable: advanced
+  - { key: SITE_URL, value: "${http.web.url}" }
+outputs:
+  - { key: URL, label: { en: "Web interface", de: "Weboberfläche" }, value: "${http.web.url}" }
+networks:
+  attachExternal: false

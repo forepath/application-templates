@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: typesense
+title: Typesense
+summary:
+  en: "Fast search engine with typo tolerance for websites and applications."
+  de: "Schnelle Suchmaschine mit Tippfehlertoleranz für Websites und Anwendungen."
+categories: [search, database]
+license: GPL-3.0-only
+homepage: https://typesense.org/
+source: https://github.com/typesense/typesense
+publisher: "Typesense, Inc. (template by forepath)"
+icon: icon.svg

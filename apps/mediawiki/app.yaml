@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: mediawiki
+title: MediaWiki
+summary:
+  en: "The wiki software behind Wikipedia."
+  de: "Die Wiki-Software hinter Wikipedia."
+categories: [website, knowledge]
+license: GPL-2.0-or-later
+homepage: https://www.mediawiki.org/
+source: https://github.com/wikimedia/mediawiki
+publisher: "Wikimedia Foundation and the MediaWiki contributors (template by forepath)"
+icon: icon.svg

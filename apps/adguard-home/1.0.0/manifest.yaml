@@ -1,0 +1,73 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: adguard-home
+version: 1.0.0
+appVersion: "1.0.3"
+releaseNotes:
+  en: "AdGuard Home 1.0 with administrator and block list."
+  de: "AdGuard Home 1.0 mit Administrator und Sperrliste."
+resources:
+  minMemoryMb: 256
+http:
+  - name: web
+    service: adguard
+    port: 3000
+    label: { en: "Web interface", de: "Weboberfläche" }
+env:
+  - key: ADMIN_USER
+    label: { en: "Administrator", de: "Administrator" }
+    default: "admin"
+    required: true
+    pattern: "[A-Za-z0-9][A-Za-z0-9_.-]{0,38}"
+  - key: ADMIN_PASSWORD
+    label: { en: "Administrator password", de: "Administratorpasswort" }
+    description:
+      en: "Used for the first start only; change it in the application afterwards."
+      de: "Nur für den ersten Start; ändern Sie es danach in der Anwendung."
+    secret: true
+    required: true
+    generate: { length: 24, charset: alnum }
+  - key: UPSTREAM_1
+    label: { en: "First upstream DNS server", de: "Erster vorgelagerter DNS-Server" }
+    description:
+      en: "Used for the first start only; change it in the application afterwards."
+      de: "Nur für den ersten Start; ändern Sie es danach in der Anwendung."
+    default: "9.9.9.9"
+    required: true
+    editable: advanced
+    pattern: "[0-9a-fA-F.:]{3,39}"
+  - key: UPSTREAM_2
+    label: { en: "Second upstream DNS server", de: "Zweiter vorgelagerter DNS-Server" }
+    description:
+      en: "Used for the first start only; change it in the application afterwards."
+      de: "Nur für den ersten Start; ändern Sie es danach in der Anwendung."
+    default: "149.112.112.112"
+    required: true
+    editable: advanced
+    pattern: "[0-9a-fA-F.:]{3,39}"
+  - { key: SITE_HOST, value: "${http.web.fqdn}" }
+ports:
+  - name: dns-udp
+    service: adguard
+    target: 53
+    protocol: udp
+    label: { en: "DNS (UDP)", de: "DNS (UDP)" }
+    description:
+      en: "Choose the same way for UDP and TCP. The server's own resolver may use port 53 locally; in that case choose one address."
+      de: "Wählen Sie für UDP und TCP dasselbe. Der eigene Resolver des Servers kann Port 53 lokal belegen; wählen Sie dann eine Adresse."
+    modes: [localhost, address]
+    default: localhost
+  - name: dns-tcp
+    service: adguard
+    target: 53
+    protocol: tcp
+    label: { en: "DNS (TCP)", de: "DNS (TCP)" }
+    description:
+      en: "Choose the same way for UDP and TCP. The server's own resolver may use port 53 locally; in that case choose one address."
+      de: "Wählen Sie für UDP und TCP dasselbe. Der eigene Resolver des Servers kann Port 53 lokal belegen; wählen Sie dann eine Adresse."
+    modes: [localhost, address]
+    default: localhost
+outputs:
+  - { key: URL, label: { en: "Web interface", de: "Weboberfläche" }, value: "${http.web.url}" }
+  - { key: ADMIN_USER, label: { en: "Administrator", de: "Administrator" }, value: "${env.ADMIN_USER}" }
+  - { key: ADMIN_PASSWORD, label: { en: "Initial administrator password", de: "Erstes Administratorpasswort" }, value: "${env.ADMIN_PASSWORD}", secret: true }

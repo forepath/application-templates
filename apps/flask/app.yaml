@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: flask
+title: Flask
+summary:
+  en: "Lightweight web framework in Python, from Git or a starter project."
+  de: "Schlankes Web-Framework in Python, aus Git oder als Startprojekt."
+categories: [framework, website]
+license: BSD-3-Clause
+homepage: https://flask.palletsprojects.com/
+source: https://github.com/pallets/flask
+publisher: "The Pallets organization (template by forepath)"
+icon: icon.svg

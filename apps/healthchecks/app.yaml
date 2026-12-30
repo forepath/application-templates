@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: healthchecks
+title: Healthchecks
+summary:
+  en: "Reports when cron jobs, backups and other regular tasks fail to run."
+  de: "Meldet, wenn Cronjobs, Backups und andere regelmäßige Aufgaben ausbleiben."
+categories: [monitoring, developer-tools]
+license: BSD-3-Clause
+homepage: https://healthchecks.io/
+source: https://github.com/healthchecks/healthchecks
+publisher: "Pēteris Caune and the Healthchecks contributors (template by forepath)"
+icon: icon.svg

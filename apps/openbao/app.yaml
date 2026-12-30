@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: openbao
+title: OpenBao
+summary:
+  en: "Safe for secrets, certificates and encryption keys (open fork of Vault)."
+  de: "Tresor für Geheimnisse, Zertifikate und Schlüssel (offener Fork von Vault)."
+categories: [security, developer-tools]
+license: MPL-2.0
+homepage: https://openbao.org/
+source: https://github.com/openbao/openbao
+publisher: "The OpenBao contributors (Linux Foundation) (template by forepath)"
+icon: icon.svg

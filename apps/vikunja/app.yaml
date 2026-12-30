@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: vikunja
+title: Vikunja
+summary:
+  en: "To-do lists, Kanban boards and Gantt charts for people and teams."
+  de: "Aufgabenlisten, Kanban-Boards und Gantt-Diagramme für Personen und Teams."
+categories: [project-management, productivity]
+license: AGPL-3.0-or-later
+homepage: https://vikunja.io/
+source: https://github.com/go-vikunja/vikunja
+publisher: "The Vikunja contributors (template by forepath)"
+icon: icon.svg

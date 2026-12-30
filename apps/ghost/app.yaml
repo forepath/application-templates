@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: ghost
+title: Ghost
+summary:
+  en: "Publishing platform for blogs, magazines and newsletters with memberships."
+  de: "Publikationsplattform für Blogs, Magazine und Newsletter mit Mitgliedschaften."
+categories: [website, cms]
+license: MIT
+homepage: https://ghost.org/
+source: https://github.com/TryGhost/Ghost
+publisher: "Ghost Foundation (template by forepath)"
+icon: icon.svg

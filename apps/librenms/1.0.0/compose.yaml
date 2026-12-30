@@ -1,0 +1,144 @@
+services:
+  mariadb:
+    image: mariadb:12.3.4-noble@sha256:b34e1f2b9d369e43e98f3345357ad009bbbe05ccba97c83f1ee616b6f614d021
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci", "--lower-case-table-names=0"]
+    environment:
+      MARIADB_DATABASE: librenms
+      MARIADB_USER: librenms
+      MARIADB_PASSWORD: ${BUNDLED_DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${BUNDLED_DB_ROOT_PASSWORD}
+      MARIADB_AUTO_UPGRADE: "1"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+    restart: unless-stopped
+
+  valkey:
+    image: valkey/valkey:9.2.2-alpine@sha256:63acba13b60aa26caba528dd1db935fc635607daf043cd49f76162187059784c
+    command: ["valkey-server", "--appendonly", "yes", "--requirepass", "${VALKEY_PASSWORD}"]
+    environment:
+      REDISCLI_AUTH: ${VALKEY_PASSWORD}
+    volumes:
+      - valkey_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "valkey-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  librenms:
+    image: librenms/librenms:26.12.2@sha256:8be9c44610046c425789dd180e062d7962b7686ff106ac67c0e48949129e5760
+    hostname: librenms
+    environment:
+      TZ: ${TIMEZONE}
+      DB_HOST: "${DB_HOST}"
+      DB_PORT: "${DB_PORT}"
+      DB_USER: "${DB_USER}"
+      DB_PASSWORD: "${DB_PASSWORD}"
+      DB_NAME: "${DB_NAME}"
+      DB_TIMEOUT: "120"
+      CACHE_DRIVER: redis
+      SESSION_DRIVER: redis
+      REDIS_HOST: valkey
+      REDIS_PASSWORD: ${VALKEY_PASSWORD}
+      LIBRENMS_BASE_URL: ${SITE_URL}
+      LIBRENMS_SNMP_COMMUNITY: ${SNMP_COMMUNITY}
+      REAL_IP_FROM: 172.16.0.0/12
+      APP_TRUSTED_PROXIES: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      ADMIN_USER: ${ADMIN_USER}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    configs:
+      - source: admin_sh
+        target: /decabill/admin.sh
+      # A step of the image's own start sequence (s6): after the database is ready, before PHP answers.
+      - source: admin_type
+        target: /etc/s6-overlay/s6-rc.d/decabill-admin/type
+      - source: admin_up
+        target: /etc/s6-overlay/s6-rc.d/decabill-admin/up
+      - source: admin_marker
+        target: /etc/s6-overlay/s6-rc.d/decabill-admin/dependencies.d/config
+      - source: admin_marker
+        target: /etc/s6-overlay/s6-rc.d/php-fpm/dependencies.d/decabill-admin
+    volumes:
+      - data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://127.0.0.1:8000/login | grep -q password"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 300s
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Queries the devices.
+  dispatcher:
+    image: librenms/librenms:26.12.2@sha256:8be9c44610046c425789dd180e062d7962b7686ff106ac67c0e48949129e5760
+    hostname: librenms-dispatcher
+    environment:
+      TZ: ${TIMEZONE}
+      DB_HOST: "${DB_HOST}"
+      DB_PORT: "${DB_PORT}"
+      DB_USER: "${DB_USER}"
+      DB_PASSWORD: "${DB_PASSWORD}"
+      DB_NAME: "${DB_NAME}"
+      DB_TIMEOUT: "120"
+      CACHE_DRIVER: redis
+      SESSION_DRIVER: redis
+      REDIS_HOST: valkey
+      REDIS_PASSWORD: ${VALKEY_PASSWORD}
+      LIBRENMS_BASE_URL: ${SITE_URL}
+      LIBRENMS_SNMP_COMMUNITY: ${SNMP_COMMUNITY}
+      SIDECAR_DISPATCHER: "1"
+      DISPATCHER_NODE_ID: dispatcher1
+    volumes:
+      - data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -f [l]ibrenms-service > /dev/null"]
+      interval: 30s
+      timeout: 10s
+      retries: 20
+      start_period: 120s
+    depends_on:
+      librenms:
+        condition: service_healthy
+    restart: unless-stopped
+
+configs:
+  admin_sh:
+    content: |
+      set -eu
+      # Creates the administrator on the first start and ends the web installer of the image.
+      cd /opt/librenms
+      if [ ! -f /data/.admin-created ]; then
+        s6-setuidgid librenms php lnms user:add --role=admin --password="$$ADMIN_PASSWORD" "$$ADMIN_USER"
+        touch /data/.admin-created
+      fi
+      if grep -q '^INSTALL=' .env; then
+        s6-setuidgid librenms sed -i '/^INSTALL=/d' .env
+        s6-setuidgid librenms php artisan config:cache --no-interaction
+      fi
+  admin_type:
+    content: |
+      oneshot
+  admin_up:
+    content: |
+      with-contenv
+      sh /decabill/admin.sh
+  admin_marker:
+    content: |
+      # The name of the file is the setting
+
+volumes:
+  data: {}
+  valkey_data: {}
+  mariadb_data: {}

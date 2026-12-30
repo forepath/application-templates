@@ -1,0 +1,46 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: jenkins
+version: 1.0.0
+appVersion: "2.580.3"
+releaseNotes:
+  en: "Jenkins 2.580 LTS on Java 25 with administrator and pipelines."
+  de: "Jenkins 2.580 LTS auf Java 25 mit Administrator und Pipelines."
+resources:
+  minMemoryMb: 1536
+http:
+  - name: web
+    service: jenkins
+    port: 8080
+    label: { en: "Web interface", de: "Weboberfläche" }
+env:
+  - key: ADMIN_USER
+    label: { en: "Administrator", de: "Administrator" }
+    default: "admin"
+    required: true
+    pattern: "[A-Za-z0-9][A-Za-z0-9_.-]{0,38}"
+  - key: ADMIN_PASSWORD
+    label: { en: "Administrator password", de: "Administratorpasswort" }
+    description:
+      en: "Used for the first start only; change it in the application afterwards."
+      de: "Nur für den ersten Start; ändern Sie es danach in der Anwendung."
+    secret: true
+    required: true
+    generate: { length: 24, charset: alnum }
+  - key: PLUGINS
+    label: { en: "Plugins", de: "Plugins" }
+    description:
+      en: "Names for the first start, separated by spaces."
+      de: "Namen für den ersten Start, getrennt durch Leerzeichen."
+    default: "workflow-aggregator git pipeline-graph-view matrix-auth timestamper"
+    pattern: "[a-z0-9:. _-]{0,2000}"
+  - key: TIMEZONE
+    label: { en: "Time zone", de: "Zeitzone" }
+    default: "Europe/Berlin"
+    required: true
+    pattern: "[A-Za-z0-9_+/-]{1,64}"
+  - { key: SITE_URL, value: "${http.web.url}" }
+outputs:
+  - { key: URL, label: { en: "Web interface", de: "Weboberfläche" }, value: "${http.web.url}" }
+  - { key: ADMIN_USER, label: { en: "Administrator", de: "Administrator" }, value: "${env.ADMIN_USER}" }
+  - { key: ADMIN_PASSWORD, label: { en: "Initial administrator password", de: "Erstes Administratorpasswort" }, value: "${env.ADMIN_PASSWORD}", secret: true }

@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: chatwoot
+title: Chatwoot
+summary:
+  en: "Customer support with live chat, e-mail and social channels in one inbox."
+  de: "Kundenservice mit Live-Chat, E-Mail und sozialen Kanälen in einem Posteingang."
+categories: [business, messaging]
+license: MIT
+homepage: https://www.chatwoot.com/
+source: https://github.com/chatwoot/chatwoot
+publisher: "Chatwoot Inc. (template by forepath)"
+icon: icon.svg

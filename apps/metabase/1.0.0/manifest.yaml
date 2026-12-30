@@ -1,0 +1,71 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: metabase
+version: 1.0.0
+appVersion: "0.66.4"
+releaseNotes:
+  en: "Metabase 0.66 (open source edition) with administrator. PostgreSQL is included or taken from an installed PostgreSQL application of this service."
+  de: "Metabase 0.66 (Open-Source-Ausgabe) mit Administrator. PostgreSQL ist enthalten oder kommt aus einer installierten PostgreSQL-Anwendung dieses Dienstes."
+resources:
+  minMemoryMb: 2048
+http:
+  - name: web
+    service: metabase
+    port: 3000
+    label: { en: "Web interface", de: "Weboberfläche" }
+dependencies:
+  - name: postgres
+    app: postgres
+    version: ">=1.0.0 <2.0.0"
+    label: PostgreSQL
+    bundled: { services: [postgres], volumes: [postgres_data] }
+    provides:
+      HOST: { bundled: "${host.postgres}", app: "${app.outputs.HOST}" }
+      PORT: { bundled: "5432", app: "${app.outputs.PORT}" }
+      PASSWORD: { bundled: "${env.BUNDLED_DB_PASSWORD}", app: "${app.outputs.PASSWORD}" }
+      USER: { bundled: "metabase", app: "${app.outputs.USER}" }
+      DATABASE: { bundled: "metabase", app: "${app.outputs.DATABASE}" }
+env:
+  - key: ADMIN_EMAIL
+    label: { en: "Administrator e-mail", de: "E-Mail des Administrators" }
+    type: email
+    default: "admin@${http.web.fqdn}"
+    required: true
+  - key: ADMIN_PASSWORD
+    label: { en: "Administrator password", de: "Administratorpasswort" }
+    description:
+      en: "Used for the first start only; change it in the application afterwards."
+      de: "Nur für den ersten Start; ändern Sie es danach in der Anwendung."
+    secret: true
+    required: true
+    generate: { length: 24, charset: alnum }
+    pattern: "[A-Za-z0-9_.~+=@%-]{10,128}"
+  - key: SITE_LANGUAGE
+    label: { en: "Language", de: "Sprache" }
+    description:
+      en: "Used for the first start only."
+      de: "Nur für den ersten Start."
+    type: enum
+    default: "en"
+    options:
+      - { value: "en", label: { en: "English", de: "Englisch" } }
+      - { value: "de", label: { en: "German", de: "Deutsch" } }
+  - key: TIMEZONE
+    label: { en: "Time zone", de: "Zeitzone" }
+    default: "Europe/Berlin"
+    required: true
+    pattern: "[A-Za-z0-9_+/-]{1,64}"
+  - { key: ENCRYPTION_KEY, secret: true, generate: { length: 48, charset: alnum } }
+  - { key: BUNDLED_DB_PASSWORD, secret: true, generate: { length: 32, charset: alnum } }
+  - { key: DB_HOST, value: "${dep.postgres.HOST}" }
+  - { key: DB_PORT, value: "${dep.postgres.PORT}" }
+  - { key: DB_USER, value: "${dep.postgres.USER}" }
+  - { key: DB_PASSWORD, value: "${dep.postgres.PASSWORD}" }
+  - { key: DB_NAME, value: "${dep.postgres.DATABASE}" }
+  - { key: SITE_URL, value: "${http.web.url}" }
+outputs:
+  - { key: URL, label: { en: "Web interface", de: "Weboberfläche" }, value: "${http.web.url}" }
+  - { key: ADMIN_EMAIL, label: { en: "Administrator", de: "Administrator" }, value: "${env.ADMIN_EMAIL}" }
+  - { key: ADMIN_PASSWORD, label: { en: "Initial administrator password", de: "Erstes Administratorpasswort" }, value: "${env.ADMIN_PASSWORD}", secret: true }
+networks:
+  attachExternal: true

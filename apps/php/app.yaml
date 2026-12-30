@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: php
+title: PHP
+summary:
+  en: "Runs your PHP application from a Git repository or a starter project (nginx, PHP-FPM and Composer)."
+  de: "Führt Ihre PHP-Anwendung aus einem Git-Repository oder einem Startprojekt aus (nginx, PHP-FPM und Composer)."
+categories: [runtime, developer-tools]
+license: PHP-3.01
+homepage: https://www.php.net/
+source: https://github.com/php/php-src
+publisher: "The PHP Group (template by forepath)"
+icon: icon.svg

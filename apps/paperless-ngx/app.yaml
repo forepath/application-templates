@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: paperless-ngx
+title: Paperless-ngx
+summary:
+  en: "Scans, recognises and archives documents so that you find them again."
+  de: "Erfasst, erkennt und archiviert Dokumente, damit Sie sie wiederfinden."
+categories: [productivity, storage]
+license: GPL-3.0-only
+homepage: https://docs.paperless-ngx.com/
+source: https://github.com/paperless-ngx/paperless-ngx
+publisher: "The Paperless-ngx contributors (template by forepath)"
+icon: icon.svg

@@ -1,0 +1,79 @@
+services:
+  ollama:
+    image: ollama/ollama:0.40.26@sha256:668c3d617fb5909328accbb74eb435e2fde5573a6b8227636c6d90fa0abf52b5
+    # Downloads the first model in the background when it is not there yet.
+    entrypoint:
+      - bash
+      - -c
+      - >-
+        (until ollama list > /dev/null 2>&1; do sleep 1; done;
+        [ -z "$$FIRST_MODEL" ] || ollama show "$$FIRST_MODEL" > /dev/null 2>&1 || ollama pull "$$FIRST_MODEL") &
+        exec ollama serve
+    init: true
+    environment:
+      FIRST_MODEL: ${FIRST_MODEL}
+      OLLAMA_KEEP_ALIVE: ${KEEP_ALIVE}
+    volumes:
+      - models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  # Ollama has no sign-in of its own: this web server asks for the access key.
+  proxy:
+    image: nginxinc/nginx-unprivileged:1.31.7-alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e
+    configs:
+      - source: proxy_conf
+        target: /etc/nginx/conf.d/default.conf
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/-/proxy"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 20s
+    depends_on:
+      ollama:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+configs:
+  proxy_conf:
+    content: |
+      map $$http_authorization $$allowed {
+        default 0;
+        "~^Bearer ${API_KEY}$$" 1;
+      }
+      server {
+        listen 8080;
+        server_name _;
+        server_tokens off;
+        client_max_body_size 0;
+        resolver 127.0.0.11 valid=10s;
+
+        location = /-/proxy {
+          access_log off;
+          return 204;
+        }
+
+        location / {
+          if ($$allowed = 0) { return 401; }
+          set $$target http://ollama:11434;
+          proxy_pass $$target;
+          proxy_http_version 1.1;
+          proxy_set_header Host localhost:11434;
+          proxy_set_header Authorization "";
+          proxy_buffering off;
+          proxy_read_timeout 1h;
+        }
+      }
+
+volumes:
+  models: {}

@@ -1,0 +1,36 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: ollama
+version: 1.0.0
+appVersion: "0.40.26"
+releaseNotes:
+  en: "Ollama 0.40 protected with an access key, with a first model."
+  de: "Ollama 0.40 geschützt mit einem Zugriffsschlüssel, mit einem ersten Modell."
+resources:
+  minMemoryMb: 2048
+  minDiskGb: 10
+http:
+  - name: web
+    service: proxy
+    port: 8080
+    label: { en: "Interface (API)", de: "Schnittstelle (API)" }
+env:
+  - key: FIRST_MODEL
+    label: { en: "First model", de: "Erstes Modell" }
+    description:
+      en: "Name from ollama.com/library. Empty: none."
+      de: "Name aus ollama.com/library. Leer: keines."
+    default: "qwen3:0.6b"
+    pattern: "[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}"
+  - key: KEEP_ALIVE
+    label: { en: "Keep a model in memory for", de: "Modell im Speicher halten" }
+    default: "5m"
+    required: true
+    pattern: "[1-9][0-9]{0,3}[smh]"
+    editable: advanced
+  - { key: API_KEY, secret: true, generate: { length: 48, charset: alnum } }
+outputs:
+  - { key: URL, label: { en: "Address", de: "Adresse" }, value: "${http.web.url}" }
+  - { key: API_KEY, label: { en: "Access key", de: "Zugriffsschlüssel" }, value: "${env.API_KEY}", secret: true }
+networks:
+  attachExternal: true

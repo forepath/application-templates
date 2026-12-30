@@ -1,0 +1,40 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: mysql
+version: 1.0.0
+appVersion: "9.7.4"
+releaseNotes:
+  en: "MySQL 9.7 with a first database and user."
+  de: "MySQL 9.7 mit einer ersten Datenbank und einem Benutzer."
+resources:
+  minMemoryMb: 768
+env:
+  - key: DATABASE
+    label: { en: "First database", de: "Erste Datenbank" }
+    default: "app"
+    required: true
+    editable: never
+    pattern: "[A-Za-z][A-Za-z0-9_]{0,62}"
+  - key: DB_USERNAME
+    label: { en: "User", de: "Benutzer" }
+    default: "app"
+    required: true
+    editable: never
+    pattern: "[A-Za-z][A-Za-z0-9_]{0,30}"
+  - { key: PASSWORD, secret: true, generate: { length: 32, charset: alnum } }
+  - { key: ROOT_PASSWORD, secret: true, generate: { length: 32, charset: alnum } }
+ports:
+  - name: mysql
+    service: mysql
+    target: 3306
+    hostPort: 3306
+    modes: [private, localhost, address, public]
+    default: private
+    label: { en: MySQL, de: MySQL }
+outputs:
+  - { key: HOST, label: { en: "Host", de: "Host" }, value: "${host.mysql}" }
+  - { key: PORT, label: { en: "Port", de: "Port" }, value: "3306" }
+  - { key: DATABASE, label: { en: "Database", de: "Datenbank" }, value: "${env.DATABASE}" }
+  - { key: USER, label: { en: "User", de: "Benutzer" }, value: "${env.DB_USERNAME}" }
+  - { key: PASSWORD, label: { en: "Password", de: "Passwort" }, value: "${env.PASSWORD}", secret: true }
+  - { key: ROOT_PASSWORD, label: { en: "Root password", de: "Root-Passwort" }, value: "${env.ROOT_PASSWORD}", secret: true }

@@ -1,0 +1,64 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: static-website
+version: 1.0.0
+appVersion: "1.31.7"
+releaseNotes:
+  en: "nginx 1.31 with your files from a Git repository or a starter page."
+  de: "nginx 1.31 mit Ihren Dateien aus einem Git-Repository oder einer Startseite."
+resources:
+  minMemoryMb: 64
+http:
+  - name: web
+    service: web
+    port: 8080
+    label: { en: "Website", de: "Website" }
+env:
+  - key: GIT_URL
+    label: { en: "Git repository (HTTPS)", de: "Git-Repository (HTTPS)" }
+    description:
+      en: "Your project. Leave it empty to start with a runnable starter project."
+      de: "Ihr Projekt. Leer lassen, um mit einem lauffähigen Startprojekt zu beginnen."
+    type: url
+  - key: GIT_BRANCH
+    label: { en: "Branch", de: "Branch" }
+    description:
+      en: "Empty: the default branch of the repository."
+      de: "Leer: der Standard-Branch des Repositorys."
+    pattern: "[A-Za-z0-9][A-Za-z0-9._/-]{0,199}"
+  - key: GIT_USER
+    label: { en: "Git user", de: "Git-Benutzer" }
+    description:
+      en: "Only when your Git host asks for a certain user name with the token."
+      de: "Nur wenn Ihr Git-Anbieter zum Token einen bestimmten Benutzernamen verlangt."
+    editable: advanced
+  - key: GIT_TOKEN
+    label: { en: "Access token", de: "Zugriffstoken" }
+    description:
+      en: "For private repositories. Read access is enough."
+      de: "Für private Repositorys. Lesezugriff genügt."
+    secret: true
+  - key: APP_DIRECTORY
+    label: { en: "Folder in the repository", de: "Ordner im Repository" }
+    description:
+      en: "When the project is not in the top folder."
+      de: "Wenn das Projekt nicht im obersten Ordner liegt."
+    default: "."
+    required: true
+    editable: advanced
+    pattern: "[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*"
+  - key: SINGLE_PAGE
+    label: { en: "Single-page application", de: "Single-Page-Anwendung" }
+    description:
+      en: "Unknown paths show index.html instead of an error."
+      de: "Unbekannte Pfade zeigen index.html statt eines Fehlers."
+    type: enum
+    default: "=404"
+    options:
+      - { value: "=404", label: { en: "No", de: "Nein" } }
+      - { value: "/index.html", label: { en: "Yes", de: "Ja" } }
+    required: true
+    editable: advanced
+  - { key: FALLBACK, value: "${env.SINGLE_PAGE}" }
+outputs:
+  - { key: URL, label: { en: "Website", de: "Website" }, value: "${http.web.url}" }

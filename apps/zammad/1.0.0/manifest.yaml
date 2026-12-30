@@ -1,0 +1,69 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: zammad
+version: 1.0.0
+appVersion: "7.3.1"
+releaseNotes:
+  en: "Zammad 7.3 with administrator and background services. PostgreSQL is included or taken from an installed PostgreSQL application of this service."
+  de: "Zammad 7.3 mit Administrator und Hintergrunddiensten. PostgreSQL ist enthalten oder kommt aus einer installierten PostgreSQL-Anwendung dieses Dienstes."
+resources:
+  minMemoryMb: 3072
+http:
+  - name: web
+    service: proxy
+    port: 8080
+    label: { en: "Web interface", de: "Weboberfläche" }
+dependencies:
+  - name: postgres
+    app: postgres
+    version: ">=1.0.0 <2.0.0"
+    label: PostgreSQL
+    bundled: { services: [postgres], volumes: [postgres_data] }
+    provides:
+      HOST: { bundled: "${host.postgres}", app: "${app.outputs.HOST}" }
+      PORT: { bundled: "5432", app: "${app.outputs.PORT}" }
+      PASSWORD: { bundled: "${env.BUNDLED_DB_PASSWORD}", app: "${app.outputs.PASSWORD}" }
+      USER: { bundled: "zammad", app: "${app.outputs.USER}" }
+      DATABASE: { bundled: "zammad", app: "${app.outputs.DATABASE}" }
+env:
+  - key: ADMIN_EMAIL
+    label: { en: "Administrator e-mail", de: "E-Mail des Administrators" }
+    type: email
+    default: "admin@${http.web.fqdn}"
+    required: true
+  - key: ADMIN_PASSWORD
+    label: { en: "Administrator password", de: "Administratorpasswort" }
+    description:
+      en: "Used for the first start only; needs upper and lower case letters and a digit."
+      de: "Nur für den ersten Start; braucht Groß- und Kleinbuchstaben und eine Ziffer."
+    secret: true
+    required: true
+    generate: { length: 32, charset: alnum }
+    minLength: 10
+  - key: SITE_LANGUAGE
+    label: { en: "Language", de: "Sprache" }
+    description:
+      en: "Used for the first start only."
+      de: "Nur für den ersten Start."
+    type: enum
+    default: "en-us"
+    options:
+      - { value: "en-us", label: { en: "English", de: "Englisch" } }
+      - { value: "de-de", label: { en: "German", de: "Deutsch" } }
+  - key: TIMEZONE
+    label: { en: "Time zone", de: "Zeitzone" }
+    default: "Europe/Berlin"
+    required: true
+    pattern: "[A-Za-z0-9_+/-]{1,64}"
+  - { key: VALKEY_PASSWORD, secret: true, generate: { length: 32, charset: alnum } }
+  - { key: BUNDLED_DB_PASSWORD, secret: true, generate: { length: 32, charset: alnum } }
+  - { key: DB_HOST, value: "${dep.postgres.HOST}" }
+  - { key: DB_PORT, value: "${dep.postgres.PORT}" }
+  - { key: DB_USER, value: "${dep.postgres.USER}" }
+  - { key: DB_PASSWORD, value: "${dep.postgres.PASSWORD}" }
+  - { key: DB_NAME, value: "${dep.postgres.DATABASE}" }
+  - { key: SITE_HOST, value: "${http.web.fqdn}" }
+outputs:
+  - { key: URL, label: { en: "Web interface", de: "Weboberfläche" }, value: "${http.web.url}" }
+  - { key: ADMIN_EMAIL, label: { en: "Administrator", de: "Administrator" }, value: "${env.ADMIN_EMAIL}" }
+  - { key: ADMIN_PASSWORD, label: { en: "Initial administrator password", de: "Erstes Administratorpasswort" }, value: "${env.ADMIN_PASSWORD}", secret: true }

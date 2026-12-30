@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: ollama
+title: Ollama
+summary:
+  en: "Runs open language models on your own server."
+  de: "Führt offene Sprachmodelle auf dem eigenen Server aus."
+categories: [ai, developer-tools]
+license: MIT
+homepage: https://ollama.com/
+source: https://github.com/ollama/ollama
+publisher: "Ollama, Inc. (template by forepath)"
+icon: icon.svg

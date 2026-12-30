@@ -1,0 +1,64 @@
+services:
+  jenkins:
+    image: jenkins/jenkins:2.580.3-lts-jdk25@sha256:4d85f6cf5a8939647921564952d12a5a761f32a3bc520c2f4e5c3cafa7ea660f
+    # The first start installs the plugins from the settings.
+    entrypoint:
+      - /usr/bin/tini
+      - --
+      - bash
+      - -c
+      - >-
+        set -e;
+        if [ ! -f /var/jenkins_home/.plugins-installed ]; then
+        mkdir -p /var/jenkins_home/plugins;
+        [ -z "$$JENKINS_PLUGINS" ] || jenkins-plugin-cli -d /var/jenkins_home/plugins --plugins $$JENKINS_PLUGINS;
+        touch /var/jenkins_home/.plugins-installed; fi;
+        exec /usr/local/bin/jenkins.sh
+    environment:
+      JAVA_OPTS: -Djenkins.install.runSetupWizard=false -XX:MaxRAMPercentage=60
+      JENKINS_PLUGINS: ${PLUGINS}
+      ADMIN_USER: ${ADMIN_USER}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      SITE_URL: ${SITE_URL}
+      TZ: ${TIMEZONE}
+    configs:
+      - source: setup_groovy
+        target: /usr/share/jenkins/ref/init.groovy.d/decabill.groovy.override
+    volumes:
+      - home:/var/jenkins_home
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs -o /dev/null -H 'X-Forwarded-Proto: https' http://127.0.0.1:8080/login"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 540s
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+configs:
+  setup_groovy:
+    content: |
+      import hudson.security.FullControlOnceLoggedInAuthorizationStrategy
+      import hudson.security.HudsonPrivateSecurityRealm
+      import jenkins.model.Jenkins
+      import jenkins.model.JenkinsLocationConfiguration
+
+      def jenkins = Jenkins.get()
+      if (!jenkins.isUseSecurity() || !(jenkins.securityRealm instanceof HudsonPrivateSecurityRealm) && !new File(jenkins.rootDir, '.decabill-setup').exists()) {
+        def realm = new HudsonPrivateSecurityRealm(false)
+        realm.createAccount(System.getenv('ADMIN_USER'), System.getenv('ADMIN_PASSWORD'))
+        jenkins.securityRealm = realm
+        def strategy = new FullControlOnceLoggedInAuthorizationStrategy()
+        strategy.allowAnonymousRead = false
+        jenkins.authorizationStrategy = strategy
+        jenkins.numExecutors = 0
+        jenkins.save()
+        new File(jenkins.rootDir, '.decabill-setup').createNewFile()
+      }
+      def location = JenkinsLocationConfiguration.get()
+      location.url = System.getenv('SITE_URL') + '/'
+      location.save()
+
+volumes:
+  home: {}

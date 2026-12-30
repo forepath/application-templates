@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: hedgedoc
+title: HedgeDoc
+summary:
+  en: "Write and share Markdown notes together in real time."
+  de: "Markdown-Notizen gemeinsam in Echtzeit schreiben und teilen."
+categories: [knowledge, productivity]
+license: AGPL-3.0-only
+homepage: https://hedgedoc.org/
+source: https://github.com/hedgedoc/hedgedoc
+publisher: "The HedgeDoc developers (template by forepath)"
+icon: icon.svg

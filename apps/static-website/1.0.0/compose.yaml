@@ -1,0 +1,125 @@
+services:
+  # Runs once per deployment: clones or updates the repository. The access token and the Git data stay out of the
+  # application's containers.
+  source:
+    image: alpine/git:v2.56.1@sha256:6b1d697616ee661cada7b2eb3e46202087ccb6aa14cdee2b316b3cf0f2930d06
+    entrypoint: ["sh", "/decabill/source.sh"]
+    environment:
+      GIT_URL: ${GIT_URL}
+      GIT_BRANCH: ${GIT_BRANCH}
+      GIT_USER: ${GIT_USER}
+      GIT_TOKEN: ${GIT_TOKEN}
+      APP_UID: "101"
+    configs:
+      - source: source_sh
+        target: /decabill/source.sh
+    volumes:
+      - app:/srv
+      - repository:/repository
+    # The image declares a volume here, which would otherwise be left behind.
+    tmpfs:
+      - /git
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+
+  web:
+    image: nginxinc/nginx-unprivileged:1.31.7-alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e
+    configs:
+      - source: nginx_conf
+        target: /etc/nginx/conf.d/default.conf
+    volumes:
+      - app:/srv:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    depends_on:
+      source:
+        condition: service_completed_successfully
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+configs:
+  source_sh:
+    content: |
+      set -eu
+      export HOME=/tmp GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/tmp/askpass
+      mkdir -p /srv/app /srv/home
+      finish() { chown -R "$$APP_UID:$$APP_UID" /srv; exit "$${1:-0}"; }
+      if [ -z "$$GIT_URL" ]; then
+        if [ -z "$$(ls -A /srv/app)" ]; then
+          printf '%s\n' '<!doctype html>' '<meta charset="utf-8">' '<title>It works</title>' '<h1>It works</h1>' '<p>Edit index.html or connect a Git repository.</p>' > /srv/app/index.html
+        fi
+        finish
+      fi
+      printf '%s\n' '#!/bin/sh' 'case "$$1" in Username*) printf "%s" "$${GIT_USER:-oauth2}";; *) printf "%s" "$$GIT_TOKEN";; esac' > "$$GIT_ASKPASS"
+      chmod 700 "$$GIT_ASKPASS"
+      git config --global protocol.allow never
+      git config --global protocol.https.allow always
+      git config --global protocol.http.allow always
+      git config --global --add safe.directory '*'
+      repo() { git --git-dir=/repository/git --work-tree=/srv/app "$$@"; }
+      cd /srv/app
+      if [ ! -d /repository/git ]; then
+        rm -rf /repository/new
+        git clone --quiet --no-checkout $${GIT_BRANCH:+--branch "$$GIT_BRANCH"} --separate-git-dir=/repository/new "$$GIT_URL" /tmp/clone
+        if [ -n "$$(ls -A /srv/app)" ]; then
+          kept="previous-$$(date +%Y%m%d-%H%M%S)"
+          echo "Keeping the files that were here before in $$kept"
+          mkdir "/srv/$$kept"
+          find /srv/app -mindepth 1 -maxdepth 1 -exec mv {} "/srv/$$kept/" \;
+        fi
+        mv /repository/new /repository/git
+        git --git-dir=/repository/git config --unset core.worktree || true
+        repo reset --quiet --hard
+        echo "Cloned $$(repo log -1 --format='%h %s')"
+        finish
+      fi
+      repo remote set-url origin "$$GIT_URL"
+      if ! repo fetch --quiet --prune origin; then
+        echo "WARNING: the repository could not be read. The files of the last deployment stay in use."
+        finish
+      fi
+      repo remote set-head origin --auto > /dev/null 2>&1 || true
+      branch="$${GIT_BRANCH:-$$(repo symbolic-ref --short refs/remotes/origin/HEAD | sed 's#^origin/##')}"
+      if [ "$$(repo branch --show-current)" != "$$branch" ] && ! repo checkout --quiet "$$branch"; then
+        echo "WARNING: local changes conflict with the branch $$branch. The local state stays in use."
+        finish
+      fi
+      if repo merge --quiet --ff-only "origin/$$branch"; then
+        echo "At $$(repo log -1 --format='%h %s')"
+      else
+        echo "WARNING: local changes conflict with the repository. The local state stays in use."
+      fi
+      finish
+  nginx_conf:
+    content: |
+      server {
+        listen 8080;
+        server_name _;
+        root /srv/app/${APP_DIRECTORY};
+        index index.html;
+        absolute_redirect off;
+
+        location = /healthz {
+          access_log off;
+          return 200;
+        }
+
+        # Hidden files stay private (except /.well-known).
+        location ~ /\.(?!well-known/) {
+          return 404;
+        }
+
+        location / {
+          try_files $$uri $$uri/ $$uri.html ${FALLBACK};
+        }
+      }
+
+volumes:
+  app: {}
+  repository: {}

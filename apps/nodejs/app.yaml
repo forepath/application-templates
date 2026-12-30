@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: nodejs
+title: Node.js
+summary:
+  en: "Runs your Node.js application from a Git repository or a starter project (npm, pnpm or yarn)."
+  de: "Führt Ihre Node.js-Anwendung aus einem Git-Repository oder einem Startprojekt aus (npm, pnpm oder yarn)."
+categories: [runtime, developer-tools]
+license: MIT
+homepage: https://nodejs.org/
+source: https://github.com/nodejs/node
+publisher: "OpenJS Foundation (template by forepath)"
+icon: icon.svg

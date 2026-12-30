@@ -1,0 +1,17 @@
+services:
+  phpmyadmin:
+    image: phpmyadmin:5.2.3-apache@sha256:f56eda31dc741a8e2e785ca74afc825e368f1f6dc4ee2f85e70e69c47de5f0c1
+    environment:
+      PMA_HOST: ${DB_HOST}
+      PMA_PORT: ${DB_PORT}
+      PMA_ABSOLUTE_URI: ${SITE_URL}/
+      UPLOAD_LIMIT: ${UPLOAD_LIMIT}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs -o /dev/null http://127.0.0.1/"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 20s
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped

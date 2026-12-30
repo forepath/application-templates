@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: python
+title: Python
+summary:
+  en: "Runs your Python application from a Git repository or a starter project (pip, uv or pyproject.toml)."
+  de: "Führt Ihre Python-Anwendung aus einem Git-Repository oder einem Startprojekt aus (pip, uv oder pyproject.toml)."
+categories: [runtime, developer-tools]
+license: Python-2.0
+homepage: https://www.python.org/
+source: https://github.com/python/cpython
+publisher: "Python Software Foundation (template by forepath)"
+icon: icon.svg

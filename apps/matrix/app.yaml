@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: matrix
+title: Matrix
+summary:
+  en: "Encrypted chat for teams with Synapse server and Element."
+  de: "Verschlüsselter Chat für Teams mit Synapse-Server und Element."
+categories: [messaging]
+license: AGPL-3.0-only
+homepage: https://element.io/
+source: https://github.com/element-hq/synapse
+publisher: "New Vector Ltd (Element) and the Matrix.org Foundation (template by forepath)"
+icon: icon.svg

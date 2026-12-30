@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: immich
+title: Immich
+summary:
+  en: "Photo and video library with apps, albums and search."
+  de: "Foto- und Videobibliothek mit Apps, Alben und Suche."
+categories: [media, storage]
+license: AGPL-3.0-only
+homepage: https://immich.app/
+source: https://github.com/immich-app/immich
+publisher: "The Immich contributors (template by forepath)"
+icon: icon.svg

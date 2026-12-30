@@ -1,0 +1,124 @@
+services:
+  mariadb:
+    image: mariadb:12.3.4-noble@sha256:b34e1f2b9d369e43e98f3345357ad009bbbe05ccba97c83f1ee616b6f614d021
+    environment:
+      MARIADB_DATABASE: mediawiki
+      MARIADB_USER: mediawiki
+      MARIADB_PASSWORD: ${BUNDLED_DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${BUNDLED_DB_ROOT_PASSWORD}
+      MARIADB_AUTO_UPGRADE: "1"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+    restart: unless-stopped
+
+  mediawiki:
+    image: mediawiki:1.47.2@sha256:6d864b91c32430983e5fd0f3167f35615f437fb7ccef8a525bc22ef566256de0
+    command: ["sh", "/decabill/start.sh"]
+    environment:
+      DB_HOST: "${DB_HOST}"
+      DB_PORT: "${DB_PORT}"
+      DB_USER: "${DB_USER}"
+      DB_PASSWORD: "${DB_PASSWORD}"
+      DB_NAME: "${DB_NAME}"
+      SITE_URL: ${SITE_URL}
+      SITE_NAME: ${SITE_NAME}
+      WIKI_LANGUAGE: ${WIKI_LANGUAGE}
+      WIKI_ACCESS: ${WIKI_ACCESS}
+      ADMIN_USER: ${ADMIN_USER}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      SECRET_KEY: ${SECRET_KEY}
+    configs:
+      - source: apache_https
+        target: /etc/apache2/sites-available/000-default.conf
+      - source: start_sh
+        target: /decabill/start.sh
+      - source: settings_php
+        target: /decabill/LocalSettings.php
+    volumes:
+      - config:/data
+      - images:/var/www/html/images
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs -H 'X-Forwarded-Proto: https' 'http://127.0.0.1:80/api.php?action=query&meta=siteinfo&format=json' | grep -q '^{'"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 180s
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    restart: unless-stopped
+
+configs:
+  # The default site with the public https address: TLS ends at the shared ingress. PHP sees https, and redirects of
+  # Apache itself stay on the public address.
+  apache_https:
+    content: |
+      <VirtualHost *:80>
+        ServerName https://${SITE_HOST}
+        UseCanonicalName On
+        DocumentRoot /var/www/html
+        SetEnvIf X-Forwarded-Proto "^https$$" HTTPS=on
+        ErrorLog $${APACHE_LOG_DIR}/error.log
+        CustomLog $${APACHE_LOG_DIR}/access.log combined
+      </VirtualHost>
+  start_sh:
+    content: |
+      set -eu
+      cd /var/www/html
+      mkdir -p /data/extensions
+      [ -f /data/custom.php ] || printf '<?php\n// Your own settings, see https://www.mediawiki.org/wiki/Manual:Configuration_settings\n' > /data/custom.php
+      rm -f LocalSettings.php
+      if [ ! -f /data/installed ]; then
+        mkdir -p /tmp/install
+        php maintenance/run.php install --server "$$SITE_URL" --scriptpath "" --lang "$$WIKI_LANGUAGE" --dbtype mysql --dbserver "$$DB_HOST:$$DB_PORT" --dbname "$$DB_NAME" --dbuser "$$DB_USER" --dbpass "$$DB_PASSWORD" --confpath /tmp/install --pass "$$ADMIN_PASSWORD" "$$SITE_NAME" "$$ADMIN_USER"
+        touch /data/installed
+      fi
+      printf '<?php\nrequire "/decabill/LocalSettings.php";\n' > LocalSettings.php
+      php maintenance/run.php update --quick
+      chown www-data:www-data images
+      exec apache2-foreground
+  settings_php:
+    content: |
+      <?php
+      $$wgSitename = getenv( 'SITE_NAME' );
+      $$wgServer = getenv( 'SITE_URL' );
+      $$wgScriptPath = '';
+      $$wgLanguageCode = getenv( 'WIKI_LANGUAGE' );
+      $$wgDBtype = 'mysql';
+      $$wgDBserver = getenv( 'DB_HOST' ) . ':' . getenv( 'DB_PORT' );
+      $$wgDBname = getenv( 'DB_NAME' );
+      $$wgDBuser = getenv( 'DB_USER' );
+      $$wgDBpassword = getenv( 'DB_PASSWORD' );
+      $$wgSecretKey = getenv( 'SECRET_KEY' );
+      $$wgEmergencyContact = $$wgPasswordSender = getenv( 'ADMIN_EMAIL' );
+      $$wgUsePrivateIPs = true;
+      $$wgCdnServersNoPurge = [ '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16' ];
+      $$wgMainCacheType = CACHE_ACCEL;
+      $$wgEnableUploads = true;
+      $$wgUseImageMagick = true;
+      $$wgImageMagickConvertCommand = '/usr/bin/convert';
+      $$wgDefaultSkin = 'vector-2022';
+      wfLoadSkin( 'Vector' );
+      foreach ( [ 'VisualEditor', 'WikiEditor', 'ParserFunctions', 'Cite', 'CategoryTree', 'SyntaxHighlight_GeSHi', 'TemplateData', 'ConfirmEdit' ] as $$extension ) {
+        wfLoadExtension( $$extension );
+      }
+      if ( getenv( 'WIKI_ACCESS' ) !== 'open' ) {
+        $$wgGroupPermissions['*']['edit'] = false;
+        $$wgGroupPermissions['*']['createaccount'] = false;
+      }
+      if ( getenv( 'WIKI_ACCESS' ) === 'private' ) {
+        $$wgGroupPermissions['*']['read'] = false;
+      }
+      require '/data/custom.php';
+
+volumes:
+  config: {}
+  images: {}
+  mariadb_data: {}

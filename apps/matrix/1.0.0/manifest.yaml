@@ -1,0 +1,57 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: matrix
+version: 1.0.0
+appVersion: "1.167.1"
+releaseNotes:
+  en: "Synapse 1.167 with Element 1.12 and administrator. PostgreSQL is included."
+  de: "Synapse 1.167 with Element 1.12 und Administrator. PostgreSQL ist enthalten."
+resources:
+  minMemoryMb: 1536
+http:
+  - name: web
+    service: element
+    port: 8080
+    label: { en: "Element (web application)", de: "Element (Webanwendung)" }
+  - name: matrix
+    service: synapse
+    port: 8008
+    label: { en: "Matrix server", de: "Matrix-Server" }
+env:
+  - key: ADMIN_USER
+    label: { en: "Administrator", de: "Administrator" }
+    default: "admin"
+    required: true
+    pattern: "[a-z0-9][a-z0-9_.-]{0,38}"
+  - key: ADMIN_PASSWORD
+    label: { en: "Administrator password", de: "Administratorpasswort" }
+    description:
+      en: "Used for the first start only; change it in the application afterwards."
+      de: "Nur für den ersten Start; ändern Sie es danach in der Anwendung."
+    secret: true
+    required: true
+    generate: { length: 24, charset: alnum }
+  - key: FEDERATION
+    label: { en: "Other Matrix servers", de: "Andere Matrix-Server" }
+    type: enum
+    default: "null"
+    required: true
+    options:
+      - { value: "null", label: { en: "Allowed", de: "Erlaubt" } }
+      - { value: "[]", label: { en: "Not allowed", de: "Nicht erlaubt" } }
+  - key: TIMEZONE
+    label: { en: "Time zone", de: "Zeitzone" }
+    default: "Europe/Berlin"
+    required: true
+    pattern: "[A-Za-z0-9_+/-]{1,64}"
+  - { key: DB_PASSWORD, secret: true, generate: { length: 32, charset: alnum } }
+  - { key: REGISTRATION_SECRET, secret: true, generate: { length: 48, charset: alnum } }
+  - { key: MACAROON_SECRET, secret: true, generate: { length: 48, charset: alnum } }
+  - { key: FORM_SECRET, secret: true, generate: { length: 48, charset: alnum } }
+  - { key: SITE_HOST, value: "${http.web.fqdn}" }
+  - { key: MATRIX_HOST, value: "${http.matrix.fqdn}" }
+outputs:
+  - { key: URL, label: { en: "Web interface", de: "Weboberfläche" }, value: "${http.web.url}" }
+  - { key: HOMESERVER, label: { en: "Matrix server", de: "Matrix-Server" }, value: "${http.matrix.url}" }
+  - { key: ADMIN_USER, label: { en: "Administrator", de: "Administrator" }, value: "${env.ADMIN_USER}" }
+  - { key: ADMIN_PASSWORD, label: { en: "Initial administrator password", de: "Erstes Administratorpasswort" }, value: "${env.ADMIN_PASSWORD}", secret: true }

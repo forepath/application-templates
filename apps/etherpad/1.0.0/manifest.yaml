@@ -1,0 +1,66 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: etherpad
+version: 1.0.0
+appVersion: "3.5.0"
+releaseNotes:
+  en: "Etherpad 3.5 with administration and plugins. PostgreSQL is included or taken from an installed PostgreSQL application of this service."
+  de: "Etherpad 3.5 mit Verwaltung und Plugins. PostgreSQL ist enthalten oder kommt aus einer installierten PostgreSQL-Anwendung dieses Dienstes."
+resources:
+  minMemoryMb: 512
+http:
+  - name: web
+    service: etherpad
+    port: 9001
+    label: { en: "Web interface", de: "Weboberfläche" }
+dependencies:
+  - name: postgres
+    app: postgres
+    version: ">=1.0.0 <2.0.0"
+    label: PostgreSQL
+    bundled: { services: [postgres], volumes: [postgres_data] }
+    provides:
+      HOST: { bundled: "${host.postgres}", app: "${app.outputs.HOST}" }
+      PORT: { bundled: "5432", app: "${app.outputs.PORT}" }
+      PASSWORD: { bundled: "${env.BUNDLED_DB_PASSWORD}", app: "${app.outputs.PASSWORD}" }
+      USER: { bundled: "etherpad", app: "${app.outputs.USER}" }
+      DATABASE: { bundled: "etherpad", app: "${app.outputs.DATABASE}" }
+env:
+  - key: SITE_NAME
+    label: { en: "Name of the website", de: "Name der Website" }
+    description:
+      en: "Shown as the title."
+      de: "Erscheint als Titel."
+    default: "Etherpad"
+    required: true
+    pattern: "[^\"\\\\\\\\$`]{1,80}"
+  - key: REQUIRE_SIGNIN
+    label: { en: "Sign-in required", de: "Anmeldung nötig" }
+    type: boolean
+    default: "false"
+  - key: ADMIN_PASSWORD
+    label: { en: "Administrator password", de: "Administratorpasswort" }
+    secret: true
+    required: true
+    generate: { length: 24, charset: alnum }
+  - key: USER_PASSWORD
+    label: { en: "Password of the user \"user\"", de: "Passwort des Benutzers „user“" }
+    secret: true
+    required: true
+    generate: { length: 16, charset: alnum }
+    editable: advanced
+  - { key: COOKIE_KEY, secret: true, generate: { length: 48, charset: alnum } }
+  - { key: ADMIN_CLIENT_SECRET, secret: true, generate: { length: 48, charset: alnum } }
+  - { key: USER_CLIENT_SECRET, secret: true, generate: { length: 48, charset: alnum } }
+  - { key: BUNDLED_DB_PASSWORD, secret: true, generate: { length: 32, charset: alnum } }
+  - { key: DB_HOST, value: "${dep.postgres.HOST}" }
+  - { key: DB_PORT, value: "${dep.postgres.PORT}" }
+  - { key: DB_USER, value: "${dep.postgres.USER}" }
+  - { key: DB_PASSWORD, value: "${dep.postgres.PASSWORD}" }
+  - { key: DB_NAME, value: "${dep.postgres.DATABASE}" }
+  - { key: SITE_URL, value: "${http.web.url}" }
+outputs:
+  - { key: URL, label: { en: "Web interface", de: "Weboberfläche" }, value: "${http.web.url}" }
+  - { key: ADMIN_USER, label: { en: "Administrator", de: "Administrator" }, value: "admin" }
+  - { key: ADMIN_PASSWORD, label: { en: "Administrator password", de: "Administratorpasswort" }, value: "${env.ADMIN_PASSWORD}", secret: true }
+  - { key: USER_PASSWORD, label: { en: "Password of the user \"user\"", de: "Passwort des Benutzers „user“" }, value: "${env.USER_PASSWORD}", secret: true }

@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: netbox
+title: NetBox
+summary:
+  en: "Documentation of networks, IP addresses, racks and devices."
+  de: "Dokumentation von Netzwerken, IP-Adressen, Racks und Geräten."
+categories: [it-management, networking]
+license: Apache-2.0
+homepage: https://netboxlabs.com/oss/netbox/
+source: https://github.com/netbox-community/netbox
+publisher: "The NetBox contributors (template by forepath)"
+icon: icon.svg

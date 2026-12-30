@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: zabbix
+title: Zabbix
+summary:
+  en: "Monitoring of servers, networks, applications and services with alerts."
+  de: "Überwachung von Servern, Netzwerken, Anwendungen und Diensten mit Alarmen."
+categories: [monitoring, it-management]
+license: AGPL-3.0-only
+homepage: https://www.zabbix.com/
+source: https://github.com/zabbix/zabbix
+publisher: "Zabbix SIA (template by forepath)"
+icon: icon.svg

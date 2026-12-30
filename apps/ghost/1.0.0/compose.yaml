@@ -1,0 +1,89 @@
+services:
+  mysql:
+    image: mysql:9.7.4@sha256:5f4a2cb7e07ec00c119d129fea05b4f6013017ff1967eec9754c33dbb076be96
+    environment:
+      MYSQL_DATABASE: ghost
+      MYSQL_USER: ghost
+      MYSQL_PASSWORD: ${BUNDLED_DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${BUNDLED_DB_ROOT_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h127.0.0.1 -u$$MYSQL_USER -e 'SELECT 1' > /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+    restart: unless-stopped
+
+  ghost:
+    image: ghost:6.85.2-bookworm@sha256:a120d3f6c0ee507c36246d6e911bc43f2e88f49a829f6cca714d1365ada55a4b
+    environment:
+      url: ${SITE_URL}
+      database__client: mysql
+      database__connection__host: "${DB_HOST}"
+      database__connection__port: "${DB_PORT}"
+      database__connection__user: "${DB_USER}"
+      database__connection__password: "${DB_PASSWORD}"
+      database__connection__database: "${DB_NAME}"
+      # The sign-in on a new device would need a working mail server.
+      security__staffDeviceVerification: "${DEVICE_VERIFICATION}"
+      mail__transport: SMTP
+      mail__from: ${EMAIL_FROM}
+      mail__options__host: ${SMTP_HOST}
+      mail__options__port: "${SMTP_PORT}"
+      mail__options__auth__user: ${SMTP_USER}
+      mail__options__auth__pass: ${SMTP_PASSWORD}
+    volumes:
+      - content:/var/lib/ghost/content
+    # Healthy, and thus reachable from the internet, once the first account exists.
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:2368/ghost/api/admin/authentication/setup/',{headers:{'X-Forwarded-Proto':'https'}}).then(async r=>process.exit(r.ok&&(d=>d.setup[0].status)(await r.json())?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 300s
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Creates the owner on the first start, before anyone else can.
+  setup:
+    image: ghost:6.85.2-bookworm@sha256:a120d3f6c0ee507c36246d6e911bc43f2e88f49a829f6cca714d1365ada55a4b
+    entrypoint: ["node", "-e"]
+    command:
+      - |
+        const up = async (url, options) => {
+          for (let i = 0; i < 200; i++) {
+            try { const reply = await fetch(url, options); if (reply.ok) return reply; } catch {}
+            await new Promise((resolve) => setTimeout(resolve, 3000));
+          }
+          throw new Error('Not reachable: ' + url);
+        };
+        const api = 'http://ghost:2368/ghost/api/admin/authentication/setup/';
+        const headers = { 'Content-Type': 'application/json', 'X-Forwarded-Proto': 'https', Host: new URL(process.env.SITE_URL).host, Origin: process.env.SITE_URL };
+        (async () => {
+          const state = await (await up(api, { headers })).json();
+          if (state.setup[0].status) return console.log('Already set up');
+          const { ADMIN_NAME: name, ADMIN_EMAIL: email, ADMIN_PASSWORD: password, SITE_NAME: blogTitle } = process.env;
+          const reply = await fetch(api, { method: 'POST', headers, body: JSON.stringify({ setup: [{ name, email, password, blogTitle }] }) });
+          if (!reply.ok) throw new Error(await reply.text());
+          console.log('Owner created');
+        })().catch((error) => { console.error(error.message); process.exit(1); });
+    environment:
+      SITE_URL: ${SITE_URL}
+      SITE_NAME: ${SITE_NAME}
+      ADMIN_NAME: ${ADMIN_NAME}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    depends_on:
+      ghost:
+        condition: service_started
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+
+volumes:
+  content: {}
+  mysql_data: {}

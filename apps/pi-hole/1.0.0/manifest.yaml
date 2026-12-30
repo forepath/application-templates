@@ -1,0 +1,64 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: pi-hole
+version: 1.0.0
+appVersion: "2026.12.0"
+releaseNotes:
+  en: "Pi-hole 6 (2026.12) with password and block list."
+  de: "Pi-hole 6 (2026.12) mit Passwort und Sperrliste."
+resources:
+  minMemoryMb: 256
+http:
+  - name: web
+    service: pihole
+    port: 80
+    label: { en: "Web interface", de: "Weboberfläche" }
+env:
+  - key: ADMIN_PASSWORD
+    label: { en: "Administrator password", de: "Administratorpasswort" }
+    secret: true
+    required: true
+    generate: { length: 24, charset: alnum }
+  - key: UPSTREAM_1
+    label: { en: "First upstream DNS server", de: "Erster vorgelagerter DNS-Server" }
+    description:
+      en: "Pi-hole asks this server for names it does not block."
+      de: "Pi-hole fragt diesen Server nach Namen, die es nicht blockiert."
+    default: "9.9.9.9"
+    required: true
+    editable: advanced
+    pattern: "[0-9a-fA-F.:]{3,39}"
+  - key: UPSTREAM_2
+    label: { en: "Second upstream DNS server", de: "Zweiter vorgelagerter DNS-Server" }
+    description:
+      en: "Pi-hole asks this server for names it does not block."
+      de: "Pi-hole fragt diesen Server nach Namen, die es nicht blockiert."
+    default: "149.112.112.112"
+    required: true
+    editable: advanced
+    pattern: "[0-9a-fA-F.:]{3,39}"
+  - { key: SITE_HOST, value: "${http.web.fqdn}" }
+ports:
+  - name: dns-udp
+    service: pihole
+    target: 53
+    protocol: udp
+    label: { en: "DNS (UDP)", de: "DNS (UDP)" }
+    description:
+      en: "Choose the same way for UDP and TCP. The server's own resolver may use port 53 locally; in that case choose one address."
+      de: "Wählen Sie für UDP und TCP dasselbe. Der eigene Resolver des Servers kann Port 53 lokal belegen; wählen Sie dann eine Adresse."
+    modes: [localhost, address]
+    default: localhost
+  - name: dns-tcp
+    service: pihole
+    target: 53
+    protocol: tcp
+    label: { en: "DNS (TCP)", de: "DNS (TCP)" }
+    description:
+      en: "Choose the same way for UDP and TCP. The server's own resolver may use port 53 locally; in that case choose one address."
+      de: "Wählen Sie für UDP und TCP dasselbe. Der eigene Resolver des Servers kann Port 53 lokal belegen; wählen Sie dann eine Adresse."
+    modes: [localhost, address]
+    default: localhost
+outputs:
+  - { key: URL, label: { en: "Web interface", de: "Weboberfläche" }, value: "${http.web.url}/admin" }
+  - { key: ADMIN_PASSWORD, label: { en: "Password", de: "Passwort" }, value: "${env.ADMIN_PASSWORD}", secret: true }
