@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: redmine
+title: Redmine
+summary:
+  en: "Project management with tickets, Gantt chart, wiki and time tracking."
+  de: "Projektverwaltung mit Tickets, Gantt-Diagramm, Wiki und Zeiterfassung."
+categories: [project-management, developer-tools]
+license: GPL-2.0-or-later
+homepage: https://www.redmine.org/
+source: https://github.com/redmine/redmine
+publisher: "Jean-Philippe Lang and the Redmine contributors (template by forepath)"
+icon: icon.svg

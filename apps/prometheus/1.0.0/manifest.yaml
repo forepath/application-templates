@@ -1,0 +1,53 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: prometheus
+version: 1.0.0
+appVersion: "3.17.0"
+releaseNotes:
+  en: "Prometheus 3.17 protected with user and password."
+  de: "Prometheus 3.17 geschützt mit Benutzer und Passwort."
+resources:
+  minMemoryMb: 512
+http:
+  - name: web
+    service: proxy
+    port: 8080
+    label: { en: "Web interface", de: "Weboberfläche" }
+env:
+  - key: AUTH_USER
+    label: { en: "User", de: "Benutzer" }
+    default: "admin"
+    required: true
+    pattern: "[A-Za-z0-9][A-Za-z0-9_.-]{0,38}"
+  - key: AUTH_PASSWORD
+    label: { en: "Password", de: "Passwort" }
+    secret: true
+    required: true
+    generate: { length: 24, charset: alnum }
+    pattern: "[A-Za-z0-9_.~+=@%-]{8,128}"
+  - key: SCRAPE_TARGETS
+    label: { en: "Sources of metrics", de: "Quellen der Messwerte" }
+    description:
+      en: "host:port, separated by commas."
+      de: "host:port, getrennt durch Kommas."
+    default: "localhost:9090"
+    required: true
+    pattern: "[A-Za-z0-9.-]+:[0-9]{1,5}(, ?[A-Za-z0-9.-]+:[0-9]{1,5})*"
+  - key: SCRAPE_INTERVAL
+    label: { en: "Interval", de: "Abstand" }
+    default: "30s"
+    required: true
+    pattern: "[1-9][0-9]{0,3}[sm]"
+    editable: advanced
+  - key: RETENTION
+    label: { en: "Keep metrics for", de: "Messwerte aufbewahren" }
+    default: "30d"
+    required: true
+    pattern: "[1-9][0-9]{0,3}[dwy]"
+  - { key: SITE_URL, value: "${http.web.url}" }
+outputs:
+  - { key: URL, label: { en: "Web interface", de: "Weboberfläche" }, value: "${http.web.url}" }
+  - { key: AUTH_USER, label: { en: "User", de: "Benutzer" }, value: "${env.AUTH_USER}" }
+  - { key: AUTH_PASSWORD, label: { en: "Password", de: "Passwort" }, value: "${env.AUTH_PASSWORD}", secret: true }
+networks:
+  attachExternal: true

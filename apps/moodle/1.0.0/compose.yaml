@@ -1,0 +1,69 @@
+services:
+  postgres:
+    image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    environment:
+      POSTGRES_USER: moodle
+      POSTGRES_PASSWORD: ${BUNDLED_DB_PASSWORD}
+      POSTGRES_DB: moodle
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U moodle -d moodle"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  moodle:
+    image: erseco/alpine-moodle:v5.3.2@sha256:dca98630fd57874f8aa2554236a5c4782bd6f87dc054ba9219c69025dc4b474f
+    environment:
+      LANG: C.UTF-8
+      SITE_URL: ${SITE_URL}
+      SSLPROXY: "true"
+      # The setup of the image breaks at spaces in the name: it is set after the first installation.
+      MOODLE_SITENAME: Moodle
+      SITE_NAME: ${SITE_NAME}
+      POST_CONFIGURE_COMMANDS: >-
+        php -d max_input_vars=10000 -r 'define("CLI_SCRIPT", true); require "/var/www/html/config.php";
+        if ($$DB->get_field("course", "fullname", ["id" => SITEID]) === "Moodle" && getenv("SITE_NAME") !== "Moodle")
+        { $$DB->set_field("course", "fullname", getenv("SITE_NAME"), ["id" => SITEID]); purge_all_caches(); }'
+      MOODLE_LANGUAGE: ${SITE_LANGUAGE}
+      MOODLE_USERNAME: ${ADMIN_USER}
+      MOODLE_PASSWORD: ${ADMIN_PASSWORD}
+      MOODLE_EMAIL: ${ADMIN_EMAIL}
+      DB_TYPE: pgsql
+      DB_HOST: "${DB_HOST}"
+      DB_PORT: "${DB_PORT}"
+      DB_USER: "${DB_USER}"
+      DB_PASS: "${DB_PASSWORD}"
+      DB_NAME: "${DB_NAME}"
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: "${SMTP_PORT}"
+      SMTP_USER: ${SMTP_USER}
+      SMTP_PASSWORD: ${SMTP_PASSWORD}
+      SMTP_PROTOCOL: tls
+      MOODLE_MAIL_NOREPLY_ADDRESS: ${EMAIL_FROM}
+      post_max_size: ${UPLOAD_LIMIT}
+      upload_max_filesize: ${UPLOAD_LIMIT}
+      client_max_body_size: ${UPLOAD_LIMIT}
+      opcache_enable: "1"
+    volumes:
+      - html:/var/www/html
+      - moodledata:/var/www/moodledata
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -o /dev/null -w \"%{http_code}\" http://127.0.0.1:8080/login/index.php | grep -qE \"^(200|30.)$$\""]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 540s
+    depends_on:
+      postgres:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+volumes:
+  html: {}
+  moodledata: {}
+  postgres_data: {}

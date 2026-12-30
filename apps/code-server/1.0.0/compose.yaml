@@ -1,0 +1,20 @@
+services:
+  code-server:
+    image: codercom/code-server:4.151.0@sha256:b38b1610d4571f3d63ef45ee6382ec5737fc333224f3e2e5a10e53bcead028ea
+    command: ["--disable-telemetry", "--disable-update-check", "--trusted-origins", "${SITE_HOST}", "/home/coder"]
+    environment:
+      PASSWORD: ${PASSWORD}
+      ENTRYPOINTD: /home/coder/entrypoint.d
+      TZ: ${TIMEZONE}
+    volumes:
+      - home:/home/coder
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs -o /dev/null -H 'X-Forwarded-Proto: https' http://127.0.0.1:8080/healthz"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 30s
+    restart: unless-stopped
+
+volumes:
+  home: {}

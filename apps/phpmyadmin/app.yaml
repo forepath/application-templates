@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: phpmyadmin
+title: phpMyAdmin
+summary:
+  en: "Manage MariaDB databases in the browser."
+  de: "MariaDB-Datenbanken im Browser verwalten."
+categories: [developer-tools, database]
+license: GPL-2.0-only
+homepage: https://www.phpmyadmin.net/
+source: https://github.com/phpmyadmin/phpmyadmin
+publisher: "The phpMyAdmin contributors (template by forepath)"
+icon: icon.svg

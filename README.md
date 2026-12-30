@@ -46,6 +46,8 @@ env:                          # the .env of the installation
     value: "${http.web.url}"  # computed: never asked for
 ports:
   - { name: valkey, service: valkey, target: 6379, hostPort: 6379, default: private }
+  # protocol: udp; count: 100 publishes target 10000 to 10099 as one entry (up to 200, always the same numbers)
+  - { name: media, service: pbx, target: 10000, count: 100, protocol: udp, modes: [address, public], default: public }
 http:
   - { name: web, service: app, port: 8080 }      # HTTPS through the shared ingress (Traefik)
 dependencies:
@@ -117,6 +119,22 @@ npm run verify
 
 Decabill trusts the public key configured in its settings (`BILLING_APP_STORE_PUBLIC_KEYS`, Administration →
 Settings → Add-ons → Application Store) or on the repository entry (Administration → Template repositories).
+
+## Persistence and first start
+
+- Everything an application or its administrator may change lives in a named volume: data, uploads, plugins, themes and
+  configuration. Declare every `VOLUME` of the image as well (or a `tmpfs`), otherwise Docker creates anonymous volumes.
+- A template starts ready to use: it creates the administrator with a generated password and closes default accounts and
+  setup pages before anyone else can reach them. Applications without a sign-in of their own get a proxy with one.
+- One-time work (setup, migrations) is a service with `restart: "no"` that can run again at any time: it must recognise
+  that it is done and end with exit code 0. Decabill counts it as done.
+- Networks of other installations cannot be joined; use a dependency for a database of the same server.
+- Templates for languages and frameworks take a Git repository or create a starter project, and keep changed files.
+
+Categories (`app.yaml`): `ai`, `analytics`, `automation`, `billing`, `business`, `cache`, `cms`, `crm`, `database`,
+`developer-tools`, `e-commerce`, `education`, `framework`, `identity`, `iot`, `it-management`, `knowledge`, `marketing`,
+`media`, `messaging`, `monitoring`, `networking`, `productivity`, `project-management`, `runtime`, `search`, `security`,
+`storage`, `telephony`, `website`. The console and the public list translate these; use a new one only together with its translation.
 
 ## Licences
 

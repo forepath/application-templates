@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: adminer
+title: Adminer
+summary:
+  en: "Manage PostgreSQL and other databases in the browser."
+  de: "PostgreSQL und weitere Datenbanken im Browser verwalten."
+categories: [developer-tools, database]
+license: Apache-2.0
+homepage: https://www.adminer.org/
+source: https://github.com/vrana/adminer
+publisher: "Jakub Vrana (template by forepath)"
+icon: icon.svg

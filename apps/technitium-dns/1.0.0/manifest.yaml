@@ -1,0 +1,61 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: technitium-dns
+version: 1.0.0
+appVersion: "15.6.2"
+releaseNotes:
+  en: "Technitium DNS Server 15.6 with administrator."
+  de: "Technitium DNS Server 15.6 mit Administrator."
+resources:
+  minMemoryMb: 512
+http:
+  - name: web
+    service: technitium
+    port: 5380
+    label: { en: "Web interface", de: "Weboberfläche" }
+env:
+  - key: ADMIN_PASSWORD
+    label: { en: "Administrator password", de: "Administratorpasswort" }
+    description:
+      en: "Used for the first start only; change it in the application afterwards."
+      de: "Nur für den ersten Start; ändern Sie es danach in der Anwendung."
+    secret: true
+    required: true
+    generate: { length: 24, charset: alnum }
+  - key: RECURSION
+    label: { en: "Resolve other names", de: "Andere Namen auflösen" }
+    description:
+      en: "Used for the first start only. Never allow it while the DNS ports are public."
+      de: "Nur für den ersten Start. Nie erlauben, solange die DNS-Ports öffentlich sind."
+    type: enum
+    default: "Deny"
+    required: true
+    options:
+      - { value: "Deny", label: { en: "No, own zones only", de: "Nein, nur eigene Zonen" } }
+      - { value: "AllowOnlyForPrivateNetworks", label: { en: "For private networks", de: "Für private Netze" } }
+  - { key: SITE_HOST, value: "${http.web.fqdn}" }
+ports:
+  - name: dns-udp
+    service: technitium
+    target: 53
+    protocol: udp
+    label: { en: "DNS (UDP)", de: "DNS (UDP)" }
+    description:
+      en: "Choose the same way for UDP and TCP. The server's own resolver may use port 53 locally; in that case choose one address."
+      de: "Wählen Sie für UDP und TCP dasselbe. Der eigene Resolver des Servers kann Port 53 lokal belegen; wählen Sie dann eine Adresse."
+    modes: [localhost, address, public]
+    default: localhost
+  - name: dns-tcp
+    service: technitium
+    target: 53
+    protocol: tcp
+    label: { en: "DNS (TCP)", de: "DNS (TCP)" }
+    description:
+      en: "Choose the same way for UDP and TCP. The server's own resolver may use port 53 locally; in that case choose one address."
+      de: "Wählen Sie für UDP und TCP dasselbe. Der eigene Resolver des Servers kann Port 53 lokal belegen; wählen Sie dann eine Adresse."
+    modes: [localhost, address, public]
+    default: localhost
+outputs:
+  - { key: URL, label: { en: "Web interface", de: "Weboberfläche" }, value: "${http.web.url}" }
+  - { key: ADMIN_USER, label: { en: "Administrator", de: "Administrator" }, value: "admin" }
+  - { key: ADMIN_PASSWORD, label: { en: "Initial administrator password", de: "Erstes Administratorpasswort" }, value: "${env.ADMIN_PASSWORD}", secret: true }

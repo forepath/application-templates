@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: openproject
+title: OpenProject
+summary:
+  en: "Project management with work packages, schedules, boards and time tracking."
+  de: "Projektmanagement mit Arbeitspaketen, Zeitplänen, Boards und Zeiterfassung."
+categories: [project-management, business]
+license: GPL-3.0-only
+homepage: https://www.openproject.org/
+source: https://github.com/opf/openproject
+publisher: "OpenProject GmbH (template by forepath)"
+icon: icon.svg

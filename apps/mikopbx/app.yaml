@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: mikopbx
+title: MikoPBX
+summary:
+  en: "Phone system based on Asterisk with web administration."
+  de: "Telefonanlage auf Basis von Asterisk mit Weboberfläche."
+categories: [telephony, business]
+license: GPL-3.0-or-later
+homepage: https://www.mikopbx.com/
+source: https://github.com/mikopbx/Core
+publisher: "MIKO LLC (template by forepath)"
+icon: icon.svg

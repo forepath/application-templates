@@ -1,0 +1,25 @@
+services:
+  freshrss:
+    image: freshrss/freshrss:1.31.1@sha256:53369190b19f3df7a1eff4fbc950b32fb4adf38562869161ce4d6311c9d00c43
+    environment:
+      TZ: ${TIMEZONE}
+      CRON_MIN: "3,23,43"
+      TRUSTED_PROXY: 172.16.0.0/12 192.168.0.0/16 10.0.0.0/8
+      FRESHRSS_INSTALL: >-
+        --api-enabled --base-url ${SITE_URL} --db-type sqlite --default-user ${ADMIN_USER} --language ${SITE_LANGUAGE}
+      FRESHRSS_USER: >-
+        --user ${ADMIN_USER} --password ${ADMIN_PASSWORD} --language ${SITE_LANGUAGE}
+    volumes:
+      - data:/var/www/FreshRSS/data
+      - extensions:/var/www/FreshRSS/extensions
+    healthcheck:
+      test: ["CMD", "php", "-f", "/var/www/FreshRSS/cli/health.php"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 60s
+    restart: unless-stopped
+
+volumes:
+  data: {}
+  extensions: {}

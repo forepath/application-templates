@@ -1,0 +1,41 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: immich
+version: 1.0.0
+appVersion: "4.0.1"
+releaseNotes:
+  en: "Immich 4.0 with administrator and recognition of faces and contents. PostgreSQL and Valkey are included."
+  de: "Immich 4.0 mit Administrator und Erkennung von Gesichtern und Inhalten. PostgreSQL und Valkey sind enthalten."
+resources:
+  minMemoryMb: 4096
+  minDiskGb: 20
+http:
+  - name: web
+    service: immich
+    port: 2283
+    label: { en: "Web interface", de: "Weboberfläche" }
+env:
+  - key: ADMIN_EMAIL
+    label: { en: "Administrator e-mail", de: "E-Mail des Administrators" }
+    type: email
+    default: "admin@${http.web.fqdn}"
+    required: true
+  - key: ADMIN_PASSWORD
+    label: { en: "Administrator password", de: "Administratorpasswort" }
+    description:
+      en: "Used for the first start only; change it in the application afterwards."
+      de: "Nur für den ersten Start; ändern Sie es danach in der Anwendung."
+    secret: true
+    required: true
+    generate: { length: 24, charset: alnum }
+  - key: TIMEZONE
+    label: { en: "Time zone", de: "Zeitzone" }
+    default: "Europe/Berlin"
+    required: true
+    pattern: "[A-Za-z0-9_+/-]{1,64}"
+  - { key: DB_PASSWORD, secret: true, generate: { length: 32, charset: alnum } }
+  - { key: VALKEY_PASSWORD, secret: true, generate: { length: 32, charset: alnum } }
+outputs:
+  - { key: URL, label: { en: "Web interface", de: "Weboberfläche" }, value: "${http.web.url}" }
+  - { key: ADMIN_EMAIL, label: { en: "Administrator", de: "Administrator" }, value: "${env.ADMIN_EMAIL}" }
+  - { key: ADMIN_PASSWORD, label: { en: "Initial administrator password", de: "Erstes Administratorpasswort" }, value: "${env.ADMIN_PASSWORD}", secret: true }

@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: node-red
+title: Node-RED
+summary:
+  en: "Connect devices, services and interfaces by drawing flows."
+  de: "Geräte, Dienste und Schnittstellen durch gezeichnete Abläufe verbinden."
+categories: [automation, iot]
+license: Apache-2.0
+homepage: https://nodered.org/
+source: https://github.com/node-red/node-red
+publisher: "OpenJS Foundation and the Node-RED contributors (template by forepath)"
+icon: icon.svg

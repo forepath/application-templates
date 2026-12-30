@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: ktor
+title: Ktor
+summary:
+  en: "Kotlin framework for APIs and web applications, from Git or a starter project."
+  de: "Kotlin-Framework für APIs und Webanwendungen, aus Git oder als Startprojekt."
+categories: [framework, developer-tools]
+license: Apache-2.0
+homepage: https://ktor.io/
+source: https://github.com/ktorio/ktor
+publisher: "JetBrains (template by forepath)"
+icon: icon.svg

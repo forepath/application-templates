@@ -1,0 +1,126 @@
+services:
+  postgres:
+    image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    environment:
+      POSTGRES_USER: netbox
+      POSTGRES_PASSWORD: ${BUNDLED_DB_PASSWORD}
+      POSTGRES_DB: netbox
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U netbox -d netbox"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  valkey:
+    image: valkey/valkey:9.2.2-alpine@sha256:63acba13b60aa26caba528dd1db935fc635607daf043cd49f76162187059784c
+    command: ["valkey-server", "--appendonly", "yes", "--requirepass", "${VALKEY_PASSWORD}"]
+    environment:
+      REDISCLI_AUTH: ${VALKEY_PASSWORD}
+    volumes:
+      - valkey_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "valkey-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  netbox:
+    image: netboxcommunity/netbox:v4.7.8-5.1.2@sha256:47211a3e66519a48262ad8260457cc9b873d1d64bbf841922c5d77296c75e716
+    user: "netbox:root"
+    environment:
+      DB_HOST: "${DB_HOST}"
+      DB_PORT: "${DB_PORT}"
+      DB_USER: "${DB_USER}"
+      DB_PASSWORD: "${DB_PASSWORD}"
+      DB_NAME: "${DB_NAME}"
+      REDIS_HOST: valkey
+      REDIS_PASSWORD: ${VALKEY_PASSWORD}
+      SECRET_KEY: ${SECRET_KEY}
+      API_TOKEN_PEPPER_1: ${TOKEN_PEPPER}
+      ALLOWED_HOSTS: ${SITE_HOST} localhost 127.0.0.1
+      CSRF_TRUSTED_ORIGINS: ${SITE_URL}
+      LOGIN_REQUIRED: "true"
+      TIME_ZONE: ${TIMEZONE}
+      EMAIL_FROM: ${EMAIL_FROM}
+      EMAIL_SERVER: ${SMTP_HOST}
+      EMAIL_PORT: "${SMTP_PORT}"
+      EMAIL_USERNAME: ${SMTP_USER}
+      EMAIL_PASSWORD: ${SMTP_PASSWORD}
+      EMAIL_USE_TLS: "true"
+      SUPERUSER_NAME: ${ADMIN_USER}
+      SUPERUSER_EMAIL: ${ADMIN_EMAIL}
+      SUPERUSER_PASSWORD: ${ADMIN_PASSWORD}
+      SUPERUSER_API_TOKEN: ""
+      GRANIAN_WORKERS: "2"
+    volumes:
+      - media:/opt/netbox/netbox/media
+      - reports:/opt/netbox/netbox/reports
+      - scripts:/opt/netbox/netbox/scripts
+    healthcheck:
+      test: ["CMD", "/opt/netbox/health.sh"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 540s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  # Background jobs: webhooks, reports, scripts and synchronisation.
+  worker:
+    image: netboxcommunity/netbox:v4.7.8-5.1.2@sha256:47211a3e66519a48262ad8260457cc9b873d1d64bbf841922c5d77296c75e716
+    user: "netbox:root"
+    command: ["/opt/netbox/venv/bin/python", "/opt/netbox/netbox/manage.py", "rqworker"]
+    environment:
+      DB_HOST: "${DB_HOST}"
+      DB_PORT: "${DB_PORT}"
+      DB_USER: "${DB_USER}"
+      DB_PASSWORD: "${DB_PASSWORD}"
+      DB_NAME: "${DB_NAME}"
+      REDIS_HOST: valkey
+      REDIS_PASSWORD: ${VALKEY_PASSWORD}
+      SECRET_KEY: ${SECRET_KEY}
+      API_TOKEN_PEPPER_1: ${TOKEN_PEPPER}
+      ALLOWED_HOSTS: ${SITE_HOST} localhost 127.0.0.1
+      CSRF_TRUSTED_ORIGINS: ${SITE_URL}
+      LOGIN_REQUIRED: "true"
+      TIME_ZONE: ${TIMEZONE}
+      EMAIL_FROM: ${EMAIL_FROM}
+      EMAIL_SERVER: ${SMTP_HOST}
+      EMAIL_PORT: "${SMTP_PORT}"
+      EMAIL_USERNAME: ${SMTP_USER}
+      EMAIL_PASSWORD: ${SMTP_PASSWORD}
+      EMAIL_USE_TLS: "true"
+      SKIP_SUPERUSER: "true"
+    volumes:
+      - media:/opt/netbox/netbox/media
+      - reports:/opt/netbox/netbox/reports
+      - scripts:/opt/netbox/netbox/scripts
+    healthcheck:
+      test: ["CMD-SHELL", "grep -lq rqworker /proc/[0-9]*/cmdline"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 60s
+    depends_on:
+      netbox:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+volumes:
+  media: {}
+  reports: {}
+  scripts: {}
+  valkey_data: {}
+  postgres_data: {}

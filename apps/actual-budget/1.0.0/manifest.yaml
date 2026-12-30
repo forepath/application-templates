@@ -1,0 +1,27 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: actual-budget
+version: 1.0.0
+appVersion: "26.12.0"
+releaseNotes:
+  en: "Actual Budget 26.12 with a server password."
+  de: "Actual Budget 26.12 mit Serverpasswort."
+resources:
+  minMemoryMb: 192
+http:
+  - name: web
+    service: actual
+    port: 5006
+    label: { en: "Web interface", de: "Weboberfläche" }
+env:
+  - key: SERVER_PASSWORD
+    label: { en: "Server password", de: "Serverpasswort" }
+    description:
+      en: "Used for the first start only; change it in the application afterwards."
+      de: "Nur für den ersten Start; ändern Sie es danach in der Anwendung."
+    secret: true
+    required: true
+    generate: { length: 24, charset: alnum }
+outputs:
+  - { key: URL, label: { en: "Web interface", de: "Weboberfläche" }, value: "${http.web.url}" }
+  - { key: SERVER_PASSWORD, label: { en: "Initial server password", de: "Erstes Serverpasswort" }, value: "${env.SERVER_PASSWORD}", secret: true }

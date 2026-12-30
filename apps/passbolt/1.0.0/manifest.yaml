@@ -1,0 +1,67 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: passbolt
+version: 1.0.0
+appVersion: "5.19.0"
+releaseNotes:
+  en: "Passbolt CE 5.19 (Community Edition). MariaDB is included or taken from an installed MariaDB application of this service."
+  de: "Passbolt CE 5.19 (Community Edition). MariaDB ist enthalten oder kommt aus einer installierten MariaDB-Anwendung dieses Dienstes."
+resources:
+  minMemoryMb: 512
+http:
+  - name: web
+    service: passbolt
+    port: 8080
+    label: { en: "Web interface", de: "Weboberfläche" }
+dependencies:
+  - name: mariadb
+    app: mariadb
+    version: ">=1.0.0 <2.0.0"
+    label: MariaDB
+    bundled: { services: [mariadb], volumes: [mariadb_data] }
+    provides:
+      HOST: { bundled: "${host.mariadb}", app: "${app.outputs.HOST}" }
+      PORT: { bundled: "3306", app: "${app.outputs.PORT}" }
+      PASSWORD: { bundled: "${env.BUNDLED_DB_PASSWORD}", app: "${app.outputs.PASSWORD}" }
+      USER: { bundled: "passbolt", app: "${app.outputs.USER}" }
+      DATABASE: { bundled: "passbolt", app: "${app.outputs.DATABASE}" }
+env:
+  - key: ADMIN_EMAIL
+    label: { en: "Administrator e-mail", de: "E-Mail des Administrators" }
+    type: email
+    default: "admin@${http.web.fqdn}"
+    required: true
+  - key: SMTP_HOST
+    label: { en: "SMTP server", de: "SMTP-Server" }
+    type: hostname
+    editable: advanced
+  - key: SMTP_PORT
+    label: { en: "SMTP port", de: "SMTP-Port" }
+    type: integer
+    default: "587"
+    min: 1
+    max: 65535
+    editable: advanced
+  - key: SMTP_USER
+    label: { en: "SMTP user", de: "SMTP-Benutzer" }
+    editable: advanced
+  - key: SMTP_PASSWORD
+    label: { en: "SMTP password", de: "SMTP-Passwort" }
+    secret: true
+    editable: advanced
+  - key: EMAIL_FROM
+    label: { en: "Sender address", de: "Absenderadresse" }
+    type: email
+    default: "noreply@${http.web.fqdn}"
+    editable: advanced
+  - { key: BUNDLED_DB_PASSWORD, secret: true, generate: { length: 32, charset: alnum } }
+  - { key: BUNDLED_DB_ROOT_PASSWORD, secret: true, generate: { length: 32, charset: alnum } }
+  - { key: DB_HOST, value: "${dep.mariadb.HOST}" }
+  - { key: DB_PORT, value: "${dep.mariadb.PORT}" }
+  - { key: DB_USER, value: "${dep.mariadb.USER}" }
+  - { key: DB_PASSWORD, value: "${dep.mariadb.PASSWORD}" }
+  - { key: DB_NAME, value: "${dep.mariadb.DATABASE}" }
+  - { key: SITE_URL, value: "${http.web.url}" }
+outputs:
+  - { key: URL, label: { en: "Web interface", de: "Weboberfläche" }, value: "${http.web.url}" }
+  - { key: ADMIN_EMAIL, label: { en: "First administrator", de: "Erster Administrator" }, value: "${env.ADMIN_EMAIL}" }

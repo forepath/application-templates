@@ -1,0 +1,88 @@
+services:
+  mariadb:
+    image: mariadb:12.3.4-noble@sha256:b34e1f2b9d369e43e98f3345357ad009bbbe05ccba97c83f1ee616b6f614d021
+    environment:
+      MARIADB_DATABASE: espocrm
+      MARIADB_USER: espocrm
+      MARIADB_PASSWORD: ${BUNDLED_DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${BUNDLED_DB_ROOT_PASSWORD}
+      MARIADB_AUTO_UPGRADE: "1"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+    restart: unless-stopped
+
+  espocrm:
+    image: espocrm/espocrm:10.1.10-apache@sha256:d2cd685f3e88578d302be67af95bcd3fa2a55f4f3e2e05fb44be7544e49843fd
+    environment:
+      ESPOCRM_DATABASE_PLATFORM: Mysql
+      ESPOCRM_DATABASE_HOST: "${DB_HOST}"
+      ESPOCRM_DATABASE_PORT: "${DB_PORT}"
+      ESPOCRM_DATABASE_USER: "${DB_USER}"
+      ESPOCRM_DATABASE_PASSWORD: "${DB_PASSWORD}"
+      ESPOCRM_DATABASE_NAME: "${DB_NAME}"
+      ESPOCRM_ADMIN_USERNAME: ${ADMIN_USER}
+      ESPOCRM_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      ESPOCRM_SITE_URL: ${SITE_URL}
+      ESPOCRM_LANGUAGE: ${SITE_LANGUAGE}
+      ESPOCRM_TIME_ZONE: ${TIMEZONE}
+      ESPOCRM_DEFAULT_CURRENCY: EUR
+    configs:
+      - source: apache_https
+        target: /etc/apache2/conf-enabled/zz-https.conf
+    volumes:
+      - data:/var/www/html/data
+      - custom:/var/www/html/custom
+      - client_custom:/var/www/html/client/custom
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs -o /dev/null -H 'X-Forwarded-Proto: https' http://127.0.0.1:80/"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 240s
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Scheduled and background jobs.
+  worker:
+    image: espocrm/espocrm:10.1.10-apache@sha256:d2cd685f3e88578d302be67af95bcd3fa2a55f4f3e2e05fb44be7544e49843fd
+    entrypoint: ["docker-daemon.sh"]
+    environment:
+      ESPOCRM_DATABASE_HOST: "${DB_HOST}"
+      ESPOCRM_DATABASE_PORT: "${DB_PORT}"
+      ESPOCRM_DATABASE_USER: "${DB_USER}"
+      ESPOCRM_DATABASE_PASSWORD: "${DB_PASSWORD}"
+      ESPOCRM_DATABASE_NAME: "${DB_NAME}"
+    volumes:
+      - data:/var/www/html/data
+      - custom:/var/www/html/custom
+      - client_custom:/var/www/html/client/custom
+    healthcheck:
+      test: ["CMD-SHELL", "kill -0 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 20
+      start_period: 20s
+    depends_on:
+      espocrm:
+        condition: service_healthy
+    restart: unless-stopped
+
+configs:
+  # TLS ends at the shared ingress: PHP sees https.
+  apache_https:
+    content: |
+      SetEnvIf X-Forwarded-Proto "^https$$" HTTPS=on
+
+volumes:
+  data: {}
+  custom: {}
+  client_custom: {}
+  mariadb_data: {}

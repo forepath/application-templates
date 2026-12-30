@@ -1,0 +1,109 @@
+services:
+  postgres:
+    image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    environment:
+      POSTGRES_USER: invoiceshelf
+      POSTGRES_PASSWORD: ${BUNDLED_DB_PASSWORD}
+      POSTGRES_DB: invoiceshelf
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U invoiceshelf -d invoiceshelf"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # Runs once per deployment: a new volume belongs to root, the application runs as user 82.
+  prepare:
+    image: busybox:1.37.0@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+    command: ["sh", "-c", "chown 82 /v/modules"]
+    volumes:
+      - modules:/v/modules
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+
+  invoiceshelf:
+    image: invoiceshelf/invoiceshelf:2.4.9@sha256:d5675a24dba1ebf43ae4cdccb964d5d7599af5601feb96b7acea874dbfdd753f
+    environment:
+      APP_NAME: InvoiceShelf
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: ${APP_KEY}
+      APP_URL: ${SITE_URL}
+      SESSION_DOMAIN: ${SITE_HOST}
+      SESSION_SECURE_COOKIE: "true"
+      SANCTUM_STATEFUL_DOMAINS: ${SITE_HOST}
+      TRUSTED_PROXIES: "*"
+      DB_CONNECTION: pgsql
+      DB_HOST: "${DB_HOST}"
+      DB_PORT: "${DB_PORT}"
+      DB_USERNAME: "${DB_USER}"
+      DB_PASSWORD: "${DB_PASSWORD}"
+      DB_DATABASE: "${DB_NAME}"
+      CACHE_STORE: file
+      SESSION_DRIVER: file
+      SESSION_LIFETIME: "240"
+      PHP_OPCACHE_ENABLE: "1"
+      TIMEZONE: ${TIMEZONE}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      COMPANY_NAME: ${COMPANY_NAME}
+      SITE_LANGUAGE: ${SITE_LANGUAGE}
+    configs:
+      - source: setup_php
+        target: /decabill/setup.php
+      # The image runs this after the database migrations and before the web server starts.
+      - source: setup_sh
+        target: /etc/entrypoint.d/60-decabill.sh
+    volumes:
+      - storage:/var/www/html/storage
+      - modules:/var/www/html/Modules
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs -o /dev/null -H 'X-Forwarded-Proto: https' http://127.0.0.1:8080/login"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 240s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      prepare:
+        condition: service_completed_successfully
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+configs:
+  setup_php:
+    content: |
+      <?php
+      require '/var/www/html/vendor/autoload.php';
+      $$app = require '/var/www/html/bootstrap/app.php';
+      $$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+      if (App\Models\User::count() === 0) {
+          Illuminate\Support\Facades\DB::transaction(function () {
+              Illuminate\Support\Facades\Artisan::call('db:seed', ['--force' => true]);
+              $$user = App\Models\User::first();
+              $$user->email = getenv('ADMIN_EMAIL');
+              $$user->name = 'Admin';
+              $$user->password = getenv('ADMIN_PASSWORD');
+              $$user->save();
+              $$company = App\Models\Company::first();
+              $$company->name = getenv('COMPANY_NAME');
+              $$company->slug = Illuminate\Support\Str::slug(getenv('COMPANY_NAME')) ?: 'company';
+              $$company->save();
+              App\Models\Setting::setSetting('profile_language', getenv('SITE_LANGUAGE'));
+              App\Models\Setting::setSetting('profile_complete', 'COMPLETED');
+          });
+          echo "Administrator created\n";
+      }
+  setup_sh:
+    content: |
+      php /decabill/setup.php
+
+volumes:
+  storage: {}
+  modules: {}
+  postgres_data: {}

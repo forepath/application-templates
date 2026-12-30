@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: frrouting
+title: FRRouting (BGP)
+summary:
+  en: "BGP route server and route reflector for your own networks."
+  de: "BGP-Route-Server und Route-Reflector für eigene Netzwerke."
+categories: [networking]
+license: GPL-2.0-or-later
+homepage: https://frrouting.org/
+source: https://github.com/FRRouting/frr
+publisher: "The FRRouting community (Linux Foundation) (template by forepath)"
+icon: icon.svg

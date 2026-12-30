@@ -1,0 +1,20 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: typesense
+version: 1.0.0
+appVersion: "30.2"
+releaseNotes:
+  en: "Typesense 30.2 with an administrator key."
+  de: "Typesense 30.2 mit Administratorschlüssel."
+resources:
+  minMemoryMb: 512
+http:
+  - name: web
+    service: typesense
+    port: 8108
+    label: { en: "Search interface (API)", de: "Suchschnittstelle (API)" }
+env:
+  - { key: API_KEY, secret: true, generate: { length: 48, charset: alnum } }
+outputs:
+  - { key: URL, label: { en: "Address", de: "Adresse" }, value: "${http.web.url}" }
+  - { key: API_KEY, label: { en: "Administrator key", de: "Administratorschlüssel" }, value: "${env.API_KEY}", secret: true }

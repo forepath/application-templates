@@ -1,0 +1,125 @@
+services:
+  postgres:
+    image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    environment:
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: ${BUNDLED_DB_PASSWORD}
+      POSTGRES_DB: zabbix
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zabbix -d zabbix"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  zabbix:
+    image: zabbix/zabbix-server-pgsql:8.0.1-alpine@sha256:4994e01107ed42986a709a892a2496dbef097147973580a3427a405d092730f4
+    init: true
+    environment:
+      DB_SERVER_HOST: ${DB_HOST}
+      DB_SERVER_PORT: ${DB_PORT}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    volumes:
+      - alertscripts:/usr/lib/zabbix/alertscripts
+      - externalscripts:/usr/lib/zabbix/externalscripts
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 10051"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 420s
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Replaces the well-known default sign-in before the web interface starts.
+  setup:
+    image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    entrypoint: ["sh", "/decabill/setup.sh"]
+    environment:
+      PGHOST: ${DB_HOST}
+      PGPORT: ${DB_PORT}
+      PGUSER: ${DB_USER}
+      PGPASSWORD: ${DB_PASSWORD}
+      PGDATABASE: ${DB_NAME}
+      ADMIN_USER: ${ADMIN_USER}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    configs:
+      - source: setup_sh
+        target: /decabill/setup.sh
+    # The image declares a volume here, which would otherwise be left behind.
+    tmpfs:
+      - /var/lib/postgresql/data
+    depends_on:
+      zabbix:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+
+  web:
+    image: zabbix/zabbix-web-nginx-pgsql:8.0.1-alpine@sha256:61391f36deca741369c4e204821821e6617415578072a45dd1774ef117a3b109
+    environment:
+      ZBX_SERVER_HOST: zabbix
+      ZBX_SERVER_NAME: Zabbix
+      DB_SERVER_HOST: ${DB_HOST}
+      DB_SERVER_PORT: ${DB_PORT}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+      PHP_TZ: ${TIMEZONE}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs -o /dev/null http://127.0.0.1:8080/ping"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 120s
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  # Monitors this installation itself.
+  agent:
+    image: zabbix/zabbix-agent2:8.0.1-alpine@sha256:6764044f7e621a2353d1fc796203224a6f13b16126bb6e0adc2208980bee5489
+    init: true
+    environment:
+      ZBX_HOSTNAME: Zabbix server
+      ZBX_SERVER_HOST: zabbix
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 10050"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 30s
+    depends_on:
+      zabbix:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+configs:
+  setup_sh:
+    content: |
+      set -eu
+      if [ -n "$$(psql -tAc "SELECT to_regclass('decabill_setup')")" ]; then echo "Already set up"; exit 0; fi
+      psql -v ON_ERROR_STOP=1 -v name="$$ADMIN_USER" -v password="$$ADMIN_PASSWORD" --single-transaction <<'SQL'
+      CREATE EXTENSION IF NOT EXISTS pgcrypto;
+      UPDATE users SET username = :'name', passwd = crypt(:'password', gen_salt('bf', 10)) WHERE userid = 1;
+      UPDATE interface SET useip = 0, dns = 'agent' WHERE type = 1 AND hostid = (SELECT hostid FROM hosts WHERE host = 'Zabbix server');
+      CREATE TABLE decabill_setup (done boolean);
+      SQL
+      echo "Administrator set"
+
+volumes:
+  alertscripts: {}
+  externalscripts: {}
+  postgres_data: {}

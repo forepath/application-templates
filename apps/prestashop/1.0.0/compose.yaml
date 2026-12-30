@@ -1,0 +1,81 @@
+services:
+  mariadb:
+    image: mariadb:12.3.4-noble@sha256:b34e1f2b9d369e43e98f3345357ad009bbbe05ccba97c83f1ee616b6f614d021
+    environment:
+      MARIADB_DATABASE: prestashop
+      MARIADB_USER: prestashop
+      MARIADB_PASSWORD: ${BUNDLED_DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${BUNDLED_DB_ROOT_PASSWORD}
+      MARIADB_AUTO_UPGRADE: "1"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+    restart: unless-stopped
+
+  prestashop:
+    image: prestashop/prestashop:9.2.2-apache@sha256:23fc0b5271eda52606b07d4de7f67b49dfc277696acbbb7c8585ce7934bbd185
+    environment:
+      PS_INSTALL_AUTO: "1"
+      PS_DOMAIN: ${SITE_HOST}
+      PS_ENABLE_SSL: "1"
+      # The installer needs the default folder; the script below moves it to its private address.
+      PS_FOLDER_ADMIN: admin
+      ADMIN_FOLDER: ${ADMIN_FOLDER}
+      PS_FOLDER_INSTALL: ${INSTALL_FOLDER}
+      PS_LANGUAGE: ${SHOP_LANGUAGE}
+      PS_COUNTRY: ${SHOP_COUNTRY}
+      DB_SERVER: ${DB_HOST}
+      DB_PORT: "${DB_PORT}"
+      DB_USER: ${DB_USER}
+      DB_PASSWD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      ADMIN_MAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWD: ${ADMIN_PASSWORD}
+    configs:
+      - source: apache_https
+        target: /etc/apache2/sites-available/000-default.conf
+      - source: move_admin
+        target: /tmp/post-install-scripts/move-admin.sh
+        mode: 0555
+    volumes:
+      - data:/var/www/html
+    healthcheck:
+      test: ["CMD-SHELL", "test -f app/config/parameters.php && test ! -f install.lock && curl -s -o /dev/null -H \"Host: $$PS_DOMAIN\" -H \"X-Forwarded-Proto: https\" -w \"%{http_code}\" http://127.0.0.1/ | grep -qE \"^(200|302)$$\""]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 540s
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    restart: unless-stopped
+
+configs:
+  # The default site with the public https address: TLS ends at the shared ingress. PHP sees https, and redirects of
+  # Apache itself stay on the public address.
+  apache_https:
+    content: |
+      <VirtualHost *:80>
+        ServerName https://${SITE_HOST}
+        UseCanonicalName On
+        DocumentRoot /var/www/html
+        SetEnvIf X-Forwarded-Proto "^https$$" HTTPS=on
+        ErrorLog $${APACHE_LOG_DIR}/error.log
+        CustomLog $${APACHE_LOG_DIR}/access.log combined
+      </VirtualHost>
+  move_admin:
+    content: |
+      #!/bin/sh
+      set -e
+      cd /var/www/html
+      if [ -d admin ]; then mv admin "$$ADMIN_FOLDER"; fi
+      rm -rf var/cache/*
+
+volumes:
+  data: {}
+  mariadb_data: {}

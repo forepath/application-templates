@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: prestashop
+title: PrestaShop
+summary:
+  en: "Online shop with products, orders, payment and shipping modules."
+  de: "Onlineshop mit Produkten, Bestellungen, Zahlungs- und Versandmodulen."
+categories: [website, e-commerce]
+license: OSL-3.0
+homepage: https://www.prestashop-project.org/
+source: https://github.com/PrestaShop/PrestaShop
+publisher: "PrestaShop SA and the PrestaShop contributors (template by forepath)"
+icon: icon.svg

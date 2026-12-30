@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: django
+title: Django
+summary:
+  en: "Web framework in Python with administration, accounts and PostgreSQL, from Git or a starter project."
+  de: "Web-Framework in Python mit Administration, Konten und PostgreSQL, aus Git oder als Startprojekt."
+categories: [framework, website]
+license: BSD-3-Clause
+homepage: https://www.djangoproject.com/
+source: https://github.com/django/django
+publisher: "Django Software Foundation (template by forepath)"
+icon: icon.svg

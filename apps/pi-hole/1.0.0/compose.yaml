@@ -1,0 +1,21 @@
+services:
+  pihole:
+    image: pihole/pihole:2026.12.0@sha256:dfc42061ef48df869b8ac128ff7a5d4af021d113419ac1458995f100f870d026
+    environment:
+      FTLCONF_webserver_api_password: ${ADMIN_PASSWORD}
+      FTLCONF_webserver_port: "80"
+      FTLCONF_dns_upstreams: ${UPSTREAM_1};${UPSTREAM_2}
+      # Devices are in other networks than the container; the published address limits who can ask.
+      FTLCONF_dns_listeningMode: ALL
+    volumes:
+      - config:/etc/pihole
+    healthcheck:
+      test: ["CMD-SHELL", "dig +short +norecurse +retry=0 @127.0.0.1 pi.hole | grep -q . && curl -fs -o /dev/null http://127.0.0.1/admin/login"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 120s
+    restart: unless-stopped
+
+volumes:
+  config: {}

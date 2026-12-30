@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: ntfy
+title: ntfy
+summary:
+  en: "Push notifications to your phone or desktop with a simple HTTP request."
+  de: "Push-Benachrichtigungen aufs Handy oder den Desktop mit einer einfachen HTTP-Anfrage."
+categories: [messaging, monitoring]
+license: Apache-2.0
+homepage: https://ntfy.sh/
+source: https://github.com/binwiederhier/ntfy
+publisher: "Philipp C. Heckel and the ntfy contributors (template by forepath)"
+icon: icon.svg

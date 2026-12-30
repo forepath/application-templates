@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: headscale
+title: Headscale
+summary:
+  en: "Own control server for the Tailscale apps, with web administration."
+  de: "Eigener Steuerungsserver für die Tailscale-Apps, mit Weboberfläche."
+categories: [networking, security]
+license: BSD-3-Clause
+homepage: https://headscale.net/
+source: https://github.com/juanfont/headscale
+publisher: "Juan Font and the Headscale contributors (template by forepath)"
+icon: icon.svg

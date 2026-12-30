@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: invoiceshelf
+title: InvoiceShelf
+summary:
+  en: "Invoices, estimates, payments and expenses for freelancers and small businesses."
+  de: "Rechnungen, Angebote, Zahlungen und Ausgaben für Selbstständige und kleine Unternehmen."
+categories: [business]
+license: AGPL-3.0-only
+homepage: https://invoiceshelf.com/
+source: https://github.com/InvoiceShelf/InvoiceShelf
+publisher: "The InvoiceShelf contributors (template by forepath)"
+icon: icon.svg

@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: mautic
+title: Mautic
+summary:
+  en: "Marketing automation with campaigns, forms, e-mails and contacts."
+  de: "Marketing-Automatisierung mit Kampagnen, Formularen, E-Mails und Kontakten."
+categories: [marketing, crm]
+license: GPL-3.0-or-later
+homepage: https://mautic.org/
+source: https://github.com/mautic/mautic
+publisher: "The Mautic community (template by forepath)"
+icon: icon.svg

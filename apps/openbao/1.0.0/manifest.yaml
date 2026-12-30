@@ -1,0 +1,36 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: openbao
+version: 1.0.0
+appVersion: "2.7.4"
+releaseNotes:
+  en: "OpenBao 2.7 set up with an administrator and automatic unsealing."
+  de: "OpenBao 2.7 eingerichtet mit Administrator und automatischem Entsiegeln."
+resources:
+  minMemoryMb: 256
+http:
+  - name: web
+    service: openbao
+    port: 8200
+    label: { en: "Web interface", de: "Weboberfläche" }
+env:
+  - key: ADMIN_USER
+    label: { en: "Administrator", de: "Administrator" }
+    default: "admin"
+    required: true
+    pattern: "[A-Za-z0-9][A-Za-z0-9_.-]{0,38}"
+  - key: ADMIN_PASSWORD
+    label: { en: "Administrator password", de: "Administratorpasswort" }
+    description:
+      en: "Used for the first start only; change it in the application afterwards."
+      de: "Nur für den ersten Start; ändern Sie es danach in der Anwendung."
+    secret: true
+    required: true
+    generate: { length: 24, charset: alnum }
+  - { key: SEAL_KEY, secret: true, generate: { length: 64, charset: hex } }
+  - { key: SITE_URL, value: "${http.web.url}" }
+outputs:
+  - { key: URL, label: { en: "Web interface", de: "Weboberfläche" }, value: "${http.web.url}" }
+  - { key: ADMIN_USER, label: { en: "Administrator", de: "Administrator" }, value: "${env.ADMIN_USER}" }
+  - { key: ADMIN_PASSWORD, label: { en: "Initial administrator password", de: "Erstes Administratorpasswort" }, value: "${env.ADMIN_PASSWORD}", secret: true }
+  - { key: SEAL_KEY, label: { en: "Seal key", de: "Siegelschlüssel" }, value: "${env.SEAL_KEY}", secret: true }

@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: drupal
+title: Drupal
+summary:
+  en: "Flexible content management system for demanding websites."
+  de: "Flexibles Content-Management-System für anspruchsvolle Websites."
+categories: [website, cms]
+license: GPL-2.0-or-later
+homepage: https://www.drupal.org/
+source: https://git.drupalcode.org/project/drupal
+publisher: "Dries Buytaert and the Drupal contributors (template by forepath)"
+icon: icon.svg

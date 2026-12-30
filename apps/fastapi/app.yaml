@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: fastapi
+title: FastAPI
+summary:
+  en: "Framework for APIs in Python with automatic documentation, from Git or a starter project."
+  de: "Framework für APIs in Python mit automatischer Dokumentation, aus Git oder als Startprojekt."
+categories: [framework, developer-tools]
+license: MIT
+homepage: https://fastapi.tiangolo.com/
+source: https://github.com/fastapi/fastapi
+publisher: "Sebastian Ramirez and the FastAPI contributors (template by forepath)"
+icon: icon.svg

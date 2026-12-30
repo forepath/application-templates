@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: static-website
+title: Static website
+summary:
+  en: "Serves HTML, CSS and JavaScript files with nginx, from a Git repository or your own files."
+  de: "Liefert HTML-, CSS- und JavaScript-Dateien mit nginx aus, aus einem Git-Repository oder eigenen Dateien."
+categories: [website, runtime]
+license: BSD-2-Clause
+homepage: https://nginx.org/
+source: https://github.com/nginx/nginx
+publisher: "F5, Inc. and the nginx contributors (template by forepath)"
+icon: icon.svg

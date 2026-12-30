@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: forgejo
+title: Forgejo
+summary:
+  en: "Git hosting with issues, pull requests, packages and a wiki, run by a non-profit."
+  de: "Git-Hosting mit Issues, Pull Requests, Paketen und Wiki, getragen von einem gemeinnützigen Verein."
+categories: [developer-tools]
+license: GPL-3.0-or-later
+homepage: https://forgejo.org/
+source: https://codeberg.org/forgejo/forgejo
+publisher: "The Forgejo contributors (Codeberg e.V.) (template by forepath)"
+icon: icon.svg

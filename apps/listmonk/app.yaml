@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: listmonk
+title: listmonk
+summary:
+  en: "Newsletter and mailing list manager with campaigns, templates and statistics."
+  de: "Newsletter- und Mailinglistenverwaltung mit Kampagnen, Vorlagen und Statistiken."
+categories: [marketing, messaging]
+license: AGPL-3.0-only
+homepage: https://listmonk.app/
+source: https://github.com/knadh/listmonk
+publisher: "Kailash Nadh and the listmonk contributors (template by forepath)"
+icon: icon.svg

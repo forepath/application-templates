@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: joomla
+title: Joomla
+summary:
+  en: "Content management system for websites, portals and communities."
+  de: "Content-Management-System für Websites, Portale und Communitys."
+categories: [website, cms]
+license: GPL-2.0-or-later
+homepage: https://www.joomla.org/
+source: https://github.com/joomla/joomla-cms
+publisher: "Open Source Matters, Inc. and the Joomla contributors (template by forepath)"
+icon: icon.svg

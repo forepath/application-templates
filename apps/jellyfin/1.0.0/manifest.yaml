@@ -1,0 +1,45 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: jellyfin
+version: 1.0.0
+appVersion: "12.4"
+releaseNotes:
+  en: "Jellyfin 12.4 with administrator."
+  de: "Jellyfin 12.4 mit Administrator."
+resources:
+  minMemoryMb: 1024
+http:
+  - name: web
+    service: jellyfin
+    port: 8096
+    label: { en: "Web interface", de: "Weboberfläche" }
+env:
+  - key: ADMIN_USER
+    label: { en: "Administrator", de: "Administrator" }
+    default: "admin"
+    required: true
+    pattern: "[A-Za-z0-9][A-Za-z0-9_.-]{0,38}"
+  - key: ADMIN_PASSWORD
+    label: { en: "Administrator password", de: "Administratorpasswort" }
+    description:
+      en: "Used for the first start only; change it in the application afterwards."
+      de: "Nur für den ersten Start; ändern Sie es danach in der Anwendung."
+    secret: true
+    required: true
+    generate: { length: 24, charset: alnum }
+    pattern: "[A-Za-z0-9_.~+=@%-]{8,128}"
+  - key: SITE_LANGUAGE
+    label: { en: "Language", de: "Sprache" }
+    description:
+      en: "Used for the first start only."
+      de: "Nur für den ersten Start."
+    type: enum
+    default: "en-US"
+    options:
+      - { value: "en-US", label: { en: "English", de: "Englisch" } }
+      - { value: "de", label: { en: "German", de: "Deutsch" } }
+  - { key: SITE_URL, value: "${http.web.url}" }
+outputs:
+  - { key: URL, label: { en: "Web interface", de: "Weboberfläche" }, value: "${http.web.url}" }
+  - { key: ADMIN_USER, label: { en: "Administrator", de: "Administrator" }, value: "${env.ADMIN_USER}" }
+  - { key: ADMIN_PASSWORD, label: { en: "Initial administrator password", de: "Erstes Administratorpasswort" }, value: "${env.ADMIN_PASSWORD}", secret: true }

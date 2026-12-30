@@ -1,0 +1,33 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: garage
+version: 1.0.0
+appVersion: "2.6.0"
+releaseNotes:
+  en: "Garage 2.6 as a single node with a first bucket and access key."
+  de: "Garage 2.6 als einzelner Knoten mit einem ersten Bucket und Zugriffsschlüssel."
+resources:
+  minMemoryMb: 256
+http:
+  - name: web
+    service: garage
+    port: 3900
+    label: { en: "S3 interface", de: "S3-Schnittstelle" }
+env:
+  - key: BUCKET
+    label: { en: "First bucket", de: "Erster Bucket" }
+    default: "data"
+    required: true
+    editable: never
+    pattern: "[a-z0-9][a-z0-9-]{1,61}[a-z0-9]"
+  - { key: KEY_ID, secret: true, generate: { length: 24, charset: hex } }
+  - { key: SECRET_KEY, secret: true, generate: { length: 64, charset: hex } }
+  - { key: RPC_SECRET, secret: true, generate: { length: 64, charset: hex } }
+  - { key: ADMIN_TOKEN, secret: true, generate: { length: 48, charset: alnum } }
+  - { key: ACCESS_KEY, value: "GK${env.KEY_ID}" }
+outputs:
+  - { key: ENDPOINT, label: { en: "S3 address", de: "S3-Adresse" }, value: "${http.web.url}" }
+  - { key: REGION, label: { en: "Region", de: "Region" }, value: "garage" }
+  - { key: BUCKET, label: { en: "Bucket", de: "Bucket" }, value: "${env.BUCKET}" }
+  - { key: ACCESS_KEY, label: { en: "Access key", de: "Zugriffsschlüssel" }, value: "${env.ACCESS_KEY}" }
+  - { key: SECRET_KEY, label: { en: "Secret key", de: "Geheimer Schlüssel" }, value: "${env.SECRET_KEY}", secret: true }

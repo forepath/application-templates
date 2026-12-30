@@ -1,0 +1,173 @@
+services:
+  # Runs once per deployment: clones or updates the repository. The access token and the Git data stay out of the
+  # application's containers.
+  source:
+    image: alpine/git:v2.56.1@sha256:6b1d697616ee661cada7b2eb3e46202087ccb6aa14cdee2b316b3cf0f2930d06
+    entrypoint: ["sh", "/decabill/source.sh"]
+    environment:
+      GIT_URL: ${GIT_URL}
+      GIT_BRANCH: ${GIT_BRANCH}
+      GIT_USER: ${GIT_USER}
+      GIT_TOKEN: ${GIT_TOKEN}
+      APP_UID: "1000"
+    configs:
+      - source: source_sh
+        target: /decabill/source.sh
+    volumes:
+      - app:/srv
+      - repository:/repository
+    # The image declares a volume here, which would otherwise be left behind.
+    tmpfs:
+      - /git
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+
+  app:
+    image: python:3.15.3-trixie@sha256:75ff2c421ef26d5a83ea3bfa5296d8fb66942745325809744f930547dc74067d
+    user: "1000:1000"
+    init: true
+    entrypoint: ["sh", "/decabill/start.sh"]
+    environment:
+      APP_DIRECTORY: ${APP_DIRECTORY}
+      INSTALL_COMMAND: ${INSTALL_COMMAND}
+      BUILD_COMMAND: ${BUILD_COMMAND}
+      START_COMMAND: ${START_COMMAND}
+      EXTRA_ENV: ${EXTRA_ENV}
+      # A changed repository or branch has to recreate this container, so that it installs and builds again.
+      GIT_URL: ${GIT_URL}
+      GIT_BRANCH: ${GIT_BRANCH}
+      PORT: "8000"
+      PYTHONUNBUFFERED: "1"
+      APP_URL: ${APP_URL}
+      APP_HOST: ${APP_HOST}
+      WSGI_APP: ${WSGI_APP}
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY}
+      SECRET_KEY: ${SECRET_KEY}
+    configs:
+      - source: start_sh
+        target: /decabill/start.sh
+    volumes:
+      - app:/srv
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import http.client; c=http.client.HTTPConnection('127.0.0.1', 8000, timeout=5); c.request('GET', '/', headers={'Host': 'localhost'}); raise SystemExit(c.getresponse().status >= 500)"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+      start_period: 600s
+    depends_on:
+      source:
+        condition: service_completed_successfully
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+configs:
+  source_sh:
+    content: |
+      set -eu
+      export HOME=/tmp GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/tmp/askpass
+      mkdir -p /srv/app /srv/home
+      finish() { chown -R "$$APP_UID:$$APP_UID" /srv; exit "$${1:-0}"; }
+      if [ -z "$$GIT_URL" ]; then
+        finish
+      fi
+      printf '%s\n' '#!/bin/sh' 'case "$$1" in Username*) printf "%s" "$${GIT_USER:-oauth2}";; *) printf "%s" "$$GIT_TOKEN";; esac' > "$$GIT_ASKPASS"
+      chmod 700 "$$GIT_ASKPASS"
+      git config --global protocol.allow never
+      git config --global protocol.https.allow always
+      git config --global protocol.http.allow always
+      git config --global --add safe.directory '*'
+      repo() { git --git-dir=/repository/git --work-tree=/srv/app "$$@"; }
+      cd /srv/app
+      if [ ! -d /repository/git ]; then
+        rm -rf /repository/new
+        git clone --quiet --no-checkout $${GIT_BRANCH:+--branch "$$GIT_BRANCH"} --separate-git-dir=/repository/new "$$GIT_URL" /tmp/clone
+        if [ -n "$$(ls -A /srv/app)" ]; then
+          kept="previous-$$(date +%Y%m%d-%H%M%S)"
+          echo "Keeping the files that were here before in $$kept"
+          mkdir "/srv/$$kept"
+          find /srv/app -mindepth 1 -maxdepth 1 -exec mv {} "/srv/$$kept/" \;
+        fi
+        mv /repository/new /repository/git
+        git --git-dir=/repository/git config --unset core.worktree || true
+        repo reset --quiet --hard
+        echo "Cloned $$(repo log -1 --format='%h %s')"
+        finish
+      fi
+      repo remote set-url origin "$$GIT_URL"
+      if ! repo fetch --quiet --prune origin; then
+        echo "WARNING: the repository could not be read. The files of the last deployment stay in use."
+        finish
+      fi
+      repo remote set-head origin --auto > /dev/null 2>&1 || true
+      branch="$${GIT_BRANCH:-$$(repo symbolic-ref --short refs/remotes/origin/HEAD | sed 's#^origin/##')}"
+      if [ "$$(repo branch --show-current)" != "$$branch" ] && ! repo checkout --quiet "$$branch"; then
+        echo "WARNING: local changes conflict with the branch $$branch. The local state stays in use."
+        finish
+      fi
+      if repo merge --quiet --ff-only "origin/$$branch"; then
+        echo "At $$(repo log -1 --format='%h %s')"
+      else
+        echo "WARNING: local changes conflict with the repository. The local state stays in use."
+      fi
+      finish
+  start_sh:
+    content: |
+      set -euf
+      export HOME=/srv/home
+      if [ -n "$${EXTRA_ENV:-}" ]; then
+        old_ifs=$$IFS; IFS=';'
+        for pair in $$EXTRA_ENV; do
+          pair=$$(printf '%s' "$$pair" | sed 's/^ *//')
+          case "$$pair" in
+            '') ;;
+            [A-Za-z_]*=*) export "$$pair" ;;
+            *) echo "Ignored a variable without a valid name or value" ;;
+          esac
+        done
+        IFS=$$old_ifs
+      fi
+      unset EXTRA_ENV
+      cd /srv/app
+      if [ -z "$$(ls -A .)" ]; then
+        echo "Creating the starter project"
+        cat > requirements.txt <<'EOF'
+      flask==3.1.3
+      gunicorn==27.0.1
+      EOF
+        cat > app.py <<'EOF'
+      from flask import Flask
+
+      app = Flask(__name__)
+
+
+      @app.get("/")
+      def index() -> str:
+          return "<h1>It works</h1><p>Edit app.py or connect a Git repository.</p>"
+      EOF
+      fi
+      cd "$$APP_DIRECTORY"
+      export PATH="/srv/venv/bin:$$PATH" VIRTUAL_ENV=/srv/venv PIP_DISABLE_PIP_VERSION_CHECK=1
+      # A new container installs and builds; a restart of the same one starts right away.
+      if [ ! -f /tmp/built ]; then
+        if [ -n "$$INSTALL_COMMAND" ]; then sh -c "$$INSTALL_COMMAND"; else
+          if [ "$$(cat /srv/venv/.python 2> /dev/null)" != "$$PYTHON_VERSION" ]; then
+            rm -rf /srv/venv; python3 -m venv /srv/venv; printf '%s' "$$PYTHON_VERSION" > /srv/venv/.python
+          fi
+          if [ -f uv.lock ]; then pip install -q uv && UV_PROJECT_ENVIRONMENT=/srv/venv uv sync --frozen --no-dev --inexact
+          elif [ -f requirements.txt ]; then pip install -r requirements.txt
+          elif [ -f pyproject.toml ]; then pip install .
+          fi
+        fi
+        if [ -n "$$BUILD_COMMAND" ]; then sh -c "$$BUILD_COMMAND"; else
+          :
+        fi
+        touch /tmp/built
+      fi
+      if [ -n "$$START_COMMAND" ]; then exec sh -c "$$START_COMMAND"; fi
+      exec gunicorn "$$WSGI_APP" --bind 0.0.0.0:8000 --forwarded-allow-ips="*" --access-logfile -
+
+volumes:
+  app: {}
+  repository: {}

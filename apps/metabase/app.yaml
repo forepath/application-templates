@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: metabase
+title: Metabase
+summary:
+  en: "Questions, charts and dashboards from your databases without SQL."
+  de: "Fragen, Diagramme und Dashboards aus Ihren Datenbanken ohne SQL."
+categories: [analytics, business]
+license: AGPL-3.0-only
+homepage: https://www.metabase.com/
+source: https://github.com/metabase/metabase
+publisher: "Metabase, Inc. (template by forepath)"
+icon: icon.svg

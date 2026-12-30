@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: spring-boot
+title: Spring Boot
+summary:
+  en: "Framework for Java and Kotlin applications with PostgreSQL, from Git or a starter project."
+  de: "Framework für Java- und Kotlin-Anwendungen mit PostgreSQL, aus Git oder als Startprojekt."
+categories: [framework, developer-tools]
+license: Apache-2.0
+homepage: https://spring.io/projects/spring-boot
+source: https://github.com/spring-projects/spring-boot
+publisher: "Broadcom, Inc. and the Spring contributors (template by forepath)"
+icon: icon.svg

@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: code-server
+title: code-server
+summary:
+  en: "Visual Studio Code in the browser."
+  de: "Visual Studio Code im Browser."
+categories: [developer-tools]
+license: MIT
+homepage: https://coder.com/docs/code-server
+source: https://github.com/coder/code-server
+publisher: "Coder Technologies, Inc. (template by forepath)"
+icon: icon.svg

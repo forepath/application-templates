@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: technitium-dns
+title: Technitium DNS Server
+summary:
+  en: "DNS server for own zones, with web administration."
+  de: "DNS-Server für eigene Zonen, mit Weboberfläche."
+categories: [networking]
+license: GPL-3.0-only
+homepage: https://technitium.com/dns/
+source: https://github.com/TechnitiumSoftware/DnsServer
+publisher: "Technitium (template by forepath)"
+icon: icon.svg

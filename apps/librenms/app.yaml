@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: librenms
+title: LibreNMS
+summary:
+  en: "Monitoring of routers, switches, firewalls and servers with SNMP."
+  de: "Überwachung von Routern, Switches, Firewalls und Servern per SNMP."
+categories: [networking, monitoring]
+license: GPL-3.0-or-later
+homepage: https://www.librenms.org/
+source: https://github.com/librenms/librenms
+publisher: "The LibreNMS contributors (template by forepath)"
+icon: icon.svg

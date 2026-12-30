@@ -1,0 +1,50 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: ntfy
+version: 1.0.0
+appVersion: "2.40.0"
+releaseNotes:
+  en: "ntfy 2.40 with an administrator; topics are private by default."
+  de: "ntfy 2.40 mit Administrator; Themen sind standardmäßig privat."
+resources:
+  minMemoryMb: 128
+http:
+  - name: web
+    service: ntfy
+    port: 80
+    label: { en: "Web interface", de: "Weboberfläche" }
+env:
+  - key: ADMIN_USER
+    label: { en: "Administrator", de: "Administrator" }
+    default: "admin"
+    required: true
+    pattern: "[A-Za-z0-9][A-Za-z0-9_.-]{0,38}"
+  - key: ADMIN_PASSWORD
+    label: { en: "Administrator password", de: "Administratorpasswort" }
+    description:
+      en: "Used for the first start only; change it in the application afterwards."
+      de: "Nur für den ersten Start; ändern Sie es danach in der Anwendung."
+    secret: true
+    required: true
+    generate: { length: 24, charset: alnum }
+  - key: DEFAULT_ACCESS
+    label: { en: "Access without signing in", de: "Zugriff ohne Anmeldung" }
+    type: enum
+    default: "deny-all"
+    options:
+      - { value: "deny-all", label: { en: "None", de: "Keiner" } }
+      - { value: "read-only", label: { en: "Read", de: "Lesen" } }
+      - { value: "write-only", label: { en: "Write", de: "Schreiben" } }
+      - { value: "read-write", label: { en: "Read and write", de: "Lesen und schreiben" } }
+  - key: UPSTREAM
+    label: { en: "Relay for iPhones", de: "Weiterleitung für iPhones" }
+    description:
+      en: "Apple delivers instant messages only through ntfy.sh, which receives no message content. Empty: iPhones fetch messages with a delay."
+      de: "Apple stellt sofort nur über ntfy.sh zu, das keine Nachrichteninhalte erhält. Leer: iPhones holen Nachrichten verzögert ab."
+    type: url
+    editable: advanced
+  - { key: SITE_URL, value: "${http.web.url}" }
+outputs:
+  - { key: URL, label: { en: "Web interface", de: "Weboberfläche" }, value: "${http.web.url}" }
+  - { key: ADMIN_USER, label: { en: "Administrator", de: "Administrator" }, value: "${env.ADMIN_USER}" }
+  - { key: ADMIN_PASSWORD, label: { en: "Initial administrator password", de: "Erstes Administratorpasswort" }, value: "${env.ADMIN_PASSWORD}", secret: true }

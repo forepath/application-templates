@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: angular
+title: Angular
+summary:
+  en: "Framework for web applications in TypeScript, with server rendering or as a single-page application, from Git or a starter project."
+  de: "Framework für Webanwendungen in TypeScript, mit Server-Rendering oder als Single-Page-Anwendung, aus Git oder als Startprojekt."
+categories: [framework, website]
+license: MIT
+homepage: https://angular.dev/
+source: https://github.com/angular/angular
+publisher: "Google LLC (template by forepath)"
+icon: icon.svg

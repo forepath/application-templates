@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: symfony
+title: Symfony
+summary:
+  en: "Web framework in PHP with Doctrine, Twig and PostgreSQL, from Git or a starter project."
+  de: "Web-Framework in PHP mit Doctrine, Twig und PostgreSQL, aus Git oder als Startprojekt."
+categories: [framework, website]
+license: MIT
+homepage: https://symfony.com/
+source: https://github.com/symfony/symfony
+publisher: "Symfony SAS and the Symfony contributors (template by forepath)"
+icon: icon.svg

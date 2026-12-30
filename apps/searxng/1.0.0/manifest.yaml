@@ -1,0 +1,41 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: searxng
+version: 1.0.0
+appVersion: "2026.12.29"
+releaseNotes:
+  en: "SearXNG (2026-12-29) protected with user and password by default."
+  de: "SearXNG (2026-12-29) standardmäßig geschützt mit Benutzer und Passwort."
+resources:
+  minMemoryMb: 384
+http:
+  - name: web
+    service: proxy
+    port: 8080
+    label: { en: "Search", de: "Suche" }
+env:
+  - key: ACCESS
+    label: { en: "Access", de: "Zugriff" }
+    type: enum
+    default: "SearXNG"
+    required: true
+    options:
+      - { value: "SearXNG", label: { en: "With user and password", de: "Mit Benutzer und Passwort" } }
+      - { value: "off", label: { en: "Open to everyone", de: "Offen für alle" } }
+  - key: AUTH_USER
+    label: { en: "User", de: "Benutzer" }
+    default: "admin"
+    required: true
+    pattern: "[A-Za-z0-9][A-Za-z0-9_.-]{0,38}"
+  - key: AUTH_PASSWORD
+    label: { en: "Password", de: "Passwort" }
+    secret: true
+    required: true
+    generate: { length: 24, charset: alnum }
+    pattern: "[A-Za-z0-9_.~+=@%-]{8,128}"
+  - { key: SECRET_KEY, secret: true, generate: { length: 64, charset: hex } }
+  - { key: SITE_URL, value: "${http.web.url}" }
+outputs:
+  - { key: URL, label: { en: "Web interface", de: "Weboberfläche" }, value: "${http.web.url}" }
+  - { key: AUTH_USER, label: { en: "User", de: "Benutzer" }, value: "${env.AUTH_USER}" }
+  - { key: AUTH_PASSWORD, label: { en: "Password", de: "Passwort" }, value: "${env.AUTH_PASSWORD}", secret: true }

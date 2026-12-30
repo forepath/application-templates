@@ -1,0 +1,160 @@
+services:
+  postgres:
+    image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    environment:
+      POSTGRES_USER: synapse
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: synapse
+      POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale=C
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U synapse -d synapse"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  synapse:
+    image: matrixdotorg/synapse:v1.167.1@sha256:7349ce7195d8154b9aa1ba683cbae695d94b8eae172819bd3b372b94f2eb0550
+    # The first start creates the key of the server.
+    entrypoint:
+      - sh
+      - -c
+      - >-
+        chown 991:991 /data &&
+        gosu 991:991 python -m synapse.app.homeserver -c /decabill/homeserver.yaml --generate-keys &&
+        exec /start.py run
+    environment:
+      SYNAPSE_CONFIG_PATH: /decabill/homeserver.yaml
+      TZ: ${TIMEZONE}
+    configs:
+      - source: homeserver
+        target: /decabill/homeserver.yaml
+      - source: log_config
+        target: /decabill/log.config
+    volumes:
+      - data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://127.0.0.1:8008/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 120s
+    depends_on:
+      postgres:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  setup:
+    image: matrixdotorg/synapse:v1.167.1@sha256:7349ce7195d8154b9aa1ba683cbae695d94b8eae172819bd3b372b94f2eb0550
+    entrypoint: ["sh", "-c"]
+    command:
+      - exec register_new_matrix_user -c /decabill/homeserver.yaml -u "$$ADMIN_USER" -p "$$ADMIN_PASSWORD" -a --exists-ok http://synapse:8008
+    environment:
+      ADMIN_USER: ${ADMIN_USER}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    configs:
+      - source: homeserver
+        target: /decabill/homeserver.yaml
+    depends_on:
+      synapse:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+
+  element:
+    image: vectorim/element-web:v1.12.38@sha256:12705b22eedb9345ea42b882e6296730b4c335e4dc02b7831ca2abeb79a9b99f
+    environment:
+      ELEMENT_WEB_PORT: "8080"
+    configs:
+      - source: element_config
+        target: /app/config.json
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/version"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+configs:
+  homeserver:
+    content: |
+      server_name: "${MATRIX_HOST}"
+      public_baseurl: "https://${MATRIX_HOST}/"
+      web_client_location: "https://${SITE_HOST}/"
+      serve_server_wellknown: true
+      pid_file: /tmp/homeserver.pid
+      listeners:
+        - port: 8008
+          type: http
+          tls: false
+          x_forwarded: true
+          bind_addresses: ["0.0.0.0"]
+          resources:
+            - names: [client, federation]
+              compress: false
+      database:
+        name: psycopg2
+        args:
+          host: postgres
+          user: synapse
+          password: "${DB_PASSWORD}"
+          dbname: synapse
+          cp_min: 2
+          cp_max: 10
+      log_config: /decabill/log.config
+      media_store_path: /data/media_store
+      signing_key_path: /data/signing.key
+      max_upload_size: 100M
+      enable_registration: false
+      registration_shared_secret: "${REGISTRATION_SECRET}"
+      macaroon_secret_key: "${MACAROON_SECRET}"
+      form_secret: "${FORM_SECRET}"
+      report_stats: false
+      allow_public_rooms_over_federation: false
+      allow_public_rooms_without_auth: false
+      url_preview_enabled: false
+      federation_domain_whitelist: ${FEDERATION}
+      trusted_key_servers:
+        - server_name: matrix.org
+      suppress_key_server_warning: true
+  log_config:
+    content: |
+      version: 1
+      formatters:
+        precise:
+          format: "%(asctime)s %(levelname)s %(name)s: %(message)s"
+      handlers:
+        console:
+          class: logging.StreamHandler
+          formatter: precise
+      root:
+        level: WARNING
+        handlers: [console]
+      disable_existing_loggers: false
+  element_config:
+    content: |
+      {
+        "default_server_config": { "m.homeserver": { "base_url": "https://${MATRIX_HOST}", "server_name": "${MATRIX_HOST}" } },
+        "brand": "Element",
+        "disable_guests": true,
+        "disable_3pid_login": true,
+        "disable_custom_urls": true,
+        "default_theme": "light",
+        "integrations_ui_url": "",
+        "integrations_rest_url": "",
+        "integrations_widgets_urls": [],
+        "bug_report_endpoint_url": "",
+        "room_directory": { "servers": ["${MATRIX_HOST}"] }
+      }
+
+volumes:
+  data: {}
+  postgres_data: {}

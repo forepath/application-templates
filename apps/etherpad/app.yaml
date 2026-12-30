@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: etherpad
+title: Etherpad
+summary:
+  en: "Text editor in the browser in which many people write at the same time."
+  de: "Texteditor im Browser, in dem viele Personen gleichzeitig schreiben."
+categories: [knowledge, productivity]
+license: Apache-2.0
+homepage: https://etherpad.org/
+source: https://github.com/ether/etherpad
+publisher: "The Etherpad Foundation (template by forepath)"
+icon: icon.svg

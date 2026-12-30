@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: glpi
+title: GLPI
+summary:
+  en: "IT service management with help desk, inventory and contracts."
+  de: "IT-Servicemanagement mit Helpdesk, Inventar und Verträgen."
+categories: [it-management, business]
+license: GPL-3.0-or-later
+homepage: https://glpi-project.org/
+source: https://github.com/glpi-project/glpi
+publisher: "Teclib' and the GLPI contributors (template by forepath)"
+icon: icon.svg

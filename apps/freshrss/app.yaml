@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: freshrss
+title: FreshRSS
+summary:
+  en: "Reader for news feeds and blogs in your browser and in apps."
+  de: "Leseprogramm für Nachrichten-Feeds und Blogs im Browser und in Apps."
+categories: [media, productivity]
+license: AGPL-3.0-only
+homepage: https://freshrss.org/
+source: https://github.com/FreshRSS/FreshRSS
+publisher: "The FreshRSS contributors (template by forepath)"
+icon: icon.svg

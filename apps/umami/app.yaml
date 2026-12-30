@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: umami
+title: Umami
+summary:
+  en: "Simple website statistics without cookies."
+  de: "Einfache Website-Statistik ohne Cookies."
+categories: [analytics, website]
+license: MIT
+homepage: https://umami.is/
+source: https://github.com/umami-software/umami
+publisher: "Umami Software, Inc. (template by forepath)"
+icon: icon.svg

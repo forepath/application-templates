@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: bookstack
+title: BookStack
+summary:
+  en: "Simple wiki that organises knowledge in shelves, books and pages."
+  de: "Einfaches Wiki, das Wissen in Regalen, Büchern und Seiten ordnet."
+categories: [knowledge, productivity]
+license: MIT
+homepage: https://www.bookstackapp.com/
+source: https://codeberg.org/bookstack/bookstack
+publisher: "Dan Brown and the BookStack contributors (template by forepath)"
+icon: icon.svg

@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: pi-hole
+title: Pi-hole
+summary:
+  en: "DNS filter against ads and trackers, with statistics."
+  de: "DNS-Filter gegen Werbung und Tracker, mit Statistik."
+categories: [networking, security]
+license: EUPL-1.2
+homepage: https://pi-hole.net/
+source: https://github.com/pi-hole/pi-hole
+publisher: "Pi-hole, LLC (template by forepath)"
+icon: icon.svg

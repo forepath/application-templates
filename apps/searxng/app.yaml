@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: searxng
+title: SearXNG
+summary:
+  en: "Private search engine that combines the results of many others."
+  de: "Private Suchmaschine, die die Ergebnisse vieler anderer zusammenführt."
+categories: [search, productivity]
+license: AGPL-3.0-or-later
+homepage: https://docs.searxng.org/
+source: https://github.com/searxng/searxng
+publisher: "The SearXNG contributors (template by forepath)"
+icon: icon.svg

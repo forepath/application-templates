@@ -1,0 +1,92 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: healthchecks
+version: 1.0.0
+appVersion: "5.1"
+releaseNotes:
+  en: "Healthchecks 5.1 with administrator. PostgreSQL is included or taken from an installed PostgreSQL application of this service."
+  de: "Healthchecks 5.1 mit Administrator. PostgreSQL ist enthalten oder kommt aus einer installierten PostgreSQL-Anwendung dieses Dienstes."
+resources:
+  minMemoryMb: 384
+http:
+  - name: web
+    service: healthchecks
+    port: 8000
+    label: { en: "Web interface", de: "Weboberfläche" }
+dependencies:
+  - name: postgres
+    app: postgres
+    version: ">=1.0.0 <2.0.0"
+    label: PostgreSQL
+    bundled: { services: [postgres], volumes: [postgres_data] }
+    provides:
+      HOST: { bundled: "${host.postgres}", app: "${app.outputs.HOST}" }
+      PORT: { bundled: "5432", app: "${app.outputs.PORT}" }
+      PASSWORD: { bundled: "${env.BUNDLED_DB_PASSWORD}", app: "${app.outputs.PASSWORD}" }
+      USER: { bundled: "healthchecks", app: "${app.outputs.USER}" }
+      DATABASE: { bundled: "healthchecks", app: "${app.outputs.DATABASE}" }
+env:
+  - key: SITE_NAME
+    label: { en: "Name of the website", de: "Name der Website" }
+    description:
+      en: "Shown in pages and e-mails."
+      de: "Erscheint auf Seiten und in E-Mails."
+    default: "Healthchecks"
+    required: true
+    pattern: "[^\"\\\\\\\\$`]{1,80}"
+  - key: ADMIN_EMAIL
+    label: { en: "Administrator e-mail", de: "E-Mail des Administrators" }
+    type: email
+    default: "admin@${http.web.fqdn}"
+    required: true
+  - key: ADMIN_PASSWORD
+    label: { en: "Administrator password", de: "Administratorpasswort" }
+    description:
+      en: "Used for the first start only; change it in the application afterwards."
+      de: "Nur für den ersten Start; ändern Sie es danach in der Anwendung."
+    secret: true
+    required: true
+    generate: { length: 24, charset: alnum }
+  - key: ALLOW_REGISTRATION
+    label: { en: "Allow registration", de: "Registrierung erlauben" }
+    type: enum
+    default: "False"
+    options:
+      - { value: "False", label: { en: "No", de: "Nein" } }
+      - { value: "True", label: { en: "Yes", de: "Ja" } }
+  - key: SMTP_HOST
+    label: { en: "SMTP server", de: "SMTP-Server" }
+    type: hostname
+    editable: advanced
+  - key: SMTP_PORT
+    label: { en: "SMTP port", de: "SMTP-Port" }
+    type: integer
+    default: "587"
+    min: 1
+    max: 65535
+    editable: advanced
+  - key: SMTP_USER
+    label: { en: "SMTP user", de: "SMTP-Benutzer" }
+    editable: advanced
+  - key: SMTP_PASSWORD
+    label: { en: "SMTP password", de: "SMTP-Passwort" }
+    secret: true
+    editable: advanced
+  - key: EMAIL_FROM
+    label: { en: "Sender address", de: "Absenderadresse" }
+    type: email
+    default: "noreply@${http.web.fqdn}"
+    editable: advanced
+  - { key: SECRET_KEY, secret: true, generate: { length: 64, charset: alnum } }
+  - { key: BUNDLED_DB_PASSWORD, secret: true, generate: { length: 32, charset: alnum } }
+  - { key: DB_HOST, value: "${dep.postgres.HOST}" }
+  - { key: DB_PORT, value: "${dep.postgres.PORT}" }
+  - { key: DB_USER, value: "${dep.postgres.USER}" }
+  - { key: DB_PASSWORD, value: "${dep.postgres.PASSWORD}" }
+  - { key: DB_NAME, value: "${dep.postgres.DATABASE}" }
+  - { key: SITE_URL, value: "${http.web.url}" }
+  - { key: SITE_HOST, value: "${http.web.fqdn}" }
+outputs:
+  - { key: URL, label: { en: "Web interface", de: "Weboberfläche" }, value: "${http.web.url}" }
+  - { key: ADMIN_EMAIL, label: { en: "Administrator", de: "Administrator" }, value: "${env.ADMIN_EMAIL}" }
+  - { key: ADMIN_PASSWORD, label: { en: "Initial administrator password", de: "Erstes Administratorpasswort" }, value: "${env.ADMIN_PASSWORD}", secret: true }

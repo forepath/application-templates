@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: dolibarr
+title: Dolibarr
+summary:
+  en: "ERP and CRM for small businesses: customers, offers, orders, invoices, stock."
+  de: "ERP und CRM für kleine Unternehmen: Kunden, Angebote, Aufträge, Rechnungen, Lager."
+categories: [business, crm]
+license: GPL-3.0-or-later
+homepage: https://www.dolibarr.org/
+source: https://github.com/Dolibarr/dolibarr
+publisher: "Laurent Destailleur and the Dolibarr contributors (template by forepath)"
+icon: icon.svg

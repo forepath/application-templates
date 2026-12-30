@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: garage
+title: Garage
+summary:
+  en: "S3-compatible object storage for files, backups and websites."
+  de: "S3-kompatibler Objektspeicher für Dateien, Backups und Websites."
+categories: [storage]
+license: AGPL-3.0-only
+homepage: https://garagehq.deuxfleurs.fr/
+source: https://git.deuxfleurs.fr/Deuxfleurs/garage
+publisher: "Deuxfleurs (template by forepath)"
+icon: icon.svg

@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: moodle
+title: Moodle
+summary:
+  en: "Learning platform with courses, assignments, tests and certificates."
+  de: "Lernplattform mit Kursen, Aufgaben, Tests und Zertifikaten."
+categories: [education, website]
+license: GPL-3.0-or-later
+homepage: https://moodle.org/
+source: https://github.com/moodle/moodle
+publisher: "Moodle Pty Ltd and the Moodle contributors (template by forepath)"
+icon: icon.svg

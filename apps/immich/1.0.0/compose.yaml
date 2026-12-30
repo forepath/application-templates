@@ -1,0 +1,121 @@
+services:
+  postgres:
+    image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0@sha256:a1c18549fff597b92a7b7dbe25aac3f0a284195b2ca49d89a5fb15a1a226e0c3
+    environment:
+      POSTGRES_USER: immich
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: immich
+      POSTGRES_INITDB_ARGS: --data-checksums
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U immich -d immich"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+      start_period: 60s
+    shm_size: 128mb
+    restart: unless-stopped
+
+  valkey:
+    image: valkey/valkey:9.2.2-alpine@sha256:63acba13b60aa26caba528dd1db935fc635607daf043cd49f76162187059784c
+    command: ["valkey-server", "--appendonly", "yes", "--requirepass", "${VALKEY_PASSWORD}"]
+    environment:
+      REDISCLI_AUTH: ${VALKEY_PASSWORD}
+    volumes:
+      - valkey_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "valkey-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  immich:
+    image: ghcr.io/immich-app/immich-server:v4.0.1@sha256:f77527b0defb6cb2a031913d654664096258383d80888cae77c15661b9593907
+    environment:
+      DB_HOSTNAME: postgres
+      DB_USERNAME: immich
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_DATABASE_NAME: immich
+      REDIS_HOSTNAME: valkey
+      REDIS_PASSWORD: ${VALKEY_PASSWORD}
+      IMMICH_MACHINE_LEARNING_URL: http://machine-learning:3003
+      IMMICH_TRUSTED_PROXIES: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      TZ: ${TIMEZONE}
+    volumes:
+      - library:/data
+      - cache:/cache
+    # Healthy, and thus reachable from the internet, once the first account exists.
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:2283/api/server/config',{headers:{'X-Forwarded-Proto':'https'}}).then(async r=>process.exit(r.ok&&(d=>d.isInitialized)(await r.json())?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 600s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  # Recognises faces and contents.
+  machine-learning:
+    image: ghcr.io/immich-app/immich-machine-learning:v4.0.1@sha256:0d8d2f2fcb6da353f4b1ed033300f96748b4a22153bea0d7c47f95053637ccc5
+    volumes:
+      - models:/cache
+    healthcheck:
+      test: ["CMD", "python3", "healthcheck.py"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 120s
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  # Creates the administrator on the first start, before anyone else can.
+  setup:
+    image: ghcr.io/immich-app/immich-server:v4.0.1@sha256:f77527b0defb6cb2a031913d654664096258383d80888cae77c15661b9593907
+    entrypoint: ["node", "-e"]
+    command:
+      - |
+        const up = async (url, options) => {
+          for (let i = 0; i < 200; i++) {
+            try { const reply = await fetch(url, options); if (reply.ok) return reply; } catch {}
+            await new Promise((resolve) => setTimeout(resolve, 3000));
+          }
+          throw new Error('Not reachable: ' + url);
+        };
+        (async () => {
+          const api = 'http://immich:2283/api';
+          const config = await (await up(api + '/server/config')).json();
+          if (config.isInitialized) return console.log('Already set up');
+          const reply = await fetch(api + '/auth/admin-sign-up', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: 'Admin', email: process.env.ADMIN_EMAIL, password: process.env.ADMIN_PASSWORD }),
+          });
+          if (!reply.ok) throw new Error(await reply.text());
+          console.log('Administrator created');
+        })().catch((error) => { console.error(error.message); process.exit(1); });
+    environment:
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    tmpfs:
+      - /data
+    depends_on:
+      immich:
+        condition: service_started
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+
+volumes:
+  library: {}
+  cache: {}
+  models: {}
+  valkey_data: {}
+  postgres_data: {}

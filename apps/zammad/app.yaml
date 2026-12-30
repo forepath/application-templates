@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: zammad
+title: Zammad
+summary:
+  en: "Helpdesk for requests by e-mail, web form, chat and phone."
+  de: "Helpdesk für Anfragen per E-Mail, Webformular, Chat und Telefon."
+categories: [business, messaging]
+license: AGPL-3.0-only
+homepage: https://zammad.org/
+source: https://github.com/zammad/zammad
+publisher: "Zammad Foundation (template by forepath)"
+icon: icon.svg

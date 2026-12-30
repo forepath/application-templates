@@ -1,0 +1,13 @@
+apiVersion: apps.decabill.io/v1
+kind: Application
+name: nestjs
+title: NestJS
+summary:
+  en: "Framework for server-side applications and APIs in TypeScript, from Git or a starter project."
+  de: "Framework für serverseitige Anwendungen und APIs in TypeScript, aus Git oder als Startprojekt."
+categories: [framework, developer-tools]
+license: MIT
+homepage: https://nestjs.com/
+source: https://github.com/nestjs/nest
+publisher: "Kamil Mysliwiec and the NestJS contributors (template by forepath)"
+icon: icon.svg
