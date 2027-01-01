@@ -1,0 +1,84 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: mikopbx
+version: 1.0.1
+appVersion: "2026.11.1"
+releaseNotes:
+  en: "Suggested resource limits for new installations. Existing ones keep running as they are."
+  de: "Vorgeschlagene Ressourcenlimits für neue Installationen. Bestehende laufen unverändert weiter."
+resources:
+  minMemoryMb: 1024
+  minDiskGb: 10
+http:
+  - name: web
+    service: mikopbx
+    port: 80
+    label: { en: "Web interface", de: "Weboberfläche" }
+env:
+  - key: ADMIN_USER
+    label: { en: "Administrator", de: "Administrator" }
+    default: "admin"
+    required: true
+    pattern: "[A-Za-z0-9][A-Za-z0-9_.-]{0,38}"
+  - key: ADMIN_PASSWORD
+    label: { en: "Administrator password", de: "Administratorpasswort" }
+    description:
+      en: "Used for the first start only; change it in the application afterwards."
+      de: "Nur für den ersten Start; ändern Sie es danach in der Anwendung."
+    secret: true
+    required: true
+    generate: { length: 24, charset: alnum }
+  - key: SITE_LANGUAGE
+    label: { en: "Language", de: "Sprache" }
+    type: enum
+    default: "en"
+    required: true
+    options:
+      - { value: "en", label: "English" }
+      - { value: "de", label: "Deutsch" }
+  - { key: PUBLIC_IP, value: "${service.ipv4}" }
+  - { key: SITE_HOST, value: "${http.web.fqdn}" }
+ports:
+  - name: sip-udp
+    service: mikopbx
+    target: 5060
+    protocol: udp
+    label: { en: "Phones (SIP, UDP)", de: "Telefone (SIP, UDP)" }
+    modes: [private, localhost, address, public]
+    default: private
+  - name: sip
+    service: mikopbx
+    target: 5060
+    protocol: tcp
+    label: { en: "Phones (SIP, TCP)", de: "Telefone (SIP, TCP)" }
+    modes: [private, localhost, address, public]
+    default: private
+  - name: sip-tls
+    service: mikopbx
+    target: 5061
+    protocol: tcp
+    label: { en: "Phones, encrypted (SIP over TLS)", de: "Telefone, verschlüsselt (SIP über TLS)" }
+    modes: [private, localhost, address, public]
+    default: private
+  - name: media
+    service: mikopbx
+    target: 10000
+    protocol: udp
+    count: 100
+    label: { en: "Calls (voice)", de: "Gespräche (Sprache)" }
+    description:
+      en: "Publish it the same way as the port of the phones."
+      de: "Veröffentlichen Sie ihn auf dieselbe Weise wie den Port der Telefone."
+    modes: [private, localhost, address, public]
+    default: private
+outputs:
+  - { key: URL, label: { en: "Web interface", de: "Weboberfläche" }, value: "${http.web.url}" }
+  - { key: SIP_SERVER, label: { en: "Server for phones", de: "Server für Telefone" }, value: "${http.web.fqdn}" }
+  - { key: ADMIN_USER, label: { en: "Administrator", de: "Administrator" }, value: "${env.ADMIN_USER}" }
+  - { key: ADMIN_PASSWORD, label: { en: "Initial administrator password", de: "Erstes Administratorpasswort" }, value: "${env.ADMIN_PASSWORD}", secret: true }
+exceptions:
+  - rule: capabilities
+    service: mikopbx
+    reason: "The phone system blocks addresses that guess passwords with a firewall inside its own container network."
+updates:
+  from: ">=1.0.0"

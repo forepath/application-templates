@@ -1,0 +1,53 @@
+services:
+  node-red:
+    image: nodered/node-red:5.0.12-24@sha256:00fffe22270e5d7428240f1ba249dcb5ef7559e2744ffe0878d6d5eb94d032c8
+    command: ["--settings", "/decabill/settings.js"]
+    environment:
+      TZ: ${TIMEZONE}
+      ADMIN_USER: ${ADMIN_USER}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      CREDENTIAL_SECRET: ${CREDENTIAL_SECRET}
+    configs:
+      - source: settings_js
+        target: /decabill/settings.js
+    volumes:
+      - data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs -o /dev/null -H 'X-Forwarded-Proto: https' http://127.0.0.1:1880/"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 60s
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 512M, pids: 1024 }
+
+configs:
+  settings_js:
+    content: |
+      const { hashSync } = require('/usr/src/node-red/node_modules/bcryptjs');
+      const { ADMIN_USER: username, ADMIN_PASSWORD, CREDENTIAL_SECRET: credentialSecret } = process.env;
+      const password = hashSync(ADMIN_PASSWORD, 10);
+      // Flows can read the environment: the secrets of the editor do not belong there.
+      delete process.env.ADMIN_PASSWORD;
+      delete process.env.CREDENTIAL_SECRET;
+
+      module.exports = {
+        flowFile: 'flows.json',
+        flowFilePretty: true,
+        credentialSecret,
+        adminAuth: { type: 'credentials', users: [{ username, password, permissions: '*' }] },
+        uiPort: 1880,
+        telemetry: { enabled: false },
+        diagnostics: { enabled: true, ui: true },
+        runtimeState: { enabled: false, ui: false },
+        functionExternalModules: true,
+        logging: { console: { level: 'info', metrics: false, audit: false } },
+        editorTheme: { projects: { enabled: true, workflow: { mode: 'manual' } } },
+      };
+
+volumes:
+  data: {}

@@ -1,0 +1,76 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: prestashop
+version: 1.0.1
+appVersion: "9.2.2"
+releaseNotes:
+  en: "Suggested resource limits for new installations. Existing ones keep running as they are. The back office answers under the address shown in the outputs. Can now also be installed in a Docker Swarm."
+  de: "Vorgeschlagene Ressourcenlimits für neue Installationen. Bestehende laufen unverändert weiter. Die Verwaltung ist unter der angezeigten Adresse erreichbar. Lässt sich jetzt auch in einem Docker Swarm installieren."
+targets: [server, swarm]
+resources:
+  minMemoryMb: 1024
+http:
+  - name: web
+    service: prestashop
+    port: 80
+    label: { en: "Shop", de: "Shop" }
+dependencies:
+  - name: mariadb
+    app: mariadb
+    version: ">=1.0.0 <2.0.0"
+    label: MariaDB
+    bundled: { services: [mariadb], volumes: [mariadb_data] }
+    provides:
+      HOST: { bundled: "${host.mariadb}", app: "${app.outputs.HOST}" }
+      PORT: { bundled: "3306", app: "${app.outputs.PORT}" }
+      PASSWORD: { bundled: "${env.BUNDLED_DB_PASSWORD}", app: "${app.outputs.PASSWORD}" }
+      USER: { bundled: "prestashop", app: "${app.outputs.USER}" }
+      DATABASE: { bundled: "prestashop", app: "${app.outputs.DATABASE}" }
+env:
+  - key: SHOP_LANGUAGE
+    label: { en: "Language", de: "Sprache" }
+    description:
+      en: "Used for the first start only."
+      de: "Nur für den ersten Start."
+    default: "en"
+    required: true
+    pattern: "[a-z]{2}"
+  - key: SHOP_COUNTRY
+    label: { en: "Country", de: "Land" }
+    description:
+      en: "Two letters, for the first start only."
+      de: "Zwei Buchstaben, nur für den ersten Start."
+    default: "DE"
+    required: true
+    pattern: "[A-Z]{2}"
+  - key: ADMIN_EMAIL
+    label: { en: "Administrator e-mail", de: "E-Mail des Administrators" }
+    type: email
+    default: "admin@${http.web.fqdn}"
+    required: true
+  - key: ADMIN_PASSWORD
+    label: { en: "Administrator password", de: "Administratorpasswort" }
+    description:
+      en: "Used for the first start only; change it in the application afterwards."
+      de: "Nur für den ersten Start; ändern Sie es danach in der Anwendung."
+    secret: true
+    required: true
+    generate: { length: 24, charset: alnum }
+  - { key: FOLDER_ID, secret: true, generate: { length: 16, charset: hex } }
+  - { key: ADMIN_FOLDER, value: "admin${env.FOLDER_ID}" }
+  - { key: INSTALL_FOLDER, value: "install${env.FOLDER_ID}" }
+  - { key: BUNDLED_DB_PASSWORD, secret: true, generate: { length: 32, charset: alnum } }
+  - { key: BUNDLED_DB_ROOT_PASSWORD, secret: true, generate: { length: 32, charset: alnum } }
+  - { key: DB_HOST, value: "${dep.mariadb.HOST}" }
+  - { key: DB_PORT, value: "${dep.mariadb.PORT}" }
+  - { key: DB_USER, value: "${dep.mariadb.USER}" }
+  - { key: DB_PASSWORD, value: "${dep.mariadb.PASSWORD}" }
+  - { key: DB_NAME, value: "${dep.mariadb.DATABASE}" }
+  - { key: SITE_HOST, value: "${http.web.fqdn}" }
+outputs:
+  - { key: URL, label: { en: "Shop", de: "Shop" }, value: "${http.web.url}" }
+  - { key: ADMIN_URL, label: { en: "Back office", de: "Verwaltung" }, value: "${http.web.url}/${env.ADMIN_FOLDER}", secret: true }
+  - { key: ADMIN_EMAIL, label: { en: "Administrator", de: "Administrator" }, value: "${env.ADMIN_EMAIL}" }
+  - { key: ADMIN_PASSWORD, label: { en: "Initial administrator password", de: "Erstes Administratorpasswort" }, value: "${env.ADMIN_PASSWORD}", secret: true }
+updates:
+  from: ">=1.0.0"

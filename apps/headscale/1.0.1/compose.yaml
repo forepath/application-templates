@@ -1,0 +1,139 @@
+services:
+  headscale:
+    image: headscale/headscale:v0.29.9-debug@sha256:2d76819bd095287a689ff02d9cd61791baf0c6d59794bcdab6be67a9ce59c6ad
+    command: ["serve"]
+    configs:
+      - source: headscale_yaml
+        target: /etc/headscale/config.yaml
+    volumes:
+      - data:/var/lib/headscale
+      - run:/var/run/headscale
+    healthcheck:
+      test: ["CMD", "headscale", "health"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 60s
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 512M, pids: 1024 }
+
+  # Creates the first user and the key for the administration; the log shows it once.
+  setup:
+    image: headscale/headscale:v0.29.9-debug@sha256:2d76819bd095287a689ff02d9cd61791baf0c6d59794bcdab6be67a9ce59c6ad
+    entrypoint: ["/busybox/sh", "-c"]
+    command:
+      - |
+        set -eu
+        if [ -f /var/lib/headscale/.setup-done ]; then echo "Already set up"; exit 0; fi
+        key=$$(headscale apikeys create --expiration 3650d)
+        headscale users create admin >/dev/null 2>&1 || true
+        touch /var/lib/headscale/.setup-done
+        echo "Key for the administration (shown once):"
+        echo "$$key"
+    configs:
+      - source: headscale_yaml
+        target: /etc/headscale/config.yaml
+    volumes:
+      - data:/var/lib/headscale
+      - run:/var/run/headscale
+    depends_on:
+      headscale:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+    deploy:
+      resources:
+        limits: { memory: 256M, pids: 256 }
+
+  headplane:
+    image: ghcr.io/tale/headplane:0.8.4@sha256:689cd5f10ba5b89ee261060864e6eddf2ec7eafb4cc18933d976e6e89af86dff
+    configs:
+      - source: headplane_yaml
+        target: /etc/headplane/config.yaml
+      - source: headscale_yaml
+        target: /etc/headscale/config.yaml
+    volumes:
+      - headplane:/var/lib/headplane
+    depends_on:
+      headscale:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 512M, pids: 512 }
+
+configs:
+  headscale_yaml:
+    content: |
+      server_url: ${SITE_URL}
+      listen_addr: 0.0.0.0:8080
+      metrics_listen_addr: 127.0.0.1:9090
+      grpc_listen_addr: 127.0.0.1:50443
+      trusted_proxies: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+      noise:
+        private_key_path: /var/lib/headscale/noise_private.key
+      prefixes:
+        v4: 100.64.0.0/10
+        v6: fd7a:115c:a1e0::/48
+        allocation: sequential
+      # Relay for devices that cannot reach each other directly; only this server, none of Tailscale.
+      derp:
+        server:
+          enabled: true
+          region_id: 999
+          region_code: own
+          region_name: Own relay
+          verify_clients: true
+          stun_listen_addr: 0.0.0.0:3478
+          private_key_path: /var/lib/headscale/derp_server_private.key
+          automatically_add_embedded_derp_region: true
+        urls: []
+        paths: []
+        auto_update_enabled: false
+      disable_check_updates: true
+      database:
+        type: sqlite
+        sqlite:
+          path: /var/lib/headscale/db.sqlite
+          write_ahead_log: true
+      log:
+        level: info
+        format: text
+      policy:
+        mode: database
+      dns:
+        magic_dns: true
+        base_domain: ${NET_DOMAIN}
+        override_local_dns: false
+        nameservers:
+          global: []
+      unix_socket: /var/run/headscale/headscale.sock
+      unix_socket_permission: "0770"
+      logtail:
+        enabled: false
+
+  headplane_yaml:
+    content: |
+      server:
+        host: 0.0.0.0
+        port: 3000
+        base_url: ${ADMIN_URL}
+        cookie_secret: ${COOKIE_SECRET}
+        cookie_secure: true
+        data_path: /var/lib/headplane
+      headscale:
+        url: http://headscale:8080
+        public_url: ${SITE_URL}
+        config_path: /etc/headscale/config.yaml
+
+volumes:
+  data: {}
+  run: {}
+  headplane: {}

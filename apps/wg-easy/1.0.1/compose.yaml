@@ -1,0 +1,59 @@
+services:
+  wg-easy:
+    image: ghcr.io/wg-easy/wg-easy:15.5.0@sha256:071f79a639e9361123a5e57733107320207b844ddbbd92dfa6962f541fe8aac8
+    # The image prefers the old iptables tables, which new kernels no longer have.
+    command:
+      - sh
+      - -c
+      - |
+        if iptables-nft -t nat -L -n > /dev/null 2>&1; then
+          for t in iptables iptables-save iptables-restore ip6tables ip6tables-save ip6tables-restore; do
+            case $$t in *-*) n=$${t%%-*}-nft-$${t#*-} ;; *) n=$$t-nft ;; esac
+            ln -sf /usr/sbin/$$n /etc/alternatives/$$t
+          done
+        fi
+        # WireGuard listens on the port that devices use, Docker always forwards to 51820.
+        if [ "$$INIT_PORT" != 51820 ]; then
+          iptables -t nat -A PREROUTING -p udp --dport 51820 -j REDIRECT --to-ports "$$INIT_PORT"
+        fi
+        # A port changed in the settings later on (INIT_PORT itself counts for the first start only).
+        if [ -f /etc/wireguard/wg-easy.db ]; then
+          node -e 'const db = new (require("node:sqlite").DatabaseSync)("/etc/wireguard/wg-easy.db");
+            for (const t of ["interfaces_table", "user_configs_table"])
+              db.prepare("update " + t + " set port = ? where port <> ?").run(+process.env.INIT_PORT, +process.env.INIT_PORT);'
+        fi
+        exec /usr/bin/dumb-init node server/index.mjs
+    environment:
+      PORT: "51821"
+      INSECURE: "false"
+      DISABLE_IPV6: "true"
+      TRUSTED_PROXIES: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      # Used for the first start only.
+      INIT_ENABLED: "true"
+      INIT_USERNAME: ${ADMIN_USER}
+      INIT_PASSWORD: ${ADMIN_PASSWORD}
+      INIT_HOST: ${SITE_HOST}
+      INIT_PORT: "${VPN_PORT}"
+      INIT_DNS: ${VPN_DNS}
+    cap_add:
+      - NET_ADMIN
+    sysctls:
+      net.ipv4.ip_forward: "1"
+      net.ipv4.conf.all.src_valid_mark: "1"
+    volumes:
+      - config:/etc/wireguard
+    healthcheck:
+      test: ["CMD-SHELL", "wg show 2>/dev/null | grep -q interface"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 60s
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 512M, pids: 1024 }
+
+volumes:
+  config: {}

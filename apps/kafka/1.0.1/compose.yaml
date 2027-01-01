@@ -1,0 +1,69 @@
+services:
+  kafka:
+    image: apache/kafka:4.4.0@sha256:833b867a9585a141da455dc2b57431c65cbccb27f11c91f694444cca9f777e0f
+    # Formats the storage with the first user on the first start.
+    command:
+      - bash
+      - -c
+      - >-
+        set -e;
+        sed "s/@ADDRESS@/$${PUBLISHED_ADDRESS:-127.0.0.1}/" /decabill/server.properties > /tmp/server.properties;
+        [ -f /var/lib/kafka/data/meta.properties ] ||
+        /opt/kafka/bin/kafka-storage.sh format --standalone --cluster-id "$$CLUSTER_ID" --config /tmp/server.properties
+        --add-scram "SCRAM-SHA-512=[name=$$KAFKA_USER,password=$$KAFKA_USER_PASSWORD]";
+        unset KAFKA_USER_PASSWORD;
+        exec /opt/kafka/bin/kafka-server-start.sh /tmp/server.properties
+    environment:
+      CLUSTER_ID: ${CLUSTER_ID}
+      PUBLISHED_ADDRESS: ${PUBLISHED_ADDRESS}
+      KAFKA_USER: ${KAFKA_USER}
+      KAFKA_USER_PASSWORD: ${KAFKA_PASSWORD}
+      KAFKA_HEAP_OPTS: -Xms${HEAP} -Xmx${HEAP}
+      LOG_DIR: /tmp/kafka-logs
+    configs:
+      - source: server_properties
+        target: /decabill/server.properties
+    volumes:
+      - data:/var/lib/kafka/data
+    # The image declares volumes here, which would otherwise be left behind.
+    tmpfs:
+      - /etc/kafka/secrets
+      - /mnt/shared/config
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9094 > /dev/null 2>&1"]
+      interval: 30s
+      timeout: 20s
+      retries: 20
+      start_period: 90s
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 2G, pids: 4096 }
+
+configs:
+  server_properties:
+    content: |
+      process.roles=broker,controller
+      node.id=1
+      controller.quorum.bootstrap.servers=localhost:9093
+      listeners=CLIENTS://:9092,PUBLISHED://:9095,CONTROLLER://localhost:9093,LOCAL://localhost:9094
+      advertised.listeners=CLIENTS://${HOST_NAME}:9092,PUBLISHED://@ADDRESS@:${PUBLISHED_PORT},CONTROLLER://localhost:9093,LOCAL://localhost:9094
+      listener.security.protocol.map=CLIENTS:SASL_PLAINTEXT,PUBLISHED:SASL_PLAINTEXT,CONTROLLER:PLAINTEXT,LOCAL:PLAINTEXT
+      inter.broker.listener.name=LOCAL
+      controller.listener.names=CONTROLLER
+      sasl.enabled.mechanisms=SCRAM-SHA-512
+      listener.name.clients.scram-sha-512.sasl.jaas.config=org.apache.kafka.common.security.scram.ScramLoginModule required;
+      listener.name.published.scram-sha-512.sasl.jaas.config=org.apache.kafka.common.security.scram.ScramLoginModule required;
+      log.dirs=/var/lib/kafka/data
+      log.retention.hours=${RETENTION_HOURS}
+      offsets.topic.replication.factor=1
+      transaction.state.log.replication.factor=1
+      transaction.state.log.min.isr=1
+      share.coordinator.state.topic.replication.factor=1
+      share.coordinator.state.topic.min.isr=1
+      group.initial.rebalance.delay.ms=0
+
+volumes:
+  data: {}

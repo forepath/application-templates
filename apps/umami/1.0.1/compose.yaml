@@ -1,0 +1,71 @@
+services:
+  postgres:
+    image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    environment:
+      POSTGRES_USER: umami
+      POSTGRES_PASSWORD: ${BUNDLED_DB_PASSWORD}
+      POSTGRES_DB: umami
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U umami -d umami"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 512M, pids: 512 }
+
+  umami:
+    image: ghcr.io/umami-software/umami:3.5.1@sha256:3a7d6bc4a873db874c0674fd38cddb2507d416dc7beccacd19e2d196d02222a0
+    environment:
+      DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}
+      APP_SECRET: ${APP_SECRET}
+      DISABLE_TELEMETRY: "1"
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    configs:
+      - source: ready
+        target: /decabill/ready.mjs
+    # The check replaces the default password on the first start, before anyone else can. Healthy, and thus
+    # reachable from the internet, only afterwards.
+    healthcheck:
+      test: ["CMD", "node", "/decabill/ready.mjs"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 300s
+    depends_on:
+      postgres:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 512M, pids: 1024 }
+
+configs:
+  ready:
+    content: |
+      import { existsSync, writeFileSync } from 'node:fs';
+      const api = 'http://127.0.0.1:3000/api/';
+      const post = (path, body, token) => fetch(api + path, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', ...(token && { Authorization: 'Bearer ' + token }) }, body: JSON.stringify(body),
+      });
+      if (existsSync('/tmp/.closed')) {
+        const reply = await fetch(api + 'heartbeat');
+        if (!reply.ok) throw new Error('Status ' + reply.status);
+      } else {
+        const login = await post('auth/login', { username: 'admin', password: 'umami' });
+        if (login.ok) {
+          const { token } = await login.json();
+          const reply = await post('me/password', { currentPassword: 'umami', newPassword: process.env.ADMIN_PASSWORD }, token);
+          if (!reply.ok) throw new Error(await reply.text());
+          console.log('Password set');
+        } else if (login.status !== 401) throw new Error('Sign-in failed: ' + login.status);
+        writeFileSync('/tmp/.closed', '');
+      }
+
+volumes:
+  postgres_data: {}

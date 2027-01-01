@@ -1,0 +1,43 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: mysql
+version: 1.0.1
+appVersion: "9.7.4"
+releaseNotes:
+  en: "Suggested resource limits for new installations. Existing ones keep running as they are. Can now also be installed in a Docker Swarm."
+  de: "Vorgeschlagene Ressourcenlimits für neue Installationen. Bestehende laufen unverändert weiter. Lässt sich jetzt auch in einem Docker Swarm installieren."
+targets: [server, swarm]
+resources:
+  minMemoryMb: 768
+env:
+  - key: DATABASE
+    label: { en: "First database", de: "Erste Datenbank" }
+    default: "app"
+    required: true
+    editable: never
+    pattern: "[A-Za-z][A-Za-z0-9_]{0,62}"
+  - key: DB_USERNAME
+    label: { en: "User", de: "Benutzer" }
+    default: "app"
+    required: true
+    editable: never
+    pattern: "[A-Za-z][A-Za-z0-9_]{0,30}"
+  - { key: PASSWORD, secret: true, generate: { length: 32, charset: alnum } }
+  - { key: ROOT_PASSWORD, secret: true, generate: { length: 32, charset: alnum } }
+ports:
+  - name: mysql
+    service: mysql
+    target: 3306
+    hostPort: 3306
+    modes: [private, localhost, address, public]
+    default: private
+    label: { en: MySQL, de: MySQL }
+outputs:
+  - { key: HOST, label: { en: "Host", de: "Host" }, value: "${host.mysql}" }
+  - { key: PORT, label: { en: "Port", de: "Port" }, value: "3306" }
+  - { key: DATABASE, label: { en: "Database", de: "Datenbank" }, value: "${env.DATABASE}" }
+  - { key: USER, label: { en: "User", de: "Benutzer" }, value: "${env.DB_USERNAME}" }
+  - { key: PASSWORD, label: { en: "Password", de: "Passwort" }, value: "${env.PASSWORD}", secret: true }
+  - { key: ROOT_PASSWORD, label: { en: "Root password", de: "Root-Passwort" }, value: "${env.ROOT_PASSWORD}", secret: true }
+updates:
+  from: ">=1.0.0"

@@ -1,0 +1,83 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: vikunja
+version: 1.0.1
+appVersion: "2.9.1"
+releaseNotes:
+  en: "Suggested resource limits for new installations. Existing ones keep running as they are. Can now also be installed in a Docker Swarm."
+  de: "Vorgeschlagene Ressourcenlimits für neue Installationen. Bestehende laufen unverändert weiter. Lässt sich jetzt auch in einem Docker Swarm installieren."
+targets: [server, swarm]
+resources:
+  minMemoryMb: 256
+http:
+  - name: web
+    service: vikunja
+    port: 3456
+    label: { en: "Web interface", de: "Weboberfläche" }
+dependencies:
+  - name: postgres
+    app: postgres
+    version: ">=1.0.0 <2.0.0"
+    label: PostgreSQL
+    bundled: { services: [postgres], volumes: [postgres_data] }
+    provides:
+      HOST: { bundled: "${host.postgres}", app: "${app.outputs.HOST}" }
+      PORT: { bundled: "5432", app: "${app.outputs.PORT}" }
+      PASSWORD: { bundled: "${env.BUNDLED_DB_PASSWORD}", app: "${app.outputs.PASSWORD}" }
+      USER: { bundled: "vikunja", app: "${app.outputs.USER}" }
+      DATABASE: { bundled: "vikunja", app: "${app.outputs.DATABASE}" }
+env:
+  - key: ALLOW_REGISTRATION
+    label: { en: "Allow registration", de: "Registrierung erlauben" }
+    description:
+      en: "Turn it off after you have created your accounts."
+      de: "Schalten Sie sie aus, nachdem Sie Ihre Konten angelegt haben."
+    type: boolean
+    default: "true"
+  - key: TIMEZONE
+    label: { en: "Time zone", de: "Zeitzone" }
+    default: "Europe/Berlin"
+    required: true
+    pattern: "[A-Za-z0-9_+/-]{1,64}"
+  - key: MAIL_ENABLED
+    label: { en: "Send e-mails", de: "E-Mails versenden" }
+    description:
+      en: "Needs the SMTP server in the advanced settings."
+      de: "Braucht den SMTP-Server in den erweiterten Einstellungen."
+    type: boolean
+    default: "false"
+  - key: SMTP_HOST
+    label: { en: "SMTP server", de: "SMTP-Server" }
+    type: hostname
+    editable: advanced
+  - key: SMTP_PORT
+    label: { en: "SMTP port", de: "SMTP-Port" }
+    type: integer
+    default: "587"
+    min: 1
+    max: 65535
+    editable: advanced
+  - key: SMTP_USER
+    label: { en: "SMTP user", de: "SMTP-Benutzer" }
+    editable: advanced
+  - key: SMTP_PASSWORD
+    label: { en: "SMTP password", de: "SMTP-Passwort" }
+    secret: true
+    editable: advanced
+  - key: EMAIL_FROM
+    label: { en: "Sender address", de: "Absenderadresse" }
+    type: email
+    default: "noreply@${http.web.fqdn}"
+    editable: advanced
+  - { key: SERVICE_SECRET, secret: true, generate: { length: 64, charset: alnum } }
+  - { key: BUNDLED_DB_PASSWORD, secret: true, generate: { length: 32, charset: alnum } }
+  - { key: DB_HOST, value: "${dep.postgres.HOST}" }
+  - { key: DB_PORT, value: "${dep.postgres.PORT}" }
+  - { key: DB_USER, value: "${dep.postgres.USER}" }
+  - { key: DB_PASSWORD, value: "${dep.postgres.PASSWORD}" }
+  - { key: DB_NAME, value: "${dep.postgres.DATABASE}" }
+  - { key: SITE_URL, value: "${http.web.url}" }
+outputs:
+  - { key: URL, label: { en: "Web interface", de: "Weboberfläche" }, value: "${http.web.url}" }
+updates:
+  from: ">=1.0.0"

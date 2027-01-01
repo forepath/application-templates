@@ -1,0 +1,77 @@
+services:
+  frr:
+    image: quay.io/frrouting/frr:10.7.1@sha256:e995beaa50fdc9edb35eadcfefa29b7f062cc06f2b812613789b68fa541554d2
+    # Only the BGP process, without access to the routes of the kernel: no additional capabilities.
+    command: ["sh", "/decabill/start.sh"]
+    environment:
+      BGP_ASN: "${BGP_ASN}"
+      BGP_ROLE: ${BGP_ROLE}
+      ROUTER_ID: ${ROUTER_ID}
+      PEER_NETWORK: ${PEER_NETWORK}
+      PEER_PASSWORD: ${PEER_PASSWORD}
+    configs:
+      - source: start_sh
+        target: /decabill/start.sh
+    volumes:
+      - config:/etc/frr
+    healthcheck:
+      test: ["CMD-SHELL", "vtysh -d bgpd -c 'show bgp summary' > /dev/null"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 512M, pids: 1024 }
+
+configs:
+  start_sh:
+    content: |
+      set -eu
+      cd /etc/frr
+      [ -f vtysh.conf ] || echo 'service integrated-vtysh-config' > vtysh.conf
+      if [ ! -f .decabill ]; then
+        if [ "$$BGP_ROLE" = route-server ]; then
+          remote=external; option='neighbor PEERS route-server-client'
+        else
+          remote=internal; option='neighbor PEERS route-reflector-client'
+        fi
+        {
+          echo 'frr defaults traditional'
+          echo 'hostname frr'
+          echo 'log stdout informational'
+          echo "router bgp $$BGP_ASN"
+          echo " bgp router-id $$ROUTER_ID"
+          echo ' no bgp ebgp-requires-policy'
+          echo ' no bgp default ipv4-unicast'
+          echo ' neighbor PEERS peer-group'
+          echo " neighbor PEERS remote-as $$remote"
+          echo " neighbor PEERS password $$PEER_PASSWORD"
+          echo ' bgp listen limit 200'
+          echo " bgp listen range $$PEER_NETWORK peer-group PEERS"
+          echo ' address-family ipv4 unicast'
+          echo '  neighbor PEERS activate'
+          echo "  $$option"
+          echo ' exit-address-family'
+          echo ' address-family ipv6 unicast'
+          echo '  neighbor PEERS activate'
+          echo "  $$option"
+          echo ' exit-address-family'
+          echo 'exit'
+        } > frr.conf
+        touch .decabill
+      fi
+      chown -R frr:frr /etc/frr /var/run/frr
+      chmod 640 frr.conf
+      /usr/lib/frr/bgpd -d -S -n -Z
+      vtysh -b
+      trap 'kill $$pid; exit 0' TERM INT
+      pid="$$(cat /var/run/frr/bgpd.pid)"
+      while kill -0 "$$pid" 2> /dev/null; do sleep 5 & wait $$! || true; done
+      exit 1
+
+volumes:
+  config: {}

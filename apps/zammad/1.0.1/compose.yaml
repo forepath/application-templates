@@ -1,0 +1,263 @@
+services:
+  postgres:
+    image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    environment:
+      POSTGRES_USER: zammad
+      POSTGRES_PASSWORD: ${BUNDLED_DB_PASSWORD}
+      POSTGRES_DB: zammad
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zammad -d zammad"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 512M, pids: 512 }
+
+  valkey:
+    image: valkey/valkey:9.2.2-alpine@sha256:63acba13b60aa26caba528dd1db935fc635607daf043cd49f76162187059784c
+    command: ["valkey-server", "--appendonly", "yes", "--requirepass", "${VALKEY_PASSWORD}"]
+    environment:
+      REDISCLI_AUTH: ${VALKEY_PASSWORD}
+    volumes:
+      - valkey_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "valkey-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 256M, pids: 256 }
+
+  memcached:
+    image: memcached:1.6.47-alpine@sha256:6cddaa7796e9322de7ca2778b48ed7878c51b6514acaa68773f3282a75c76f32
+    command: ["memcached", "-m", "256"]
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 11211"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 10s
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 128M, pids: 256 }
+
+  # Sets up the database and the administrator on the first start and updates it after a new version.
+  setup:
+    image: ghcr.io/zammad/zammad:7.3.1-0066@sha256:97b461b3c3a2de0662779108276f77a89f4eb42c998e0f8889131e72f4883d7a
+    entrypoint: ["bash", "-c"]
+    command:
+      - /opt/zammad/bin/docker-entrypoint zammad-init && bundle exec rails runner /decabill/setup.rb
+    environment:
+      POSTGRESQL_HOST: "${DB_HOST}"
+      POSTGRESQL_PORT: "${DB_PORT}"
+      POSTGRESQL_USER: "${DB_USER}"
+      POSTGRESQL_PASS: "${DB_PASSWORD}"
+      POSTGRESQL_DB: "${DB_NAME}"
+      POSTGRESQL_DB_CREATE: "false"
+      REDIS_URL: redis://:${VALKEY_PASSWORD}@valkey:6379
+      MEMCACHE_SERVERS: memcached:11211
+      ELASTICSEARCH_ENABLED: "false"
+      ZAMMAD_RAILSSERVER_HOST: zammad
+      ZAMMAD_WEBSOCKET_HOST: websocket
+      RAILS_TRUSTED_PROXIES: 127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      TZ: ${TIMEZONE}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      SITE_HOST: ${SITE_HOST}
+      SITE_LANGUAGE: ${SITE_LANGUAGE}
+    configs:
+      - source: setup_rb
+        target: /decabill/setup.rb
+    volumes:
+      - storage:/opt/zammad/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+      memcached:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+    deploy:
+      resources:
+        limits: { memory: 1536M, pids: 1024 }
+
+  zammad:
+    image: ghcr.io/zammad/zammad:7.3.1-0066@sha256:97b461b3c3a2de0662779108276f77a89f4eb42c998e0f8889131e72f4883d7a
+    command: ["zammad-railsserver"]
+    init: true
+    environment:
+      POSTGRESQL_HOST: "${DB_HOST}"
+      POSTGRESQL_PORT: "${DB_PORT}"
+      POSTGRESQL_USER: "${DB_USER}"
+      POSTGRESQL_PASS: "${DB_PASSWORD}"
+      POSTGRESQL_DB: "${DB_NAME}"
+      POSTGRESQL_DB_CREATE: "false"
+      REDIS_URL: redis://:${VALKEY_PASSWORD}@valkey:6379
+      MEMCACHE_SERVERS: memcached:11211
+      ELASTICSEARCH_ENABLED: "false"
+      ZAMMAD_RAILSSERVER_HOST: zammad
+      ZAMMAD_WEBSOCKET_HOST: websocket
+      RAILS_TRUSTED_PROXIES: 127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      TZ: ${TIMEZONE}
+    volumes:
+      - storage:/opt/zammad/storage
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs -o /dev/null http://127.0.0.1:3000/"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 240s
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 1536M, pids: 1024 }
+
+  websocket:
+    image: ghcr.io/zammad/zammad:7.3.1-0066@sha256:97b461b3c3a2de0662779108276f77a89f4eb42c998e0f8889131e72f4883d7a
+    command: ["zammad-websocket"]
+    init: true
+    environment:
+      POSTGRESQL_HOST: "${DB_HOST}"
+      POSTGRESQL_PORT: "${DB_PORT}"
+      POSTGRESQL_USER: "${DB_USER}"
+      POSTGRESQL_PASS: "${DB_PASSWORD}"
+      POSTGRESQL_DB: "${DB_NAME}"
+      POSTGRESQL_DB_CREATE: "false"
+      REDIS_URL: redis://:${VALKEY_PASSWORD}@valkey:6379
+      MEMCACHE_SERVERS: memcached:11211
+      ELASTICSEARCH_ENABLED: "false"
+      ZAMMAD_RAILSSERVER_HOST: zammad
+      ZAMMAD_WEBSOCKET_HOST: websocket
+      RAILS_TRUSTED_PROXIES: 127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      TZ: ${TIMEZONE}
+    volumes:
+      - storage:/opt/zammad/storage
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/6042'"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 240s
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 768M, pids: 512 }
+
+  scheduler:
+    image: ghcr.io/zammad/zammad:7.3.1-0066@sha256:97b461b3c3a2de0662779108276f77a89f4eb42c998e0f8889131e72f4883d7a
+    command: ["zammad-scheduler"]
+    init: true
+    environment:
+      POSTGRESQL_HOST: "${DB_HOST}"
+      POSTGRESQL_PORT: "${DB_PORT}"
+      POSTGRESQL_USER: "${DB_USER}"
+      POSTGRESQL_PASS: "${DB_PASSWORD}"
+      POSTGRESQL_DB: "${DB_NAME}"
+      POSTGRESQL_DB_CREATE: "false"
+      REDIS_URL: redis://:${VALKEY_PASSWORD}@valkey:6379
+      MEMCACHE_SERVERS: memcached:11211
+      ELASTICSEARCH_ENABLED: "false"
+      ZAMMAD_RAILSSERVER_HOST: zammad
+      ZAMMAD_WEBSOCKET_HOST: websocket
+      RAILS_TRUSTED_PROXIES: 127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      TZ: ${TIMEZONE}
+    volumes:
+      - storage:/opt/zammad/storage
+    healthcheck:
+      test: ["CMD-SHELL", "kill -0 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 20
+      start_period: 10s
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 1536M, pids: 1024 }
+
+  proxy:
+    image: ghcr.io/zammad/zammad:7.3.1-0066@sha256:97b461b3c3a2de0662779108276f77a89f4eb42c998e0f8889131e72f4883d7a
+    command: ["zammad-nginx"]
+    init: true
+    environment:
+      POSTGRESQL_HOST: "${DB_HOST}"
+      POSTGRESQL_PORT: "${DB_PORT}"
+      POSTGRESQL_USER: "${DB_USER}"
+      POSTGRESQL_PASS: "${DB_PASSWORD}"
+      POSTGRESQL_DB: "${DB_NAME}"
+      POSTGRESQL_DB_CREATE: "false"
+      REDIS_URL: redis://:${VALKEY_PASSWORD}@valkey:6379
+      MEMCACHE_SERVERS: memcached:11211
+      ELASTICSEARCH_ENABLED: "false"
+      ZAMMAD_RAILSSERVER_HOST: zammad
+      ZAMMAD_WEBSOCKET_HOST: websocket
+      RAILS_TRUSTED_PROXIES: 127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      TZ: ${TIMEZONE}
+      NGINX_SERVER_SCHEME: https
+    # Healthy, and thus reachable from the internet, once the administrator exists: until then the setup page is open to
+    # everyone, and a swarm starts this service together with the setup. Afterwards this address asks for a sign-in.
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -H 'X-Forwarded-Proto: https' http://127.0.0.1:8080/api/v1/getting_started | grep -qE 'setup_done.:true|Authentication required'"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 900s
+    depends_on:
+      zammad:
+        condition: service_healthy
+      websocket:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 256M, pids: 512 }
+
+configs:
+  setup_rb:
+    content: |
+      # The address always follows the settings of this installation; the administrator is created once.
+      Setting.set('fqdn', ENV.fetch('SITE_HOST'))
+      Setting.set('http_type', 'https')
+      unless Setting.get('system_init_done')
+        UserInfo.current_user_id = 1
+        Setting.set('user_create_account', false)
+        Setting.set('locale_default', ENV.fetch('SITE_LANGUAGE'))
+        user = User.create!(login: ENV.fetch('ADMIN_EMAIL'), email: ENV.fetch('ADMIN_EMAIL'), firstname: 'Admin', lastname: 'Admin', password: ENV.fetch('ADMIN_PASSWORD'), active: true, roles: Role.where(name: %w[Admin Agent]))
+        user.group_names_access_map = Group.pluck(:name).index_with('full')
+        user.save!
+        Setting.set('system_init_done', true)
+        puts 'Administrator created'
+      end
+
+volumes:
+  storage: {}
+  valkey_data: {}
+  postgres_data: {}

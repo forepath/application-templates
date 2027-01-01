@@ -1,0 +1,17 @@
+services:
+  adminer:
+    image: adminer:6.3.4@sha256:fddec136d213b480afcd54831b7c52bf7a6eeb95540dc6f7690a5ac381367d4a
+    environment:
+      ADMINER_DEFAULT_SERVER: ${DB_HOST}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs -o /dev/null http://127.0.0.1:8080/"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 20s
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 256M, pids: 1024 }

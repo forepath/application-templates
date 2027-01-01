@@ -1,0 +1,54 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: kafka
+version: 1.0.1
+appVersion: "4.4.0"
+releaseNotes:
+  en: "Suggested resource limits for new installations. Existing ones keep running as they are. Can now also be installed in a Docker Swarm."
+  de: "Vorgeschlagene Ressourcenlimits für neue Installationen. Bestehende laufen unverändert weiter. Lässt sich jetzt auch in einem Docker Swarm installieren."
+targets: [server, swarm]
+resources:
+  minMemoryMb: 1536
+env:
+  - key: KAFKA_USER
+    label: { en: "User", de: "Benutzer" }
+    default: "app"
+    required: true
+    editable: never
+    pattern: "[A-Za-z][A-Za-z0-9_-]{0,38}"
+  - key: RETENTION_HOURS
+    label: { en: "Keep events (hours)", de: "Ereignisse aufbewahren (Stunden)" }
+    type: integer
+    default: "168"
+    required: true
+    min: 1
+    max: 87600
+  - key: HEAP
+    label: { en: "Java memory", de: "Java-Speicher" }
+    default: "768m"
+    required: true
+    pattern: "[1-9][0-9]{0,4}[mg]"
+    editable: advanced
+  - { key: KAFKA_PASSWORD, secret: true, generate: { length: 32, charset: alnum } }
+  - { key: CLUSTER_ID, secret: true, generate: { length: 22, charset: alnum } }
+  - { key: HOST_NAME, value: "${host.kafka}" }
+  - { key: PUBLISHED_ADDRESS, value: "${port.kafka.address}" }
+  - { key: PUBLISHED_PORT, value: "${port.kafka.hostPort}" }
+ports:
+  - name: kafka
+    service: kafka
+    target: 9095
+    hostPort: 9092
+    default: localhost
+    modes: [private, localhost, address]
+    label: Kafka
+    description:
+      en: Clients must reach Kafka under exactly this address. The connection is not encrypted.
+      de: Clients müssen Kafka unter genau dieser Adresse erreichen. Die Verbindung ist nicht verschlüsselt.
+outputs:
+  - { key: BOOTSTRAP, label: { en: "Address", de: "Adresse" }, value: "${port.kafka.address}:${port.kafka.hostPort}" }
+  - { key: NETWORK_BOOTSTRAP, label: { en: "Address in the Docker network", de: "Adresse im Docker-Netzwerk" }, value: "${host.kafka}:9092" }
+  - { key: USER, label: { en: "User", de: "Benutzer" }, value: "${env.KAFKA_USER}" }
+  - { key: PASSWORD, label: { en: "Password", de: "Passwort" }, value: "${env.KAFKA_PASSWORD}", secret: true }
+updates:
+  from: ">=1.0.0"

@@ -1,0 +1,77 @@
+services:
+  mariadb:
+    image: mariadb:12.3.4-noble@sha256:b34e1f2b9d369e43e98f3345357ad009bbbe05ccba97c83f1ee616b6f614d021
+    environment:
+      MARIADB_DATABASE: bookstack
+      MARIADB_USER: bookstack
+      MARIADB_PASSWORD: ${BUNDLED_DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${BUNDLED_DB_ROOT_PASSWORD}
+      MARIADB_AUTO_UPGRADE: "1"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 768M, pids: 1024 }
+
+  bookstack:
+    image: solidnerd/bookstack:26.12.1@sha256:2b6469f1f969369edea26f8f161e6cfaf28dbb1c559ab7b41e2fd538d6ec4e5d
+    # Migrates the database and replaces the default administrator before the web server starts.
+    entrypoint:
+      - bash
+      - -c
+      - >-
+        php artisan migrate --force &&
+        { php artisan bookstack:create-admin --initial --no-interaction --email="$$ADMIN_EMAIL" --name="$$ADMIN_NAME"
+        --password="$$ADMIN_PASSWORD" || [ $$? = 2 ]; } &&
+        exec /bin/docker-entrypoint.sh
+    environment:
+      APP_URL: ${SITE_URL}
+      APP_KEY: ${APP_KEY}
+      APP_PROXIES: "*"
+      APP_LANG: ${SITE_LANGUAGE}
+      SESSION_SECURE_COOKIE: "true"
+      DB_HOST: ${DB_HOST}:${DB_PORT}
+      DB_DATABASE: ${DB_NAME}
+      DB_USERNAME: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      MAIL_DRIVER: smtp
+      MAIL_HOST: ${SMTP_HOST}
+      MAIL_PORT: "${SMTP_PORT}"
+      MAIL_USERNAME: ${SMTP_USER}
+      MAIL_PASSWORD: ${SMTP_PASSWORD}
+      MAIL_FROM: ${EMAIL_FROM}
+      ADMIN_NAME: Admin
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    volumes:
+      - images:/var/www/bookstack/public/uploads
+      - attachments:/var/www/bookstack/storage/uploads
+      - themes:/var/www/bookstack/themes
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs -o /dev/null -H 'X-Forwarded-Proto: https' http://127.0.0.1:8080/status"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 120s
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 512M, pids: 1024 }
+
+volumes:
+  images: {}
+  attachments: {}
+  themes: {}
+  mariadb_data: {}

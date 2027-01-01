@@ -5,7 +5,7 @@ repository:
   title:
     en: Decabill official templates
     de: Offizielle Decabill-Vorlagen
-generatedAt: 2026-12-30T08:44:32.426Z
+generatedAt: 2027-01-01T16:39:46.240Z
 apps:
   - name: actual-budget
     title: Actual Budget
@@ -30,6 +30,14 @@ apps:
           README.md: f868d405ecb54e381c707b9d41671aa57dd4693af47b27dfbe5da7fa34c8c29a
           compose.yaml: 2e786fcb6065fd27ef494c56d29df157d6518bd7214497a59901ae6e82b5b656
           manifest.yaml: c42f1682fd46c8ef86b9d14bfbce2b0c38daf573a06d1989b8f3ab926632d425
+      - version: 1.0.1
+        appVersion: 26.12.0
+        channel: stable
+        files:
+          README.de.md: 3657f88a5ea7d432ddca553af923f219135ac93c1a629fd15a5dc41b199661bc
+          README.md: f868d405ecb54e381c707b9d41671aa57dd4693af47b27dfbe5da7fa34c8c29a
+          compose.yaml: 992e2a0e4fd161c5b34a2e0f7ab50cf6d8ff3419097e11cfb93e3cd0d72dde1a
+          manifest.yaml: eb91961ead7f4bec4be635ff2b476311a4c2d9d79f50641a99bbea252f3c242f
   - name: adguard-home
     title: AdGuard Home
     summary:
@@ -53,6 +61,14 @@ apps:
           README.md: 4245e624a28e3109a7cf416ff0b20c8d9d4b9eed72498e56f279bbbf909d2ce0
           compose.yaml: 19bf2b3a7a475aa233f56e32862018d9e45f508a38b4918ab8a9d971c32a0f12
           manifest.yaml: 217e16ae1d6dd2cbc299cfae6606abd704a079ee38e6efa7b94c41fc7c0cc26e
+      - version: 1.0.1
+        appVersion: 1.0.3
+        channel: stable
+        files:
+          README.de.md: 110cf036110e17947b200b707678a10973e3b8fc64f4f42e3160b04883727dae
+          README.md: 4245e624a28e3109a7cf416ff0b20c8d9d4b9eed72498e56f279bbbf909d2ce0
+          compose.yaml: c777eb41c014f908d27536e3eb79deb1dd544199b2705d4fe4d7ef3e61561430
+          manifest.yaml: 3014e78a6df32df5d7a9d699805a426025a5474fd6a4f485a7dc2cd217cc4bb8
   - name: adminer
     title: Adminer
     summary:
@@ -76,6 +92,14 @@ apps:
           README.md: bde3833b7e116cc20ef5b1023f4aeb3ed9fbe9efff9ccc928eaf2c2e995c0571
           compose.yaml: b46e0870d34a7353dc058620e8538a0176b0f6562031f1c943ec815171e78dd7
           manifest.yaml: 9475da9778b626567e6870df6ae015a27b3506ea72682a21edf674bd20461f43
+      - version: 1.0.1
+        appVersion: 6.3.4
+        channel: stable
+        files:
+          README.de.md: fa9d5ca59eb638305c85685753b859aef5c7f801a558e78605951c84e946be1e
+          README.md: bde3833b7e116cc20ef5b1023f4aeb3ed9fbe9efff9ccc928eaf2c2e995c0571
+          compose.yaml: bf1d31e99d3f1ab38a3fc59ff8bb8d68e9f5122f7a4a467769186fe10fd071c8
+          manifest.yaml: 4c710b805137a48d4c37f5307fcb98e443355db3787caaa98e4ff1e49a2f8462
   - name: agenstra-controller
     title: Agenstra Controller
     summary:
@@ -107,6 +131,14 @@ apps:
           README.md: 35073932b80284faa0b3a16261c3deeda5e89f9fa81bdff6b32725a87b3a15a0
           compose.yaml: 15665638dd7eb8194ec1544f6cf2778771a17bef606c1fc038d0e372fdc913cc
           manifest.yaml: 4502f26c5ac6ce8a60afb2ce1852ae2cc26730400102883cee9aadcd32604458
+      - version: 1.0.2
+        appVersion: 6.1.1
+        channel: stable
+        files:
+          README.de.md: 593bf069204e02d2848d84643f71189a3aad44260f695dd4c44b7522ccb41b84
+          README.md: 35073932b80284faa0b3a16261c3deeda5e89f9fa81bdff6b32725a87b3a15a0
+          compose.yaml: b32c924dce2cdcf26a0c0786321c70a4756c7f2436ec5b0f7a01f70b887a888c
+          manifest.yaml: a526d49934df70db13fac15143245a4ab3f1b507909160244e6bf7482f24d119
   - name: agenstra-manager
     title: Agenstra Worker
     summary:
@@ -138,6 +170,14 @@ apps:
           README.md: a1cb291495470382e5e97e00042ac24a3446048d002e0cd4804a9ca2d0f22024
           compose.yaml: 0d747440120f517b88123fa4f639ebec044ea1ab70f6e8bd8ebbad6db3605d63
           manifest.yaml: 2824852ee506845a677e7d8fa29d7cb10f5b658916dd7e1bbf13ad75f4cb7747
+      - version: 1.0.2
+        appVersion: 6.1.1
+        channel: stable
+        files:
+          README.de.md: 30671222f72ecd20ffcca691b37b88320cf745bf2517b94cf22bfbb8dc9acda7
+          README.md: a1cb291495470382e5e97e00042ac24a3446048d002e0cd4804a9ca2d0f22024
+          compose.yaml: cbed17d580661dca84ccdfb6459288a832e7736d8d4fccd38c469b3482ac1508
+          manifest.yaml: b2d73c65cf3ff154b8c1c81e19ef4ffb8c51118aba80c201565a349573a0b21f
   - name: angular
     title: Angular
     summary:
@@ -161,6 +201,14 @@ apps:
           README.md: f0e720dbbc993227c251011789cd93e52ea66d73e5cc57b98f5c98d0ef065d6e
           compose.yaml: 5174da61d7c89995ae40f7de64e9f6e5a8d603ffa05c22c14a015b35787e1782
           manifest.yaml: 0574cef169cc4d769a58d82ef3afc3454957682eba5a99b8cdd2d2c754dad6d6
+      - version: 1.0.1
+        appVersion: "22.3"
+        channel: stable
+        files:
+          README.de.md: 7ce6edd203ceb1fac79ddc5865a894126109111b627162df9e31fea948e6d5cf
+          README.md: f0e720dbbc993227c251011789cd93e52ea66d73e5cc57b98f5c98d0ef065d6e
+          compose.yaml: 5de68854fa3faafeeb72ce4e53431bb777dee7f628da8edfc2d7336cc9254f0b
+          manifest.yaml: c850c452cac89b3ac2c5c76224841de5e6eb091c5bb6fd15748f4933303c34f5
   - name: bookstack
     title: BookStack
     summary:
@@ -184,6 +232,14 @@ apps:
           README.md: 7ec0bb340e8a0984c12701b624bc0f36ce8f8522250dff6b1a260e5a0dbf9f29
           compose.yaml: 6b7b288de99c961705c84aa59802d563468659ca449462ee28e5c557752070c3
           manifest.yaml: 1735e670e45b1242f9cb290c492dce1851a0b3a6c3548d4726654a820301ed69
+      - version: 1.0.1
+        appVersion: 26.12.1
+        channel: stable
+        files:
+          README.de.md: 6992fda116feb3342b72e6f8964240171ee46955dc7ed519f6cf9eee42308aa9
+          README.md: 7ec0bb340e8a0984c12701b624bc0f36ce8f8522250dff6b1a260e5a0dbf9f29
+          compose.yaml: eef25e9b40ac58afedc86efbf6354b37b431c14107e0e3ef29111c32d221b367
+          manifest.yaml: 93dc2286479fe34ec5841de533c027aaf2982c1ba8fa2362784b37981d59e695
   - name: chatwoot
     title: Chatwoot
     summary:
@@ -207,6 +263,14 @@ apps:
           README.md: 5d0e793aef310a83a5ffe29e27788720aee8f50fd5f31779decf808f0e610483
           compose.yaml: 33d9894c1ae8c5dba8689c887e73583b258a5153507ead1b5eb73e3abb0183a0
           manifest.yaml: 31dc7825d98d7c6642d5690ed9033fb9d321581b2d891d7cd81856e9b1569479
+      - version: 1.0.1
+        appVersion: 4.21.0
+        channel: stable
+        files:
+          README.de.md: ea6d0754e4e6f80170701ab906067e60dfe392ea6d8e519ef9dbab9e209ed2de
+          README.md: 5d0e793aef310a83a5ffe29e27788720aee8f50fd5f31779decf808f0e610483
+          compose.yaml: 7b0e498e081f809c19cf064283cce9278084b2c5b8699fd06a65536a5013a4bf
+          manifest.yaml: 91c2523bd452c86f66512c4a87cdb8865e135abb64c1ca264fd64e2dcdfd6efb
   - name: clickhouse
     title: ClickHouse
     summary:
@@ -230,6 +294,14 @@ apps:
           README.md: bd93f5e18f502d2accb35d4fa89bcc258418c71c87509e9399a42fb008711763
           compose.yaml: 2fec0285a1aa0e03ff4f35d7019b1f9d1ce5d0da119a849349ccaa99e40ccef0
           manifest.yaml: 8aca2bb98c05b8dabc4cf9af818ab7dc8baf8e6ab1ec9e4d7f981c5c9d7204b2
+      - version: 1.0.1
+        appVersion: 26.8.74.6
+        channel: stable
+        files:
+          README.de.md: 421a71bf3c47344950fb99b346ec23ecc7b76202ad7d8afac5c9e4559f8ac124
+          README.md: bd93f5e18f502d2accb35d4fa89bcc258418c71c87509e9399a42fb008711763
+          compose.yaml: 20df4865c5ecd55a9592760b58cb23dc0ac5cbc0269313215bd3ff31182f4945
+          manifest.yaml: 70e8e18638d3674fd89adb9657e7bb1fc90d9d23d9cbc46528bde92f2a671911
   - name: code-server
     title: code-server
     summary:
@@ -252,6 +324,14 @@ apps:
           README.md: 193fe21f513eea063adc9986d16e842a41b020f92ac4655db687e0509a3874c0
           compose.yaml: 14255e32106a72c9772f39856fd5649e9880a8d68130f5214a6b04a7d0adf309
           manifest.yaml: 37bab1df87100daf32e6d7aef7a406bcf1dcc94c9c41ac97d87135b2beea0c18
+      - version: 1.0.1
+        appVersion: 4.151.0
+        channel: stable
+        files:
+          README.de.md: 2b5bb17942c18305457d7b01999126f69a8efcb9c4ec536260d0519d91eda37b
+          README.md: 193fe21f513eea063adc9986d16e842a41b020f92ac4655db687e0509a3874c0
+          compose.yaml: 44361f0d7da40b7c1efb3467320407fe147c0359e89cfd4e191e3c6f81294e7f
+          manifest.yaml: 4ba09472f0d91d15032ad269ef7279ffd941b7cf5e0ca8f72d63ce445ae4b6e8
   - name: couchdb
     title: Apache CouchDB
     summary:
@@ -282,6 +362,14 @@ apps:
           README.md: c46d51b34fd42fbbf3d8f132a5b304ae4fb172cd7678bc37da8811d1e9ce19bb
           compose.yaml: c4268b48476355d94a8adfd03d5bc40cc416fbca5f633b3da732cebc8111b01e
           manifest.yaml: 10d7fd87d98780f5270e2b91c9c687a2a1e6cfced1647180eb4182cdb6072982
+      - version: 1.0.2
+        appVersion: 3.5.4
+        channel: stable
+        files:
+          README.de.md: 9b7e2c36e5083cc22d612a42eb6cf39f5752f8a31057818a85d5d331cdba86b2
+          README.md: c46d51b34fd42fbbf3d8f132a5b304ae4fb172cd7678bc37da8811d1e9ce19bb
+          compose.yaml: 17d6069b8a7b339931a680e78102bf9b598a8ef1ab4691e6299d45d9fbb45497
+          manifest.yaml: 5770ddc5285f41efc746cd074ca2b93fbbb0286da390b60b7f785b03c458741b
   - name: decabill
     title: Decabill
     summary:
@@ -313,6 +401,14 @@ apps:
           README.md: 04e49b39f296b14f7af79ef53323d2e12cefc51bc431c38390d9979ea76238b3
           compose.yaml: 025f8f9f195e6c43df0b701236249ffc2fff15f56e4a4f77ee65627fbb72e5f9
           manifest.yaml: 0cdbbaf5c23f782d24fcf41a986398f27eec97910676bfc92b1b3021d2ecf7a9
+      - version: 1.0.2
+        appVersion: 6.1.1
+        channel: stable
+        files:
+          README.de.md: 6d80c6500311b5d2ee72ccc46941749465e8a62cb7891c997057843c5b71991d
+          README.md: 04e49b39f296b14f7af79ef53323d2e12cefc51bc431c38390d9979ea76238b3
+          compose.yaml: 71157d2532c2d1fe0508374910e7962cb8e6e1be64bddeda5bd46b8a14709102
+          manifest.yaml: ac022669c7ebb594f98885d06e40c2ad60fd58ff3ab6b05fd7baac9a2fa63561
   - name: django
     title: Django
     summary:
@@ -336,6 +432,14 @@ apps:
           README.md: ac35278a4d372ef3ed01a6ecadc1c42af449145bcf1f581123bfd6d6b3ddf553
           compose.yaml: 69e8ba99d1579f80f43ab03298bbd8c1b25019d633a4b0f484b0780794c72e86
           manifest.yaml: 8c78cf400cdfa72fb1d367c1af5fec025e14a76b18771f8413932a8fe6fbec1d
+      - version: 1.0.1
+        appVersion: 6.1.4
+        channel: stable
+        files:
+          README.de.md: f40d613c87886e606aa1c74a93e616cf9c5a3d5714e8a29eee62b01572864a1c
+          README.md: ac35278a4d372ef3ed01a6ecadc1c42af449145bcf1f581123bfd6d6b3ddf553
+          compose.yaml: c45a644000ae60853aa94a6df1e316c4260ce411c1d1c46d7b323350fc9d05aa
+          manifest.yaml: 4a1bee8bc65e16ea3cac4034e2d647422f236fe5290438a9d3c7760babf51bf8
   - name: dolibarr
     title: Dolibarr
     summary:
@@ -359,6 +463,14 @@ apps:
           README.md: faff9b3663197a4aadd02e7287aeefd9ee7e3404ee47e9507f077af2a27fab6d
           compose.yaml: 796baa3bf4cba00aca26ffec857967fa5246357f023314845717fc6a89fd008b
           manifest.yaml: 8b7e82c63a34cec25f37c09273833578501cefc929fa1a2764a36b152bb5d797
+      - version: 1.0.1
+        appVersion: 24.0.4
+        channel: stable
+        files:
+          README.de.md: e2bc1de6430de86cdb1beaf85c06e9b5e97be70e138af5ed7469f5a5e5694c35
+          README.md: faff9b3663197a4aadd02e7287aeefd9ee7e3404ee47e9507f077af2a27fab6d
+          compose.yaml: b6594b46a9d3c0fd2951f663443aefa0d80cb52128f6ee72041e1f3fae891b63
+          manifest.yaml: 010c3830ec1539f699d950dfbdca0dd6e34f972e081b4061befe6bdc1b1660e6
   - name: drupal
     title: Drupal
     summary:
@@ -382,6 +494,14 @@ apps:
           README.md: 74d9afd1a9cddf53c0f067b728af57a99138dd715bd568b88f7aeed02b385003
           compose.yaml: dd9568af631842e1204a351cde60a716a615fd503847c8c8083f56b0b50b4ddc
           manifest.yaml: e5e833cfff79037cbead8d343a56e6013f3d91cc28426a633900a540a2ba22e5
+      - version: 1.0.1
+        appVersion: 11.5.1
+        channel: stable
+        files:
+          README.de.md: db8873ff8b2fc1726d456aad4f7dd5e85102e33dd28073c460c23a696a063895
+          README.md: 74d9afd1a9cddf53c0f067b728af57a99138dd715bd568b88f7aeed02b385003
+          compose.yaml: 0aed83df327cd6fc2d84e706ac07933f3a7f02919f634b9c3a636dc122612a65
+          manifest.yaml: 431d89673b9c477eea4705dcaaaf4cebcbccf9c62b6a0d4244ac6bad75a1bcef
   - name: erpnext
     title: ERPNext
     summary:
@@ -405,6 +525,14 @@ apps:
           README.md: 99a8340a0869ac6f5d9c315fee0175d45491f868df07222c2d2c68f7d017c776
           compose.yaml: e06814855fc7bbe7d288cae0ddf851b942af812dd70169a598b4a8056d243315
           manifest.yaml: b5a096c5368a15a062a2fc9896dc59f1c8ed491372460ed35fed19742c0b242e
+      - version: 1.0.1
+        appVersion: 16.64.1
+        channel: stable
+        files:
+          README.de.md: c44a82dcc9ad19da6f70b5f1d878d43aae54726c9da8e0de1da1c3d0a9e5e563
+          README.md: 99a8340a0869ac6f5d9c315fee0175d45491f868df07222c2d2c68f7d017c776
+          compose.yaml: 1d0349ea14eb0cb5b3fdf6e902f238d29a1d0854b7025372b3558e53a808a56d
+          manifest.yaml: 812dfcdeeaf20c67996457043341f39f301077138a2b7e2c9761abec23576d20
   - name: espocrm
     title: EspoCRM
     summary:
@@ -428,6 +556,14 @@ apps:
           README.md: 6aa305b3bb94a3f325da0adb9aefecc7777dc43a1c6dcef276f0a32575598cbc
           compose.yaml: 1271721ea082db84f26b57c1aace65d2d3bb49c4897bdf98f34c09c2aeea1bc2
           manifest.yaml: 3dfc12eb757a0aa9f854a4b63610ee36e26afcc3e8da2043e6fa40cf7116cba7
+      - version: 1.0.1
+        appVersion: 10.1.10
+        channel: stable
+        files:
+          README.de.md: 2145363064d1f13f7101f9b79372b4d2aa99000155535e42706bfa4cf998d55c
+          README.md: 6aa305b3bb94a3f325da0adb9aefecc7777dc43a1c6dcef276f0a32575598cbc
+          compose.yaml: 9c8c15a7653a9244534791df9845b6510c39238d6699b110ee274ab3c46fae64
+          manifest.yaml: 09dbb9c4ce5e9ccf24dc38c7a0cae9219c3687cf465a584772d6ae8132479a01
   - name: etherpad
     title: Etherpad
     summary:
@@ -451,6 +587,14 @@ apps:
           README.md: 4f093a3b0c09c824578943a2914d14f0d52807c0ab4e6ad8b5ea47dbe13dfe68
           compose.yaml: 54c0907ef75fab58b4d99f166e3177bf1b0f99b3771ae4fdda97f4ef43d7726d
           manifest.yaml: 6c2dc6e210dbb5bf012c8c9b40ddec1567903fe6aad50465c7dfa507d660067d
+      - version: 1.0.1
+        appVersion: 3.5.0
+        channel: stable
+        files:
+          README.de.md: ae29a64992c0ab3d7439e9fbee2bd0ae229d78b4d0966e8077cd10c42c08ce21
+          README.md: 4f093a3b0c09c824578943a2914d14f0d52807c0ab4e6ad8b5ea47dbe13dfe68
+          compose.yaml: 30989a8bc4fee3111cd831c15db6af18c321488b95ba7542f4d6566f9a3f45ed
+          manifest.yaml: 60857f39269f482fcab53388791e39c90fe7b518660b328916c057646206641d
   - name: fastapi
     title: FastAPI
     summary:
@@ -474,6 +618,14 @@ apps:
           README.md: 639da6ea01efbc49d23a28bfb8828294552fabcbf87017e890a3bcd7d66b72b1
           compose.yaml: 8e02743e24dfe26cf6decd41fa535de878439dba2a78aefcc9010b43b3812349
           manifest.yaml: 7bfc64077ef62b12d8779a1206182c88e1bd31e65682956b62e13f1b3e0c6a1f
+      - version: 1.0.1
+        appVersion: 0.170.3
+        channel: stable
+        files:
+          README.de.md: 672549297348fcfaa0f12186b1138cf99804255257ff79f8589f5fd87ca2901b
+          README.md: 639da6ea01efbc49d23a28bfb8828294552fabcbf87017e890a3bcd7d66b72b1
+          compose.yaml: b4e3ace780ebe139e67f37bb962b5f36bd1c4bf99ab49b7e96a8c328cb462681
+          manifest.yaml: 9a9e1aae61cb7da9a51d0b64de00543d5d25c0afb9648b4baa5f88c4ac3c6938
   - name: flask
     title: Flask
     summary:
@@ -497,6 +649,14 @@ apps:
           README.md: 9513f5984023ea1278570ce7510222d7bb8a904ad8b99a501b3ba15a2623aa60
           compose.yaml: 5e63cb7f39721588a9aa4868801eb1eea0912ccec577c31c62c8dbba3b0a35b5
           manifest.yaml: 5a60acaf457bf10fee9b67ba464125e17dc5e76e39d550ab9f483b506d66c86b
+      - version: 1.0.1
+        appVersion: 3.1.3
+        channel: stable
+        files:
+          README.de.md: 9468c920a9a3f13adcb5012424e5f07eef37e8af82d615cbe332be9b0874a42c
+          README.md: 9513f5984023ea1278570ce7510222d7bb8a904ad8b99a501b3ba15a2623aa60
+          compose.yaml: 93a83d5e94f181a6d5db6ecc320ef122f4df7cd2adfcf300c14858fce1fe0585
+          manifest.yaml: 0f00d75105723ad16547ad8b243170cd0b012d902b82b2d142887333b265eece
   - name: forgejo
     title: Forgejo
     summary:
@@ -519,6 +679,14 @@ apps:
           README.md: 5f33a7c1ed4d65e7a8349d4c89cd3a55192b68dce17bcf96e540cbbb02150ebb
           compose.yaml: 14ae7c9b4abf9ce449376310bfee2ace436d0a6c932f54bf8069c076b8183156
           manifest.yaml: 2058e6c2a049cac1ca84583d3b3d03aa06bda2176f061a689635cf2876550ac9
+      - version: 1.0.1
+        appVersion: 17.0.5
+        channel: stable
+        files:
+          README.de.md: 55f17a43f3a421bd31bc3117f4a9bb796353794bf0b9f041fe15bd3a866f823e
+          README.md: 5f33a7c1ed4d65e7a8349d4c89cd3a55192b68dce17bcf96e540cbbb02150ebb
+          compose.yaml: 5dace93625074accffbf9c56c2c8789df6e2b770d474b0a75761615c07a23615
+          manifest.yaml: d15b9a3f5e563e4afaf901ec60408a053a42f3ae3c184bf12b5df569c60ce82e
   - name: freshrss
     title: FreshRSS
     summary:
@@ -542,6 +710,14 @@ apps:
           README.md: f3386d9bcc461f1670d48ec7610ec0bb7de39e08dd3b10a77e300fe32f63c463
           compose.yaml: af537809a0573a66d12d60b6f046579973c07c328f9d75cd7d662329c2cc181d
           manifest.yaml: 8a027b1a1e708ae155e03a4aae082d1c54c706606c8d8915eb2346f025bc1560
+      - version: 1.0.1
+        appVersion: 1.31.1
+        channel: stable
+        files:
+          README.de.md: c706c9dff3476b1a9e5df9ac52b106a739c984756ad598ccd6774915e2750e69
+          README.md: f3386d9bcc461f1670d48ec7610ec0bb7de39e08dd3b10a77e300fe32f63c463
+          compose.yaml: b5ca32d6ed1a1b8e7053143c187f97770c2678a6d0783f26108451b2ff7ef4fd
+          manifest.yaml: 8a2efe37ad605981fc39139fa978c078e979563faa8a74776c8ff19b85d3f822
   - name: frrouting
     title: FRRouting (BGP)
     summary:
@@ -564,6 +740,14 @@ apps:
           README.md: 15cef918321f6b8fb2def901e21dfbf85362e68a9d680a32849cc4c45fcd2af0
           compose.yaml: cd5d81f40129ee66efe0b75b736c72bc5e929cf2161ad397d27280936d742d67
           manifest.yaml: 19f495dcdea350f64977c598f1a51e87edd0653a85d2a7c360feafea41974843
+      - version: 1.0.1
+        appVersion: 10.7.1
+        channel: stable
+        files:
+          README.de.md: 3114621ffb96d4c9fd3cfa329d8ab5300c0c3de23593e181a583d529a7e2f55f
+          README.md: 3e7973b6895081bf0418dbfa0363c7615e4fd5f292a6b26f409a6ae889865c9b
+          compose.yaml: 70c20d411cf6965cef7a0f071755410c0073c75b4c450d4b78ac14422b6c59e0
+          manifest.yaml: 55322b8cc27033499b0ee670107ba16a1c5ffcc1830b44505bb2e481b0f06614
   - name: garage
     title: Garage
     summary:
@@ -586,6 +770,14 @@ apps:
           README.md: 601cc32a567328a48c7fc2791f5bd05eb38b6b76c5e27000044c3d645924660d
           compose.yaml: 39b7ac5a975b7aa8cf516875dea82fe85653deba472562154f5b03427107768f
           manifest.yaml: ca9c651c7f5cf5737fb833f5c36d20e10b7bc7f486f3d9ff49369f3645593257
+      - version: 1.0.1
+        appVersion: 2.6.0
+        channel: stable
+        files:
+          README.de.md: 92e1703016b222ab6ad1d26b10701e926966db213f22babe98b76a71c2231c64
+          README.md: 601cc32a567328a48c7fc2791f5bd05eb38b6b76c5e27000044c3d645924660d
+          compose.yaml: 1c2f4bd11eac6e762cc642a756628da7833efd0c5337a106f8a797deeb64e88e
+          manifest.yaml: a6cd1f28eacb845a6976ceed014ed19e1181046670ee297705f514d1466be53e
   - name: ghost
     title: Ghost
     summary:
@@ -609,6 +801,14 @@ apps:
           README.md: 8c9f845a84dd366953ddcca1cc2bae3bb159a31ab3578f23821f0ed0b8db2da3
           compose.yaml: 8a00f5023111f7175d3de1fca1f0be7e39f0ff9c8d3053021e215cd37c29ace8
           manifest.yaml: bfba82482d7f8726e9dbae5c6b81f7c918eeacb6e603945ec6cf63cdc59ece5e
+      - version: 1.0.1
+        appVersion: 6.85.2
+        channel: stable
+        files:
+          README.de.md: b8f4643bdfc24155efee7588d30d54d6202f1624b3f9d1da499dcdda78d4788f
+          README.md: 8c9f845a84dd366953ddcca1cc2bae3bb159a31ab3578f23821f0ed0b8db2da3
+          compose.yaml: 6cf7ff93d871ae23ec6c4d1ed5be36e5a021c72d09c1baac3a30d3852a45dfa8
+          manifest.yaml: 11638410153b9469971f529901cd2b37f55fa925e6a13586979e2e2897e83416
   - name: gitea
     title: Gitea
     summary:
@@ -631,6 +831,14 @@ apps:
           README.md: a591e2d5917196b3ab2ccc9ddb99599362e715d88b5686644be5a38fa743ac64
           compose.yaml: 8d210dfacb48ee322ff09368454ffb6c9df38723e3a58b5a0129962d02f03cef
           manifest.yaml: ac8a9a1d89333f909329f156e211e23ceef2b9c2ff56862a94a92bf553460c09
+      - version: 1.0.1
+        appVersion: 28.5.0
+        channel: stable
+        files:
+          README.de.md: fc350767831af8be2d29aea9214ac3a9607615cfab7330fbefbc1b41a90401af
+          README.md: a591e2d5917196b3ab2ccc9ddb99599362e715d88b5686644be5a38fa743ac64
+          compose.yaml: 74a4d265a8c2513d49142a49510267f6e5accf62de3712b92a419116f7520b73
+          manifest.yaml: 43096a230898f05f213cdf064721129a64d2da0c9d1bea956ce3201f26162b5b
   - name: glpi
     title: GLPI
     summary:
@@ -654,6 +862,14 @@ apps:
           README.md: 4ec2ad4a1d516f952d3eea7ae00e40bbbc4f89d8e92aa0754984b8a0f840604c
           compose.yaml: eb4c2bf436569d1258c56913c0dd30188c11362d25ee8f0f077bbf0ef58eb38b
           manifest.yaml: 3f056cebe9c6346ae6b4b05dba8d96104ebb7b6e58b2b17c49f1f04aab5771f1
+      - version: 1.0.1
+        appVersion: 12.0.3
+        channel: stable
+        files:
+          README.de.md: 238835958ff0f73218742e3fd90c5cdef8cedc949b7f0e557c7d9ed34f77582f
+          README.md: 4ec2ad4a1d516f952d3eea7ae00e40bbbc4f89d8e92aa0754984b8a0f840604c
+          compose.yaml: 79d9405805a4de0ef5fb8ba9926fef72f81255a32dc42ef9e58ea5211a7d8e70
+          manifest.yaml: f7501b2bd6cc6290c62f2f8a7e818ebb059d7d92a8f022c73390da1e5a831e4e
   - name: grafana
     title: Grafana
     summary:
@@ -677,6 +893,14 @@ apps:
           README.md: 18ed8e0d902d7cd912b205572e11f03cf063612dc6b1a949eada2fe2df80b9b7
           compose.yaml: eda3d526ae9d90da54f4b7b7849783fddb6dc5cba6893d12e1a6b67dbd28e7e9
           manifest.yaml: 95a028555b77ff3aa85d344965466161dd88e6af182ac619cf47a551c0725a9a
+      - version: 1.0.1
+        appVersion: 13.4.1
+        channel: stable
+        files:
+          README.de.md: cd4041f88a24e49cd0b6cbf7466475c114b9bc21183a8031e73b3a6fc2aa9d40
+          README.md: 18ed8e0d902d7cd912b205572e11f03cf063612dc6b1a949eada2fe2df80b9b7
+          compose.yaml: f2916d20d541880b3ad7723958dce7bd680fb39199cef4ad46b80205a64ebc6b
+          manifest.yaml: 1da37e94e3c7fdfdbcc8fe79001a294bbef0801d1139361780f2186a7b164d9c
   - name: headscale
     title: Headscale
     summary:
@@ -700,6 +924,14 @@ apps:
           README.md: 97315edb50bb5d3b90dadeb4568535dd24e51a922d318ed849ae6a666c1a6537
           compose.yaml: 22cd5a2fa50e2067830b7f46778990989695c1585e7e6f3bd9092b7853381049
           manifest.yaml: 77b892bad83abb4d31078e17341c4613a695d16f4a26bf5089509e5f881d816b
+      - version: 1.0.1
+        appVersion: 0.29.9
+        channel: stable
+        files:
+          README.de.md: 071a0fdafa3c3cff9c1d6e1917f34933712427f60f303d0424f21d3ad3cda087
+          README.md: 97315edb50bb5d3b90dadeb4568535dd24e51a922d318ed849ae6a666c1a6537
+          compose.yaml: fbb43adc35efd1374b9293942ac3fc515a0b62769f5f6e8c2bb6506a2bc7ed39
+          manifest.yaml: 5a139bdd7fbda7d547acbb02bfc9228b6e27859dc66f58e90fa68dfefe39a4e5
   - name: healthchecks
     title: Healthchecks
     summary:
@@ -723,6 +955,14 @@ apps:
           README.md: b6fd246241feb7756c56fb04a954f161b76fcc13cc927b3735e7cd7f2999edd0
           compose.yaml: 02c423b07c80e8e56bce18dd15538a011245a37a4b5db9d8bbb232b331942d15
           manifest.yaml: e7dd0c1e896a4f11902f4c58e5e466f1a1558e87a359088648f0cea825c7ffe9
+      - version: 1.0.1
+        appVersion: "5.1"
+        channel: stable
+        files:
+          README.de.md: ca41b808a19a3583ce0d8c7ad80c01b8c62b947147a3d5e6f79083375c50d6cb
+          README.md: b6fd246241feb7756c56fb04a954f161b76fcc13cc927b3735e7cd7f2999edd0
+          compose.yaml: bb4e15b6ee55db95049b01b459cdb07cd1868ddef9ad9a421d6436f3cdac35f6
+          manifest.yaml: 256d131830b8c757ecae6516b64b26283c8e1fd25d20265b1c16f6f4182c73b6
   - name: hedgedoc
     title: HedgeDoc
     summary:
@@ -746,6 +986,14 @@ apps:
           README.md: 72b8def889f529421ad7a57df3ab9e67ea1c143311022bdb5edca682a366231f
           compose.yaml: f52d980056207a5d172c775c6ec1c137cdf6036b5677431f74a9a58bedb11918
           manifest.yaml: 36dee28597d6f26d7b4ca93802e40e28f6517d05f9148212db0c0fd87bd52624
+      - version: 1.0.1
+        appVersion: 1.12.3
+        channel: stable
+        files:
+          README.de.md: fb52f326ba42a623f1aa7e64d34abd61914ee8508dbf0465cebd738131ccefb2
+          README.md: 72b8def889f529421ad7a57df3ab9e67ea1c143311022bdb5edca682a366231f
+          compose.yaml: e2b02e3ca6e604a30cff5e96f035fc90dec30f98041978e83b1a5a8a67aadf62
+          manifest.yaml: d6375da8bd16b3f209fbd8a063e75d853a0b399c6ffd661ac27b5b415b4f067e
   - name: immich
     title: Immich
     summary:
@@ -769,6 +1017,14 @@ apps:
           README.md: 6a7eb07941f6524f5845a8e3812961bf830719197e31ecc48968232dae059755
           compose.yaml: 8562ffcc65dc0088404aceafc7e8d97d6fcdfcf5c11c969fc9cf01b2979b4a31
           manifest.yaml: da303fdea6638f4020f1a089bdc0f3b6e1b49b0b4b4bff5124ab0e9b61bddc9f
+      - version: 1.0.1
+        appVersion: 4.0.1
+        channel: stable
+        files:
+          README.de.md: f95bcaa56530f11efceeb4fb3e1837316f35a3a29825875d5009e635a1d10464
+          README.md: 6a7eb07941f6524f5845a8e3812961bf830719197e31ecc48968232dae059755
+          compose.yaml: f4b3eab923f6a346e51b97afb307cf4ef1deb1a5cf60b5f59b869e707110112d
+          manifest.yaml: a0d133b97927643c5923bda3a30c2e5aaf147bc689a57183edff0225e21e1995
   - name: influxdb
     title: InfluxDB
     summary:
@@ -792,6 +1048,14 @@ apps:
           README.md: ede1e8994bf5a019c19bd56dff1d2c587a85b05f96b6a52d40f09ba1784517bc
           compose.yaml: 0d7efc1654cf363db680288ca8fc06e26fcff66af8ff2c2fa2afbde18116162b
           manifest.yaml: b56e97771a6de70cba84199409881db5f4a0825af679ecec41246f4862f54105
+      - version: 1.0.1
+        appVersion: 3.12.4
+        channel: stable
+        files:
+          README.de.md: 206a4d1ee98fdf6e3026369e7c765b19d8523ace6537f3b8db6dec95c9830a73
+          README.md: cb1232d052be7e65501ca955602c6b253d19f2a75c557fdad8fd027d50e409c1
+          compose.yaml: 2cac8f4a37366a3f391c35ef3e5c4df150f1dbd7bf2ad60c7799eb03ed40bda9
+          manifest.yaml: 56d33e19b771e9668716516b686423e43a8dd71316e5b5e78ae882499126cbc1
   - name: invoiceshelf
     title: InvoiceShelf
     summary:
@@ -814,6 +1078,14 @@ apps:
           README.md: 38f0a9003c644ce0a8b28772ea57e6c0f1584518506bc944555a23548cb9d34f
           compose.yaml: d1cd4503f2b84afb515dcccd1d5f4c49a4ef69bd868db6a1d0475a3be2236cd6
           manifest.yaml: 33fd87f317bdcbfe227ef1f0232fb5b85e3c5c3a5b0c2d64d171ae01a3c37754
+      - version: 1.0.1
+        appVersion: 2.4.9
+        channel: stable
+        files:
+          README.de.md: 90598ebcc9d184215adc3a7f8180861a3e61ab76f1a8b1f5f99046dae330c611
+          README.md: 38f0a9003c644ce0a8b28772ea57e6c0f1584518506bc944555a23548cb9d34f
+          compose.yaml: 54c8ce03bdfeaffcb94ad9fb58b5d16d7fff3ef64fc58ffc5475d3ffe54bd6d0
+          manifest.yaml: 64ca27dd76b2a9608bdc76c70a498f0b66121eed7f7727822ec25a532024ca37
   - name: java
     title: Java and Kotlin
     summary:
@@ -837,6 +1109,14 @@ apps:
           README.md: b69c21914a71f8485a9fd9e621f19d3d718a574503e39f3df6061c55707f3cc2
           compose.yaml: 95399b38369020fbb756f16cc8b2e5e27d8e75ff00ef4040658f4a3194b91122
           manifest.yaml: 517544986fb057836888eb9125b53ed98af48f8975382814f95be9fc813cd3cb
+      - version: 1.0.1
+        appVersion: "25"
+        channel: stable
+        files:
+          README.de.md: 97b909acd586e8752358bdf0ba7859a9bb6e29e69d2b6e6c8766dfb982c7a32c
+          README.md: b69c21914a71f8485a9fd9e621f19d3d718a574503e39f3df6061c55707f3cc2
+          compose.yaml: e8f8d956abb8d1a8547901ce76dfbcee39d85c6446bcdb57be855de94d4e4631
+          manifest.yaml: 3d163153a787580b6edf52203c5d968f11d5f07959d2eb34a2487d0254b73219
   - name: jellyfin
     title: Jellyfin
     summary:
@@ -859,6 +1139,14 @@ apps:
           README.md: 17c6d18c9179d86463445e1b3a0a2ecbda20873768054813502b171f1151251f
           compose.yaml: baaf2e381a3ebbada4745f379896bc56463c2d2526510bc0be03ade9c00ed4be
           manifest.yaml: 53ab4cf879450e8779aa8bfa37836e9bf969dacf93e33b7768856b8747633b00
+      - version: 1.0.1
+        appVersion: "12.4"
+        channel: stable
+        files:
+          README.de.md: 5faead3f04bc7f3087925ec8beeaf67cce7b92cd7fb3fe6608d8c01f27dc9823
+          README.md: 17c6d18c9179d86463445e1b3a0a2ecbda20873768054813502b171f1151251f
+          compose.yaml: a2c4e10e60e9cb2a4b8ac5964e41e6ea3e3a82a3803e62fb8969329432496bfa
+          manifest.yaml: 9d6e42e7736c2a8ff899c5da1e7645114e36330d06d8615580ea8cfc85086217
   - name: jenkins
     title: Jenkins
     summary:
@@ -882,6 +1170,14 @@ apps:
           README.md: 8729041a8ee265e4cc62d4e1b89afbed69b9721e4fbb85dde10b9aa97be2e553
           compose.yaml: d1faf5ca49c2fb67bfbfcb168afacd454eaf83483856c2c0932b0e633fa25a4c
           manifest.yaml: 67a3e1312b0b44d3ce0a40669b0cd8d88305e1ad12db6138682dd21bbbfd930a
+      - version: 1.0.1
+        appVersion: 2.580.3
+        channel: stable
+        files:
+          README.de.md: b44efd0f3c24b34151377dad3b947035478874ccb8a36969768e79bcc574ebb5
+          README.md: 8729041a8ee265e4cc62d4e1b89afbed69b9721e4fbb85dde10b9aa97be2e553
+          compose.yaml: 62a1fa6b83fd13d784ffce7a47be10585a213b1c9d92efff9e0d99b6dc6be7d3
+          manifest.yaml: 45be88eaea44296ba6f9703702ac3eaabbb30bce716305634c4700f921fa45e7
   - name: joomla
     title: Joomla
     summary:
@@ -905,6 +1201,14 @@ apps:
           README.md: 987ef9edc49b8e4485a847b149f8a79bd1e9aba549eba80681e4693a89f2e78c
           compose.yaml: 5829b441e636fb3be93427d30b3d3c7709a07662465d2ec13b8eed0644d33633
           manifest.yaml: b6da79007f5c004bf55f3cf1546c1ec81277589879745342da391ee4c0073e8e
+      - version: 1.0.1
+        appVersion: 6.2.2
+        channel: stable
+        files:
+          README.de.md: 379e0d250b69c80bea31c52aa8537fe98105f0941cec166411e0c23afcbdbffe
+          README.md: 987ef9edc49b8e4485a847b149f8a79bd1e9aba549eba80681e4693a89f2e78c
+          compose.yaml: 70f207ec1d0087cfc2e15535349b80292c82de2bc49394f7da1e4ce5e4cbd85e
+          manifest.yaml: 0223ff89497cad9854edd3271a659fa397e4b4b7c9c7100b259062430020236b
   - name: kafka
     title: Apache Kafka
     summary:
@@ -928,6 +1232,14 @@ apps:
           README.md: 71e2bcf0159a30673c9eb0c8511e8434d3d395cc272444ccfea11075f618e687
           compose.yaml: 95159955b46b606970591fbdd0d38034c92f5ef9a7983831a265f246b75a0e62
           manifest.yaml: 7876fd5fe1c2b15d7160c7c085db2abf772aef400e34cc5baa5874dc9d80431a
+      - version: 1.0.1
+        appVersion: 4.4.0
+        channel: stable
+        files:
+          README.de.md: dd35d398b0a91d891332f2d71b097d6c1dce9427daec224926d03160b0328354
+          README.md: 0f31138490f1b76ad784296680f68d0d28b2370cdcff72c958ba819faac70814
+          compose.yaml: 713c6be9e186a41b37f2c93f381ebed9d89a1400d26075f44b700149c426259c
+          manifest.yaml: 02f08b7eab22c0b93cd8869590e0ac1ba507347bd777aa058a0e94360d992195
   - name: keycloak
     title: Keycloak
     summary:
@@ -959,6 +1271,14 @@ apps:
           README.md: cee552042cf4001c1ac575a3d59e05544d6fa7a826db01f66ffeb13e8cad993d
           compose.yaml: d73afe48cf9e4d1b9dc15619cd3541d8b648b74f6b99039910981593cc7ba6d4
           manifest.yaml: e8acb404958a138b80ed81e62b4b97eecde7db5549f15ddebc4312e20402f769
+      - version: 1.0.2
+        appVersion: 26.8.4
+        channel: stable
+        files:
+          README.de.md: 2534e405a0fb7d0d36f6c7a7605779e6783fe4b982c869c615bf575df8efebb1
+          README.md: cee552042cf4001c1ac575a3d59e05544d6fa7a826db01f66ffeb13e8cad993d
+          compose.yaml: 07696a1eeb96d9b83040dfc23380c8fbd1514e25a90bb5d8b97996beeb2d8c2b
+          manifest.yaml: 34ff6bfcfe79bcb81e5f0ff5169d88dcb99c08ea71f92b5c6b99b46683de642e
   - name: kimai
     title: Kimai
     summary:
@@ -982,6 +1302,14 @@ apps:
           README.md: 1d23f7b1c253ec955b5490353acc02834033c053ac3dc50afed5823adca782c3
           compose.yaml: 3cd2274379572b25219592be509c8faf1b7a8968dd88656d4d0345e8bee537b2
           manifest.yaml: 641ffa1479d5a85df8b1d4e236c4ee6191e220c1bbe0173939c97c482eb05e75
+      - version: 1.0.1
+        appVersion: 2.78.0
+        channel: stable
+        files:
+          README.de.md: dc162f627f2a0be7ed993c346e72fa3f0dee361e2b71104ddee12086a9249464
+          README.md: 1d23f7b1c253ec955b5490353acc02834033c053ac3dc50afed5823adca782c3
+          compose.yaml: 949fa5bde4709493a702310c63a578d79f2dc4ce9c6e31863d2b35fe97069529
+          manifest.yaml: 0c2e5702b14dc2de53fa8552481ba87670cafd7f340aebcdbead6b9f340d0348
   - name: ktor
     title: Ktor
     summary:
@@ -1005,6 +1333,14 @@ apps:
           README.md: f3eb5cb1209977c5437f93728d37ddde7fb922f387ee211f7b1484c0f20f36a3
           compose.yaml: 41f12ced80ab2e2346751b5d9282ac0b27000bd5d131d8249514d79789ae8db0
           manifest.yaml: d541045c4c75f499f9781e1bbc063d3b29637f43406d1748a1455f6a94ea8668
+      - version: 1.0.1
+        appVersion: 3.6.3
+        channel: stable
+        files:
+          README.de.md: b5c536cda523135485383b65fcf905de74d1e6a4bd16bd0f2813f4a301531aff
+          README.md: f3eb5cb1209977c5437f93728d37ddde7fb922f387ee211f7b1484c0f20f36a3
+          compose.yaml: a799cc4cd8e38c256c8a85bd2e217e1164de6e2da1695de260f2bac499ca2ce9
+          manifest.yaml: bc2c4f8ed16bf52bcaa31c42befed27d97dd48ecb2ea86352d6a8bbfcbb3a41a
   - name: laravel
     title: Laravel
     summary:
@@ -1028,6 +1364,14 @@ apps:
           README.md: 70b4efdc2555f977ba7fa5f33c632c0a4b9e17af94a96aa3ed190107a1c88f0d
           compose.yaml: 7c06a05ab8592597c8f13fa81b5dec0ea9948570d158e788cab6f43886cbdd9c
           manifest.yaml: 4f18bc1a1022326293088eab347f78457ab45bd70c87beba944daa67e0080377
+      - version: 1.0.1
+        appVersion: "13"
+        channel: stable
+        files:
+          README.de.md: 52a00acb0028c9441df3c6ce78184467b0255194f9e6f26e7aba8edf297b5dfa
+          README.md: 70b4efdc2555f977ba7fa5f33c632c0a4b9e17af94a96aa3ed190107a1c88f0d
+          compose.yaml: cfb27ee3ec8c2278e5607d4eb5be1da1656fdb11fa8a48fc6bfbc1b74dbc40d1
+          manifest.yaml: a3f6588cfc9af23a1b723fd09bc5b887a7f694af4a840c65296c4839b53edbda
   - name: librenms
     title: LibreNMS
     summary:
@@ -1051,6 +1395,14 @@ apps:
           README.md: f5973c20169bbdcdfe5090e79729c04db2d78f62775326505a29e4dc313e3180
           compose.yaml: 730fe8a410701a45c2995b65ae4591a0793aaef250b9518ecf073c371b553e90
           manifest.yaml: e75a710e19b307eaa32fdd97b8146069dc961e1b78c35ba34cddde0c65973e1d
+      - version: 1.0.1
+        appVersion: 26.12.2
+        channel: stable
+        files:
+          README.de.md: 05e4124971cd49a23dea73140fd2bd564ce4fd4fed1d0b9c0ead6f5ba6d79daa
+          README.md: f5973c20169bbdcdfe5090e79729c04db2d78f62775326505a29e4dc313e3180
+          compose.yaml: 65f701c99277e4f8aa860e9e87d0fd8d2499db21dd888a90a9179355e39330f0
+          manifest.yaml: 9485dcdeacac5a63a74e1074d47270ba5dd1642e207d5123207ef5787dcebb1b
   - name: listmonk
     title: listmonk
     summary:
@@ -1074,6 +1426,14 @@ apps:
           README.md: 0b30834cd1ddefcc3f489d9f4ed41e25dae91ea939db2d76a8658829c9e3f3b1
           compose.yaml: 737081fdee8a7f6b8dcb427d6a0f56b81dd87244eb2c24b96feb0293e18db418
           manifest.yaml: 4c7d6901fd88ddc91dd67fc97fc7eda2ddf3de919153c3b4ec3bc0f6910421e4
+      - version: 1.0.1
+        appVersion: 6.2.0
+        channel: stable
+        files:
+          README.de.md: 2e302c24a30e3ca37b6094e8647647589a7392c9a697ce17b0a14674a784adb2
+          README.md: 0b30834cd1ddefcc3f489d9f4ed41e25dae91ea939db2d76a8658829c9e3f3b1
+          compose.yaml: 3335abdaac80408210885027fd41fc264af34115839cd2a67e44a3d039a2fdd5
+          manifest.yaml: 4240b5258d7e7bb056d6f245d66aeeed0ae8f7b08112af3c68e5c8cca786011f
   - name: mariadb
     title: MariaDB
     summary:
@@ -1096,6 +1456,14 @@ apps:
           README.md: fb9d73a56f9d622932a4807072d5c3f677d16a6489de3d96d7a9a68f84460057
           compose.yaml: cadc629a77056a10980255dbc1338e010d31644b1f323ecf0b54a759c0ad8ad6
           manifest.yaml: 3c74b0369819c00991700432f757d59e57c20fcfc32c16b4abedb85d95bca4a6
+      - version: 1.0.1
+        appVersion: 12.3.4
+        channel: stable
+        files:
+          README.de.md: 79d9116c8b9cb6f41f68eee9ec4400ea1cf685c665621888c77311f6c46ad693
+          README.md: fb9d73a56f9d622932a4807072d5c3f677d16a6489de3d96d7a9a68f84460057
+          compose.yaml: 1be4e429affdf9fc2cb8f5adceffa20f9a0c6aa0bfeec8b8f1f3c81873a6c916
+          manifest.yaml: 141257f07277a6cacb23b15b49846417ac931a1716d18b133657af46925f20ec
   - name: matomo
     title: Matomo
     summary:
@@ -1119,6 +1487,14 @@ apps:
           README.md: 4d15fd243c9d881f1e255881cb022996ae2cb588dd31d4d466bf837ada421236
           compose.yaml: 0be733c3dc621bce87f8d03fb91588d8413d2a430ac6bf174e19971142ab4763
           manifest.yaml: a60aeeeba40ef26de6be2f9903e43f7b57ce4fe4f5baaf3a338a6691cbcd2555
+      - version: 1.0.1
+        appVersion: 6.0.1
+        channel: stable
+        files:
+          README.de.md: 925f434cfb9d9be46af036593afade894628533f324b881f0f4cff8443b5d53b
+          README.md: 4d15fd243c9d881f1e255881cb022996ae2cb588dd31d4d466bf837ada421236
+          compose.yaml: ddae591e3a64a389be545650599c3b9d59d19d36394b374211414cfc436a51c1
+          manifest.yaml: 46b1331333813cc74d39ae7a8fe176887dbf579b02c2454ad8744b22dc917457
   - name: matrix
     title: Matrix
     summary:
@@ -1141,6 +1517,14 @@ apps:
           README.md: ab378d5a3ad7280ba4ac17c750071993bd3b5e80d5f8735cef2b6016f0216c45
           compose.yaml: a008881da68cbcb2991c123e68baf37f3c41c9c77efdaf5f2ce5e7c6a990a104
           manifest.yaml: 08409899d9919e74da3120c3a6a38daf3f9892aa1018e3653186917c38b4cb5c
+      - version: 1.0.1
+        appVersion: 1.167.1
+        channel: stable
+        files:
+          README.de.md: 36048e79c93abad596b0d8ee25285efaf0e3b0749f1f8bda2f7a9377a4caf138
+          README.md: ab378d5a3ad7280ba4ac17c750071993bd3b5e80d5f8735cef2b6016f0216c45
+          compose.yaml: 7b5d7a1a2be0c186809fd8d9c1d346c3a7c034ca5cddede37e3739d6a69ed643
+          manifest.yaml: 49795fcc8a3db0f2805f9578448791477e9767d6110878be48fbee73d2e2834b
   - name: mautic
     title: Mautic
     summary:
@@ -1164,6 +1548,14 @@ apps:
           README.md: 0655ffbade7f6ff2fa3db518d956d6991235651bd143027c4469f8406d8e58c7
           compose.yaml: 492638626b21e4b3132f186eb131b650e44df64c10b0da73996c9a6bc1fc464b
           manifest.yaml: 944e1df050a6dda40a3961fc096245ce8f7be6b9e11d211779ef53ab1c5f6bda
+      - version: 1.0.1
+        appVersion: 7.2.4
+        channel: stable
+        files:
+          README.de.md: 76c25dc760625cba6050eac2dd4a0b35adbf22f7d0e278f63d88b82db53a618d
+          README.md: 0655ffbade7f6ff2fa3db518d956d6991235651bd143027c4469f8406d8e58c7
+          compose.yaml: a0e8c0d9017697389df5cfa49c774d96fbe1086d2baad57d00c2673a57267f22
+          manifest.yaml: 597ad1f50f6734ad7561e1b9cd996d8c295a5aa7386f9f8d2abc3253e9226eef
   - name: mediawiki
     title: MediaWiki
     summary:
@@ -1187,6 +1579,14 @@ apps:
           README.md: cb5b8aeafed52abf9624b24a7dd3d755980c667ef5bf68294a3cb08dfaa6e51a
           compose.yaml: fe63e0ed9c1eac7b351f99d3f92e367a412a0cc47c261906610af7f625d84145
           manifest.yaml: 4c07fb3c9a59336faa29962f9f903782121c3e5a3befd4adc530e6d561553037
+      - version: 1.0.1
+        appVersion: 1.47.2
+        channel: stable
+        files:
+          README.de.md: d20f794a944ea6fe3f9ab2c2254e03be1231e9455fb34c481811054b6e021c4e
+          README.md: cb5b8aeafed52abf9624b24a7dd3d755980c667ef5bf68294a3cb08dfaa6e51a
+          compose.yaml: c89cfc01ddc7ccc6b62dde1f528d4ee4aaeeab81b2aa2a3214a0f509ff46b000
+          manifest.yaml: 11c2e7756b6681c0d7ffb59a99ebed96e63a66020790176e2ab074e26e4ec7a5
   - name: metabase
     title: Metabase
     summary:
@@ -1210,6 +1610,14 @@ apps:
           README.md: 1671181339ca5be83ce65973f125095b185da5ead2a1cfa45fcc6230cda64ca5
           compose.yaml: 36f810a8117a4f79a28b2fc22acfa63034a64eb6cb04d1bdcc2fb808efd7c5ef
           manifest.yaml: 4faebd7225d237629a2fe3899f8314674920b431bd11273dd2efa6b0f4795f87
+      - version: 1.0.1
+        appVersion: 0.66.4
+        channel: stable
+        files:
+          README.de.md: 94409063d8e7a0efb7bc4d4533ffd99926b8277e5b4d03eaec9216032849f243
+          README.md: 1671181339ca5be83ce65973f125095b185da5ead2a1cfa45fcc6230cda64ca5
+          compose.yaml: e1a5796901e0c72abe8522a6653f29935ffbcc5c30a8661cf88778cdfc1ddb74
+          manifest.yaml: 332b71f874014277236e3dd213f3350ba8e8a5914e65667aedb8c47921450d44
   - name: mikopbx
     title: MikoPBX
     summary:
@@ -1233,6 +1641,14 @@ apps:
           README.md: 68e0c5e03a5d4dd4f0e1f78140cda23a782e35bc55745c4df0fe888501af96ea
           compose.yaml: 6d7817f73b9947bbed4dd1eb7fb1c96cc8add4f5eb8eb2800c49219ff70ff89e
           manifest.yaml: 8ed1173b177585e9fe3ba1ebf64d1217f9b28dce5f5a4e99d767a8cbb08bd305
+      - version: 1.0.1
+        appVersion: 2026.11.1
+        channel: stable
+        files:
+          README.de.md: 7c4d198deeb768b345de9e9081d221f8c7b23f431dc0f16e9c128baafdcc2608
+          README.md: 68e0c5e03a5d4dd4f0e1f78140cda23a782e35bc55745c4df0fe888501af96ea
+          compose.yaml: abfb2e85e634453b77f3a42d89bcb5ce8c589fae25cad7cf11d40df234064ee0
+          manifest.yaml: a6ce7d491773d2cdad476111bbe8e8729cef490a03ed8aa5ff3307276be6310d
   - name: moodle
     title: Moodle
     summary:
@@ -1256,6 +1672,14 @@ apps:
           README.md: 7f956e8baa17deb4fa487b3a9678676d4abffa67abbc2b39fd4fd2220461e228
           compose.yaml: dbc51a4d997a23ce6765bc58b21b27279365cb7163ac1c02bfeecf857b0c2823
           manifest.yaml: 11a977e88cbecd0f6a3a91c5cd96bbdc4abc3b052cee9e4d4f920ba549880548
+      - version: 1.0.1
+        appVersion: 5.3.2
+        channel: stable
+        files:
+          README.de.md: 68d83235e944ebedbdf30e9758f2285ddd01c2645ee25e9da465cac6250b4355
+          README.md: 7f956e8baa17deb4fa487b3a9678676d4abffa67abbc2b39fd4fd2220461e228
+          compose.yaml: 00e2f50945b117e5e9f255bb09a140c04b4c3e050520278099519ea3f6b337ab
+          manifest.yaml: c27b612b27a7dbbb3286fe313dc964e09da07c3cf78f62063a8b4ca621b9ca27
   - name: mosquitto
     title: Eclipse Mosquitto
     summary:
@@ -1287,6 +1711,14 @@ apps:
           README.md: 05ddad36883319ef0c6ec76ddcf1912dac6da5edc8ce7fffc6d46664c0d8a2d5
           compose.yaml: 33f96a8504c2f27141ce1e93aa37dac2aced2e614b9bbbf5fc3050fb4a7294bc
           manifest.yaml: 39c99d7e072eb496354fe6bc7f963550e1d009982cc1d24c5a74898ef669b150
+      - version: 1.0.2
+        appVersion: 2.0.23
+        channel: stable
+        files:
+          README.de.md: c9aee7315a7093219e6c8702d9d3a43e910ce66c10cfbbedf214a50a5707ef12
+          README.md: 05ddad36883319ef0c6ec76ddcf1912dac6da5edc8ce7fffc6d46664c0d8a2d5
+          compose.yaml: db09125bf289ebdb5d3816f235206f8710c50f1b4b56751452689b1406d25911
+          manifest.yaml: 2c8be50e5db9c53e7f987d7fe975db60df5233e7dacd04cccb5fc3648f83acbd
   - name: mysql
     title: MySQL
     summary:
@@ -1309,6 +1741,14 @@ apps:
           README.md: e951a7d91704543a08af39ab88747d9abb66d999681ed735263c3ddff6b5d1ef
           compose.yaml: 99424eeda83995a79a0f83c241161e133bcc5dbb9ad943951c6d5feb0da41231
           manifest.yaml: 4211e47bd56db7031311858d3cbe2175742baf4e7ff0ac187e56439ffd837ad4
+      - version: 1.0.1
+        appVersion: 9.7.4
+        channel: stable
+        files:
+          README.de.md: 1aa64cbef1e9d369f8e6ef01dad1f44a8a46893a1779de30d1d8f669b32ec9aa
+          README.md: e951a7d91704543a08af39ab88747d9abb66d999681ed735263c3ddff6b5d1ef
+          compose.yaml: 0bec522834502692abb79df3b53bc9f079d3961fed5cba3c49bd715de8d35b01
+          manifest.yaml: 091d728aeb47a2d2d607ce8bc89ae12be368daca1bacc8bc47413d6148900f6b
   - name: nats
     title: NATS
     summary:
@@ -1331,6 +1771,14 @@ apps:
           README.md: 3eff5352ed8d930f52279720d9ab9e1edb6a647da8492b291bd54b2babd69e14
           compose.yaml: 256d99f9db27b3f4c9a04670c9cc7a485605c54736946f1a0b3fc8602bf8e65f
           manifest.yaml: 380661b9fd083c55851cfdc91782280e60e74b69517c6db9b2c00b0a6fa5d509
+      - version: 1.0.1
+        appVersion: 2.15.4
+        channel: stable
+        files:
+          README.de.md: 445db5f9a4f36e909ca4303887c8776f19182954d353b7f98484130dba639b54
+          README.md: 3eff5352ed8d930f52279720d9ab9e1edb6a647da8492b291bd54b2babd69e14
+          compose.yaml: 87e30fa5bb28bfb9ac025cc19f2c7b8247a273988c865483f9ca0b3c299e9990
+          manifest.yaml: 0496e345a0b38f3ddc8252abf2c53bebf47445982eb75a86053ffb801a3e35e9
   - name: nestjs
     title: NestJS
     summary:
@@ -1354,6 +1802,14 @@ apps:
           README.md: ca2f7357f6a7583f2c0aa549624649d94ddfd76a093683b247060fb47af89d77
           compose.yaml: 52d071fa29e9f050ce699e370797e192764a0dffa46a7733a61245c3dc999f63
           manifest.yaml: 6bf74b919779cab9adc8a94976f44ee129f06beb58c21be0e3dc335f0b073863
+      - version: 1.0.1
+        appVersion: "12"
+        channel: stable
+        files:
+          README.de.md: 308df7122690e877be911b313837076d770eb2b6ae2a9942f52e868782c9317d
+          README.md: ca2f7357f6a7583f2c0aa549624649d94ddfd76a093683b247060fb47af89d77
+          compose.yaml: 2e00d073e66000d2a808dd680f5d470ce0eda3c444733c4794bf0d233677f665
+          manifest.yaml: 09094d971e1aae9dd65363a37c00da0b5bdced9cd156c0f8a49ea2a4f460b9fc
   - name: netbox
     title: NetBox
     summary:
@@ -1377,6 +1833,14 @@ apps:
           README.md: 162b48dcf8d5545796c5a18821b2dd5999a1b1ab284dee5e8f1755cc484e32e8
           compose.yaml: fd51eb5f0d0fc452b18547625303bb60f5d09acb389ec669d2785e5635b9c4d9
           manifest.yaml: 3c891069b5c76c932f6c1db63f416ca36a7740b3f8b4f0c567d5b9d6d36d53d8
+      - version: 1.0.1
+        appVersion: 4.7.8
+        channel: stable
+        files:
+          README.de.md: 12ad64163385330402b3fcc916c6f6e0f86de0520a66d9ef2b121e7dfbe45378
+          README.md: 162b48dcf8d5545796c5a18821b2dd5999a1b1ab284dee5e8f1755cc484e32e8
+          compose.yaml: 8e88e13b2c12a8ed75ac82cab65d996c25445e98c4e7103b86ce03f4d9824b78
+          manifest.yaml: c81beb53b64e8b52bd0533ed9650f3fe3fbca07939229ea556e54e6894c03dfe
   - name: nextcloud
     title: Nextcloud
     summary:
@@ -1400,6 +1864,14 @@ apps:
           README.md: ae9fc1bc02dfd29b026b1536746afc5d8b5649d477586535525c967e9bb3a258
           compose.yaml: b717f591c1e2706dafd8d600001e302787f1015fd66d957e6389198b73de44f3
           manifest.yaml: 173d110a50cb4d73baad331afe665c94120f3244a9bdbc93c49bcc06bfd9daf9
+      - version: 1.0.1
+        appVersion: 35.0.4
+        channel: stable
+        files:
+          README.de.md: 0281a071b6c43464b2849000d36f74a69021e3852bf4295284667d0fbabc638b
+          README.md: ae9fc1bc02dfd29b026b1536746afc5d8b5649d477586535525c967e9bb3a258
+          compose.yaml: 75c5390a01d07f7710716f8a5ab9c33ec741e3e402d23c3e8cb7183e4f0be848
+          manifest.yaml: 9159e496e7361d8f7f7eb2b23c59133bb2374bcbfb63e8f248b06076cc113f86
   - name: nextjs
     title: Next.js
     summary:
@@ -1423,6 +1895,14 @@ apps:
           README.md: 34b3a403ff51bc151fa2c352cf72f8a44617c9c31f4975cefd56819b855a2190
           compose.yaml: 3fb137b9f507bb79a4713fbb34334d3d0275e69978019e5423ff58e37591879a
           manifest.yaml: 341693672d4dc5a017e402d6346a4fd692d814fdd594a9e8674e8f306f3514d1
+      - version: 1.0.1
+        appVersion: 16.5.3
+        channel: stable
+        files:
+          README.de.md: 45029b32cca2abb46735d50d6d9b91e8bff3081e69dce8bc9ff3f8a92c6b2e81
+          README.md: 34b3a403ff51bc151fa2c352cf72f8a44617c9c31f4975cefd56819b855a2190
+          compose.yaml: 30f188eea52f4c9a1108e987e950eaaf5786d38017f98bfd0a2092902e85d6d6
+          manifest.yaml: 1b32baffd22bc84fab4abfb5d7c4e0b191e796dd1e5d22d3426ddf0b5d5868f7
   - name: node-red
     title: Node-RED
     summary:
@@ -1446,6 +1926,14 @@ apps:
           README.md: cba597ea3f7817e913d094ec941684d44de3155b4661f16a3cd2a3782772a7ba
           compose.yaml: 55fb5fe778a624828a122ab85d5560d0b28fe7a926ca143c7b97531da4944c98
           manifest.yaml: 416a98219f216f4ebfa30ab84a83d1eac8d1e47b5b6ede4d8215941028d75ca7
+      - version: 1.0.1
+        appVersion: 5.0.12
+        channel: stable
+        files:
+          README.de.md: 8bfd50bc3304731a23e00a880520d639f29ce5d106dc3b24ff70a07aa61147f9
+          README.md: cba597ea3f7817e913d094ec941684d44de3155b4661f16a3cd2a3782772a7ba
+          compose.yaml: df614c5a1972d9f5f84326613c2d4391bf2e65217244410351f7caae6e1dee89
+          manifest.yaml: 954ec8d1759893137da4d07f5c1960176f0460e529fd52027e79ba1709d02815
   - name: nodejs
     title: Node.js
     summary:
@@ -1469,6 +1957,14 @@ apps:
           README.md: 1119312440e5cdf158582625030a262800c96e83df0bd699a9a4b584132ac12d
           compose.yaml: c56fc73c2e6ba8a6a310a3a3bc4ddbd198fc8c6f2e875d079532d00bcfab9eb8
           manifest.yaml: b9d875eb48352482f80eff71e88c2a253d9f6dc567b65ec870f5724392886ac2
+      - version: 1.0.1
+        appVersion: 26.15.1
+        channel: stable
+        files:
+          README.de.md: c1c6bd16db1737d391bca5ae281c1c530d6382b5b54f153edbbf43a04688ff7b
+          README.md: 1119312440e5cdf158582625030a262800c96e83df0bd699a9a4b584132ac12d
+          compose.yaml: 89d0311015b888913239abf52cbec38b009b48605f77a790305f0781b6a262a5
+          manifest.yaml: 65ae5a812abb4b3dd3e9e23608d7c9c2055360648084de959a9bb75f94f11064
   - name: ntfy
     title: ntfy
     summary:
@@ -1492,6 +1988,14 @@ apps:
           README.md: 9a0bb62815f0a4652cb58b6c865a2e43b0ca87a39d48e987b27e3c244f687791
           compose.yaml: 65f4261921ac000da8aefb28a5f28238e3c52e9f0272d01a5268ceb6cf169a5f
           manifest.yaml: a4548fe6d17cb8a6f44671a06dbf3f10069455ee2059f3d051c277439b58345f
+      - version: 1.0.1
+        appVersion: 2.40.0
+        channel: stable
+        files:
+          README.de.md: c6ef5f026992cd1a97c4c750f10efd14e1f6cc26282489e19901e35fb68b91ce
+          README.md: 9a0bb62815f0a4652cb58b6c865a2e43b0ca87a39d48e987b27e3c244f687791
+          compose.yaml: 48e16bb2a5bbc55c2099f74e55e2605c64bbf9b1a560368b822f2f027e6cebc5
+          manifest.yaml: e8d67e4670c11fc2f55afe61d335116c147d04936cabf54f27bcbef39b25805c
   - name: nuxt
     title: Nuxt
     summary:
@@ -1515,6 +2019,14 @@ apps:
           README.md: e29776c339a0c7f66387dac41797edde033ea370434d56aefcda29a0954d18ba
           compose.yaml: 9e3a4f0cccbbac2e085b3db6c9eaeb32660f061f709061f7df4e22a9500c148b
           manifest.yaml: 17ba691aaf4573e1e53626464e207a430579bf8b973f8af243d1693991ac997a
+      - version: 1.0.1
+        appVersion: "4.2"
+        channel: stable
+        files:
+          README.de.md: e7e351e640f40145d5cd00f781ccf6b0b95995c5828bbeeda073ebd0a51fbebd
+          README.md: e29776c339a0c7f66387dac41797edde033ea370434d56aefcda29a0954d18ba
+          compose.yaml: a8f63553b635fc22ebeb9ada8b7278c3f8b4c264683017ffce96226373cb5e9e
+          manifest.yaml: cdce0aade63c49ab75e5286e631b9ec718cc0c1bd0a3acfefda4eaa464669a77
   - name: odoo
     title: Odoo Community
     summary:
@@ -1538,6 +2050,14 @@ apps:
           README.md: a9dea988d2743c1c8b00c5c51080292ff9404b0c376d41c679db1ddcf365e91b
           compose.yaml: e4cbd525a5344e4735990efe9a04964cc9083c931ef88f4317e0e3f3fde5f9c2
           manifest.yaml: 16b100fe3fb5fe3c08d31ad1cfed0b4c0dc80fcdc7f4c12e4c1eccb6b1a87f08
+      - version: 1.0.1
+        appVersion: "20.0"
+        channel: stable
+        files:
+          README.de.md: 9c8cecce253f38c8401824f82719671055c818aa5c243ad19adc3a4be5f9c4c9
+          README.md: a9dea988d2743c1c8b00c5c51080292ff9404b0c376d41c679db1ddcf365e91b
+          compose.yaml: f16bf0eada256eb534d0cd878381ecc507a44c733ed35f055e36b580de9adf90
+          manifest.yaml: d802a398a064d092441ec7ba00ab9b44a9c221abfd6583179162cb173ac6374a
   - name: ollama
     title: Ollama
     summary:
@@ -1561,6 +2081,14 @@ apps:
           README.md: 1560f90afc3c6860be6bd93d1327a5912620e0c8965da52eda9f8a39cb12a26e
           compose.yaml: 6c045b8531a61af294ccc12c5c90ea30266584ce1b2af89a23d3acabec3b9f38
           manifest.yaml: 22cc960d32e97ec37aec09caa2b16907dc0a865acd59558b1730478edc8562f0
+      - version: 1.0.1
+        appVersion: 0.40.26
+        channel: stable
+        files:
+          README.de.md: fcf0fbe0d93fdd0e96f9c13d1eb6b0a39620b3420c7e4b05821f69a83db8effc
+          README.md: 1560f90afc3c6860be6bd93d1327a5912620e0c8965da52eda9f8a39cb12a26e
+          compose.yaml: 24e0095856892f2ceeeb9c097577cb4c1b9ed8f6e075b7574fa066d9561280c9
+          manifest.yaml: b836c8f2bfc1ab1d659d2ba61306fdeeeea859c588fe777bdd6d899c27c3c7f7
   - name: openbao
     title: OpenBao
     summary:
@@ -1584,6 +2112,14 @@ apps:
           README.md: 40088340fd937377c1a9f69e2519fb9ab637bd9fa9a7cd36f23d1a953a7a00e4
           compose.yaml: 3dd3a86c3f912f25c2678b832041eed97869e51c1abfd310ffebd360490f40dd
           manifest.yaml: 6eb8fdb05cc95f897d97d03115c85149b54cb199faa023f5806200cb1a531a09
+      - version: 1.0.1
+        appVersion: 2.7.4
+        channel: stable
+        files:
+          README.de.md: 5b81e87b3d904d6ecb57ea11172c26c7983363e530454a92f58f1f64c8224214
+          README.md: 40088340fd937377c1a9f69e2519fb9ab637bd9fa9a7cd36f23d1a953a7a00e4
+          compose.yaml: 26a1aa33d89a28f2f608b42c46b24fee4f7c1b07f67490b607d74552c5937741
+          manifest.yaml: 8bb274f187ed4a93777178f81b6b4732fe9ccbf4ad3e136d0ccda0465b0931a3
   - name: openproject
     title: OpenProject
     summary:
@@ -1607,6 +2143,14 @@ apps:
           README.md: 5d1e500ff052ea4d38590df9cf82575c109724a8dbc59347f298cff7b6683cb0
           compose.yaml: 202012d4c38d02300e342fe612b623b317519fed3c0811494083bea66e1913a0
           manifest.yaml: 1ab819886ac22329a4a4d2835cd3de07ccb71ede9b5a0d92f1525e595e351c9c
+      - version: 1.0.1
+        appVersion: 18.0.3
+        channel: stable
+        files:
+          README.de.md: 81932a268d6945892a4fc11d043d4001d457aa2b69c462777556328288ff4950
+          README.md: 5d1e500ff052ea4d38590df9cf82575c109724a8dbc59347f298cff7b6683cb0
+          compose.yaml: 13cdc03512558bca1ae72170cbd783715d8c5ecfdb8a8b16487947faf64f3c1e
+          manifest.yaml: cf4464d7029e190b97f65e615d87a18083993a0e6b9fdbe1deca7487c4aba4a7
   - name: opensearch
     title: OpenSearch
     summary:
@@ -1630,6 +2174,14 @@ apps:
           README.md: a89edc546433bf4c1eddc8db70962f563cc55f21a6cd1c3fcc0d8b2c48dbc06d
           compose.yaml: 7f8eda38ad1fd01f621a676b4ad809aba1181c74e8c576bd51fb5c25015442bf
           manifest.yaml: 0796ae9551646421e62465b73cc3fbebe5084f8c99e9b47110847cbce5daf1e0
+      - version: 1.0.1
+        appVersion: 3.10.1
+        channel: stable
+        files:
+          README.de.md: b722617eccca5b3090958614d52eed90e5b08451b1d8d19e0c0d5cb5cd1e49f2
+          README.md: a89edc546433bf4c1eddc8db70962f563cc55f21a6cd1c3fcc0d8b2c48dbc06d
+          compose.yaml: 376ac241b94262d8058d652fde9f692c0d9ab3cb3899e0906d87dabdfe288537
+          manifest.yaml: e4895477257919f18100970bbaaa43aafc4f8036e229abc54984887d4618949c
   - name: paperless-ngx
     title: Paperless-ngx
     summary:
@@ -1653,6 +2205,14 @@ apps:
           README.md: 65069887a46c7c6ac6359035f811bbf25c2800ddc9c962a75552d2a0e3b702e4
           compose.yaml: 54bf3b67c384f32100f9a92973fb052b61bd1a05307a69b01eab152eafa68e4c
           manifest.yaml: 4da289b68540d7ef6c2d1050800357f80382bd0d2c559aeabca79e687d3e1222
+      - version: 1.0.1
+        appVersion: 3.6.3
+        channel: stable
+        files:
+          README.de.md: 4ce015ce318bb2ae554b99fccef40eec0ff1709671922226176c8189a5caff08
+          README.md: 65069887a46c7c6ac6359035f811bbf25c2800ddc9c962a75552d2a0e3b702e4
+          compose.yaml: 0ab038076e050216bda01f90f9d87b95df10cb7f0321e07ead61b11b0d306785
+          manifest.yaml: 7a80a2a750eef4681a2661b1942dc5994b27b2624a9b9eaf89b5b60a5791e84f
   - name: passbolt
     title: Passbolt
     summary:
@@ -1676,6 +2236,14 @@ apps:
           README.md: e6ff0fecb6252830cf4faa7385f176131ad24bff4a787821031478a25e038094
           compose.yaml: 24f7defa8b4f6589b3c64983410490bdcffda8e3c97c9c2e667a8eb04d25ccb7
           manifest.yaml: 7aa7b8e4c15159167a31df873e71b3b2657dc7f3ec96574b753246a016b7fdf1
+      - version: 1.0.1
+        appVersion: 5.19.0
+        channel: stable
+        files:
+          README.de.md: 0476592750ba3308f6d31080172d4b29feb03fd5d8f67fa5ba9e994067e7eb0e
+          README.md: e6ff0fecb6252830cf4faa7385f176131ad24bff4a787821031478a25e038094
+          compose.yaml: cb9d03e611a137449cde0275c3e3bfd1bb93ec7086b825f15358fc780ef94ee0
+          manifest.yaml: cbfd3d91b97847dd43515f3c4e3ba539f7a0fc82ab4720082595df71980e74e5
   - name: php
     title: PHP
     summary:
@@ -1699,6 +2267,14 @@ apps:
           README.md: 93b146266d5e2996a9c714ae9b75696548f04cefacd5c0320a49cab6224fc79c
           compose.yaml: 116f4475bab3a89290954fba0c4460efd92c05acdd0cbd2c5971e6b688297e24
           manifest.yaml: bc1bfbabd1fe3991132bc457ac87597f0b7a4091910f60fafbca3597f04989ae
+      - version: 1.0.1
+        appVersion: 8.5.14
+        channel: stable
+        files:
+          README.de.md: 4b290ce8237b29230de2d5924cefe17cd4dd5a9adb94051e662102d5e96359ba
+          README.md: 93b146266d5e2996a9c714ae9b75696548f04cefacd5c0320a49cab6224fc79c
+          compose.yaml: 5241d8b92737d12002b54a526c37e11425f846e626ed093948fb0d8f9160e111
+          manifest.yaml: 6bff212a4665ceaf27e898a1189b222b6ee95087e4e9b86422b890797c5b711b
   - name: phpmyadmin
     title: phpMyAdmin
     summary:
@@ -1722,6 +2298,14 @@ apps:
           README.md: 31eb6ed37a47bc4fa8802a2ad10f0227432ed4da771e18025959ae4f9a74f1dc
           compose.yaml: bdf0e0df1ea96ff40afbb0d8c5f4056fcfd3691613ef83cd489b2a8890072f61
           manifest.yaml: a97a4018fd64d8115be13548cbafd43d715e3207be79d26929fd5f21ce1b6a1d
+      - version: 1.0.1
+        appVersion: 5.2.3
+        channel: stable
+        files:
+          README.de.md: 4ecb418312e3f197906f27b9213d76f253d1e6ca2f8049caba2a16b1aff0eaa8
+          README.md: 31eb6ed37a47bc4fa8802a2ad10f0227432ed4da771e18025959ae4f9a74f1dc
+          compose.yaml: 2289ee3f304d92056f67561dee0a6c3646e5e757bd9a47d1abbf3f5cf858766f
+          manifest.yaml: 979170f7bb7119a764c3c5a66400a2779dc28001173e5abc0d72df7d90f151a4
   - name: pi-hole
     title: Pi-hole
     summary:
@@ -1745,6 +2329,14 @@ apps:
           README.md: 2c7fc33351a64cbf82d20b776cb028bde19846f455ff53d5da8a5e5945e498e1
           compose.yaml: 3ac7e95cd36fa88906fbb0fd9bcb4c7b5fb5548a471402de7e8adbc819d769af
           manifest.yaml: d808e0ca6708d0cd00ae3212f478e4e6747e4afea5c0678b90406e46025e989d
+      - version: 1.0.1
+        appVersion: 2026.12.0
+        channel: stable
+        files:
+          README.de.md: ff10a86338325fba64d523283c10990233503d2917177a63a513b94869ea51bd
+          README.md: 2c7fc33351a64cbf82d20b776cb028bde19846f455ff53d5da8a5e5945e498e1
+          compose.yaml: 3db920bdb9a363ea4bdde2594082351e72b512f58a61643cdc8c46e907b6eda3
+          manifest.yaml: 51e101720f805847a8a6340839a7dfb915f62cc9d5fb786488163b8ce6ffb697
   - name: postgres
     title: PostgreSQL
     summary:
@@ -1767,6 +2359,14 @@ apps:
           README.md: db3eeb48798316a67d98f1a452d4b77214a2120a114c4d44b29ca2ba405b2e3f
           compose.yaml: 3e43592894a74fc1f2cd697771c9918af89d682df2dfc43a7104c45f511b5a6a
           manifest.yaml: 6f86a16d98c490614522a24722668613d226a9e95d4f103ab2151aa4255b03ef
+      - version: 1.0.1
+        appVersion: "17.12"
+        channel: stable
+        files:
+          README.de.md: 356e8620224bead8bbb313b280ef49fe2a4ccc7bad823a1ffa5192036766ef69
+          README.md: db3eeb48798316a67d98f1a452d4b77214a2120a114c4d44b29ca2ba405b2e3f
+          compose.yaml: e31a8f525c349604c3256f908daec2e85bc221d6b1bbc4022681238031174ce1
+          manifest.yaml: ffefff4bdc0bfd78c2f23b45767d8d3b8ce141893a268adbcdf34c133f4f869c
   - name: prestashop
     title: PrestaShop
     summary:
@@ -1790,6 +2390,14 @@ apps:
           README.md: 62fc25c71bc4f3c3dd8febfd6ffb18f88249281f29cfd80a14e83cc34f6d9924
           compose.yaml: f494b589a18241cdf12ca5c86a673e3fe7ca3786c8340f0492890f59e0846e61
           manifest.yaml: d89ce1d65218f4cae7b6ddd55ffb1159c7e56feeb1533af83d1816010543de02
+      - version: 1.0.1
+        appVersion: 9.2.2
+        channel: stable
+        files:
+          README.de.md: 30a02a568671fbaf57b565aec28321bde233452d4031c8994ca0c5066eb07411
+          README.md: 62fc25c71bc4f3c3dd8febfd6ffb18f88249281f29cfd80a14e83cc34f6d9924
+          compose.yaml: 8bdf280d16f8c78968eced037b95231795f449f826056327aa4dac14ba270619
+          manifest.yaml: 939fdc40bd9556cfbb197ca2243f5164a4415dca92df18eaa3f08ab42d76455d
   - name: prometheus
     title: Prometheus
     summary:
@@ -1813,6 +2421,14 @@ apps:
           README.md: d8ac79f60ab4d071f439896f79adf759423049fbfda63fcc90cf2423b384d8e0
           compose.yaml: 756d008e83bd99e794bc6a6d9534870d45fdfca03c1fde92458c5b1d6b102011
           manifest.yaml: 85c9134edf651674121e4ee8326261137d1433adb201f804149085ce28126f54
+      - version: 1.0.1
+        appVersion: 3.17.0
+        channel: stable
+        files:
+          README.de.md: ffaaf07d92538903d7bf289e4de51f306dcb44d54c82a8c27cb5c36965e50418
+          README.md: d8ac79f60ab4d071f439896f79adf759423049fbfda63fcc90cf2423b384d8e0
+          compose.yaml: 6d2e73442f0d795ce49cca4fbdf03058f34309b7245ff2914b0b810a90c2f330
+          manifest.yaml: 7fffe7e76ef2bf78a614c19b6ec90442e87296b47fdd301a516591ea9e6e1351
   - name: python
     title: Python
     summary:
@@ -1836,6 +2452,14 @@ apps:
           README.md: 249f9380982e28fbbf772b5253dd3e3f73d6b406093291dbb0537f85c3f44a9a
           compose.yaml: a7abc7d3d90ec65ed59241d55487f7b305291cc69c7508df01523dc8254a642d
           manifest.yaml: 8d9b6ab47912b9fff5bd01c33697b1a8b0691f75f3d4f5e02d2847383c7075bb
+      - version: 1.0.1
+        appVersion: 3.15.3
+        channel: stable
+        files:
+          README.de.md: 282d3c26fc38b17aee6d8e41721d098ac36528c81e6d8e40627bc23d3b43367c
+          README.md: 249f9380982e28fbbf772b5253dd3e3f73d6b406093291dbb0537f85c3f44a9a
+          compose.yaml: f09d5be930c9f1f6f33260b1e3f849fb54d830001a08ebc8740358deb2623df1
+          manifest.yaml: 0fec0102088740aa793b8753f743ed29489dcf5ed88ee77bf9ebb2a63e52948b
   - name: qdrant
     title: Qdrant
     summary:
@@ -1867,6 +2491,14 @@ apps:
           README.md: bc2ae54cf6ce4759a7612472d291637335734d1f92493fd02b32cc7e9c92211e
           compose.yaml: 58b8cbea37f29ae60193322fa8cdc026455b43dcacb944e10e95cf2e4751ee16
           manifest.yaml: 932fb9d67195b43fa902e70e8a294e4eb39a504afe6387df86c89680b0dbb33c
+      - version: 1.0.2
+        appVersion: 1.21.0
+        channel: stable
+        files:
+          README.de.md: 8d7bb7044ffb57f71bb8321b978fce30ceca29123d7d1e88d13ae9ae40a00f49
+          README.md: bc2ae54cf6ce4759a7612472d291637335734d1f92493fd02b32cc7e9c92211e
+          compose.yaml: 7c8d7ccc53d20a87af3afdf387c656d765fe9b3bc4c868da64761300642f8035
+          manifest.yaml: f9ff98f6be0d2d4c19da3c6d60a7201882dbf9b33eb5280333c9d12c99fd0bfd
   - name: rabbitmq
     title: RabbitMQ
     summary:
@@ -1889,6 +2521,14 @@ apps:
           README.md: 54506b921c3c9006888d0226fcfdc68f26dc0757c5ad8c131830e18bb1bff8da
           compose.yaml: 76bcd86810737144aca80913980b3d7db0d4ae93d298e206ea8aa06b10e0e5c9
           manifest.yaml: e130c6a1a991724660e1a38e01f797dc5eb081bada5731b0621091a78c988f7e
+      - version: 1.0.1
+        appVersion: 4.4.2
+        channel: stable
+        files:
+          README.de.md: 578203b2af4eff17677a08adb5b72850aaced72cfdf60bc3b862666f55d009d1
+          README.md: 54506b921c3c9006888d0226fcfdc68f26dc0757c5ad8c131830e18bb1bff8da
+          compose.yaml: 4870420bb4dcd68b78d0a042e32852c4572c1ed2d1c2e15a2cafea5d78177f7a
+          manifest.yaml: 4113066e64bacab8e4cd7e098db2da1a053dc16daf52d71629ab690570f535ab
   - name: rails
     title: Ruby on Rails
     summary:
@@ -1912,6 +2552,14 @@ apps:
           README.md: 6a3d3546d1dd709c11fb7dde609bf07f28b18cf144d4d0c5bea1dc2e8af92e41
           compose.yaml: 2d7e457c5e8bdb4d5cda2663de8ff26186f54ca2340498dd55993d800ec1cc70
           manifest.yaml: 6efdee49baeecd243a666ab641aa737d1e93828992770153495e7d441ec84e18
+      - version: 1.0.1
+        appVersion: "8.1"
+        channel: stable
+        files:
+          README.de.md: c26a272ac18f9e9c29d5fe94d0ae1a30c37d5da9286b1f95401406271e0b13b4
+          README.md: 6a3d3546d1dd709c11fb7dde609bf07f28b18cf144d4d0c5bea1dc2e8af92e41
+          compose.yaml: f8bdefa9bcc5d5d5cca6873c61b59fe9163ebdf1d10be1de0226d9086565fe0b
+          manifest.yaml: e19d59fe62cac0ec9ecead5f3726304c82207e47366ff2f2a6c5f6a3fe671bb9
   - name: redmine
     title: Redmine
     summary:
@@ -1935,6 +2583,14 @@ apps:
           README.md: 06357386f9f6bd0b8236819b1d7e7e1a15ef05e5937c6e78b23ec751adbe876c
           compose.yaml: aeefb2ae446f8c499d3cb887022d5bac0599820c605ee1e7dc0e551850785692
           manifest.yaml: 0deac5ff240460343d74e011638e93b95b183818976a11c934390736babe4af4
+      - version: 1.0.1
+        appVersion: 6.1.7
+        channel: stable
+        files:
+          README.de.md: 77b8da614885cc0bd5a07cfa3136f13e3a7c85cdefb7217711eb98980163ea06
+          README.md: 06357386f9f6bd0b8236819b1d7e7e1a15ef05e5937c6e78b23ec751adbe876c
+          compose.yaml: 6426f761087e101567d01bcc74aded7d0fd622baff2301943ecf6d1c99a53db9
+          manifest.yaml: e06230dc3844e40efd79e6a03a454bbbda3f9f39f47a93c41e675d0f7bd5f8b9
   - name: searxng
     title: SearXNG
     summary:
@@ -1958,6 +2614,14 @@ apps:
           README.md: ff85bf23dd584b9e97923f0cc741ea1ab59a8fffc51e614b9ab45ea5043847ab
           compose.yaml: 07e1597ad40d0ac60d50072d923d6e12d9355ef5743f5965ed891059c3ae5ec4
           manifest.yaml: bc9972d4fbf7093f35384524993531678813ae932b631f6def8001192472922e
+      - version: 1.0.1
+        appVersion: 2026.12.29
+        channel: stable
+        files:
+          README.de.md: d868376fa5242e76cc40147f90aeaa66d238287a5e9288483f46303f2c07c51a
+          README.md: ff85bf23dd584b9e97923f0cc741ea1ab59a8fffc51e614b9ab45ea5043847ab
+          compose.yaml: b8767b3ec8d0b19687a14b85b2d668afeaf34b1b429936539fe960d55cbeaf89
+          manifest.yaml: bfd8e785c5f0d6fe044c7994cc379fc5fc6919688e7f2c8852403e80c26dd81f
   - name: snipe-it
     title: Snipe-IT
     summary:
@@ -1981,6 +2645,14 @@ apps:
           README.md: 94d907691d3ab119f44a5c340732154c02923c79df868f91d051202fbfdfbb05
           compose.yaml: a2a7e214d4b134ac68f3293569a0542aa8ceac783d7cdbba87ba3304f6cc4bae
           manifest.yaml: 2337b342515a12cb3b7cb8c721a73f3d210d4921d9d02a908a1ced8f0c916314
+      - version: 1.0.1
+        appVersion: 8.8.7
+        channel: stable
+        files:
+          README.de.md: db2d0828a54b1d8ea504b7bf781476b7cd4367012016ec828dc4fba84adf9c25
+          README.md: 94d907691d3ab119f44a5c340732154c02923c79df868f91d051202fbfdfbb05
+          compose.yaml: 4c98b2568ea24888db729d142dc4e0ea58aae58291e1e884bc96757f5a9ab323
+          manifest.yaml: 2e95b78fed77cae00b7bbb091b2b4390a1ae984054898fa681637aed5b76f69c
   - name: spring-boot
     title: Spring Boot
     summary:
@@ -2004,6 +2676,14 @@ apps:
           README.md: 166cdff6ef1672ec91aa91e1146694c8e7f47897385a0951d8762166b6de40b8
           compose.yaml: cd9e723caa75ad9aca03684da53a5bde5d6c6102295e2f8642a63fce0630fa0d
           manifest.yaml: 23bd5553bc9fba96b8af719656643c0ed98bd8f30d0b81f12126ca5edda022f4
+      - version: 1.0.1
+        appVersion: "4.2"
+        channel: stable
+        files:
+          README.de.md: 8cecaab70ecd2d9135068e23763043cd5eec369df369e9f81c559c42aa16b6b1
+          README.md: 166cdff6ef1672ec91aa91e1146694c8e7f47897385a0951d8762166b6de40b8
+          compose.yaml: 51cba13234801932ee7105158b24a7d3d32255de1dead1d5b70864a1f48b2040
+          manifest.yaml: ed6bf99eea77d671f0cfd5fd28ac7086a908ac008136a1c2b5dae25e2405de91
   - name: static-website
     title: Static website
     summary:
@@ -2027,6 +2707,14 @@ apps:
           README.md: 9f3ded205c2f587d7a711d42b30b3a8ffe7d4736a32c5860ef2cc1a9076b0046
           compose.yaml: 7ffab850bae4a536f97252e705c9d1ad442f3e87050b5b234f739d30c1afd177
           manifest.yaml: 70e31a0c4db224545248b3398596e3d0e0dcf412bc8530d9e0a24669450a039c
+      - version: 1.0.1
+        appVersion: 1.31.7
+        channel: stable
+        files:
+          README.de.md: 447cc95d0163be1b1c3984d213ce5690fa8b24e9d85549fbf4e887c17c80ed3a
+          README.md: 9f3ded205c2f587d7a711d42b30b3a8ffe7d4736a32c5860ef2cc1a9076b0046
+          compose.yaml: 41f9a52de210e5bf229d97299b1e771edafcd8e2a94d83f4e85da44678605cdc
+          manifest.yaml: 31651c10ef7ae5ea450223587b4ff9ff7f92143d1052f10f0a581f7fbb77d820
   - name: symfony
     title: Symfony
     summary:
@@ -2050,6 +2738,14 @@ apps:
           README.md: 74e756c9e04e7390bc5e33b4756a8b3d9d40fe44d4e29888c4bbbd2141d231c0
           compose.yaml: 0e3f842becab9fab882b0b36028210969f8158ef3fc12817ad5c30b1bd8273af
           manifest.yaml: 2134a4271ccb0f13f0efa23bef8ba07036f230efad56bc497b725af537415ae4
+      - version: 1.0.1
+        appVersion: "8.1"
+        channel: stable
+        files:
+          README.de.md: ca13f093a52d6d9e077c57128e167fd01175899f49284c31477beb3cda86c16a
+          README.md: 74e756c9e04e7390bc5e33b4756a8b3d9d40fe44d4e29888c4bbbd2141d231c0
+          compose.yaml: 6f7178129859ddeb97f8b4e66c80080bc74ca95ba2d09d5be467b23bff655e02
+          manifest.yaml: a599cd0ed2fd05c6e59d9f2159ad3bd3d486153d05a24130d75c6dfc8339e027
   - name: technitium-dns
     title: Technitium DNS Server
     summary:
@@ -2072,6 +2768,14 @@ apps:
           README.md: ea8ee0e27346f2004bf44bda43fd322869b261c6edf5d3703c55e8ac9f858e66
           compose.yaml: f11c075ecdf16330db8e4e349387159b7d73069240f7dae129b7b603accbda3c
           manifest.yaml: 906a3f619f613c1c46942856a7d964087daf5c65f96b88b9a5a1c0855f9f2624
+      - version: 1.0.1
+        appVersion: 15.6.2
+        channel: stable
+        files:
+          README.de.md: 8966ecb7475012e82043faafaf478ebdf2b488fb3cd03759003c53786dee97fc
+          README.md: ea8ee0e27346f2004bf44bda43fd322869b261c6edf5d3703c55e8ac9f858e66
+          compose.yaml: 50af1d125743eef9dad4f2a681a2039fe9fa6dd7d9f68c115e39633f1a52e69a
+          manifest.yaml: 569e4babeb226deb384b3cd33ff130b71f277b49a2244cd92187b4da24352724
   - name: traefik
     title: Traefik (shared ingress)
     summary:
@@ -2094,6 +2798,14 @@ apps:
           README.md: b474b2c6574dbbdcad3dfcdf8734cdd506e40ba844a4c35ca83512b5e368d3cd
           compose.yaml: 3ebd327adc711e5661b3dbbda6f039e9518936fb65a217f047237322f29fd643
           manifest.yaml: acf1d3913f511ba7a2de42a727a9e46a9d80b6c9dabb724b71423fd30ff7cba7
+      - version: 1.0.1
+        appVersion: 3.8.3
+        channel: stable
+        files:
+          README.de.md: 31c652915690e8843d1e16daa4491d46f5968dbcb1ad29d00b06ba58e8dc81cf
+          README.md: b474b2c6574dbbdcad3dfcdf8734cdd506e40ba844a4c35ca83512b5e368d3cd
+          compose.yaml: 9c7339394492dcf3e604c6a6dd0ff873eb6eb180491b28ed0076bc62cb1f24a2
+          manifest.yaml: b9c20bc5fb45831f3fb5696f4e7c3ab518edf8fb2784464f2355a777f4d518f5
   - name: typesense
     title: Typesense
     summary:
@@ -2117,6 +2829,14 @@ apps:
           README.md: db15477737d0e174340827858c99a5780bd2e3ceb07858f4c03db82d7a8d55db
           compose.yaml: 1e4c1163baa2f4b3b1890f274aabc1f0ef0f83b0c1953b00f424d8da40a7fd7a
           manifest.yaml: 3d1bf73ce33aa301982d214160ec5fd8722da7f4499b99c28485887ea2ddd31e
+      - version: 1.0.1
+        appVersion: "30.2"
+        channel: stable
+        files:
+          README.de.md: 1259cc010aed754a447a77e21206fedd9f1a7133900e0a37ebf9bc08a5a1f317
+          README.md: db15477737d0e174340827858c99a5780bd2e3ceb07858f4c03db82d7a8d55db
+          compose.yaml: 363f0d110725cf59d959ac09755878ee2e4873868251c10ed6b4242af0f5f57c
+          manifest.yaml: de017d097ea5e2c6483f219f8f2081eaa630620124ffe5b87c9392c179fef59e
   - name: umami
     title: Umami
     summary:
@@ -2140,6 +2860,14 @@ apps:
           README.md: 8f522b951d64119b3b9f6071a5c3a1da434724f756b5ea0ae600c40bdc32c895
           compose.yaml: cd066df20c71f0c5b31b44be99c8cfd3fc3085911c240b07f40bb81cf5c2ff96
           manifest.yaml: eb66e09b747abdeafeafbdbb6d2ff465add6a0fc32ff27198be10533c3636d1a
+      - version: 1.0.1
+        appVersion: 3.5.1
+        channel: stable
+        files:
+          README.de.md: 4a36f083e9c6385124d745bfa99427327ac9c48f7f01c034548f9b7aec777989
+          README.md: 8f522b951d64119b3b9f6071a5c3a1da434724f756b5ea0ae600c40bdc32c895
+          compose.yaml: 533719b48ffee6f0d02a97c92ad10c085889f0bcca5a2cecfd645b0de2ad01b0
+          manifest.yaml: 39cfe3915f583ca7fccc1b001c3e8a29fd798a9630fd9f7e24bb2e8f9a9e7b95
   - name: uptime-kuma
     title: Uptime Kuma
     summary:
@@ -2162,6 +2890,14 @@ apps:
           README.md: a33282dd1a7ea76d59028d8b63c0bf57cc8a921635cc31cde3dfc00226df3af9
           compose.yaml: 4fb70b79ff77434b276529380ad27a0560322c7676e62b169ad36908ffbb699e
           manifest.yaml: 4106d7d3c06bff50c2d809d0e974245a80a178d8abbe6d7994ede72cf3d26536
+      - version: 1.0.1
+        appVersion: 2.5.13
+        channel: stable
+        files:
+          README.de.md: dcfb29344ae7c213c0e533b1a9181f005333fd01d456e5f46fc2432f3ced5d1f
+          README.md: a33282dd1a7ea76d59028d8b63c0bf57cc8a921635cc31cde3dfc00226df3af9
+          compose.yaml: 9f283bc95d22b3817b15fd9af49b5bf525c34af6660744fca2d9d9e671b8faac
+          manifest.yaml: 83c7965fc9fb5d9d0c2bd896bcd8e7da2579cbf5dd42a521a799dd1600af6954
   - name: valkey
     title: Valkey
     summary:
@@ -2185,6 +2921,14 @@ apps:
           README.md: 39de499489e27497aed5a757431ae9e2a366f9a7fa33ba50a1d73f0222be3459
           compose.yaml: 5ebb202499e4efc3b77a28e0fe38e97560157458c7ce1794ac7f9a46d3aceede
           manifest.yaml: 3b28f0493af51547c97b16f98be929ea394187ceee407badc7b7cbddfd856563
+      - version: 1.0.1
+        appVersion: 9.2.2
+        channel: stable
+        files:
+          README.de.md: eb1350f740e81453731394dfc9e8a267f1af68c3337d732b90c2dd7781c9cdd1
+          README.md: 39de499489e27497aed5a757431ae9e2a366f9a7fa33ba50a1d73f0222be3459
+          compose.yaml: 9524f9cb6731c427e19856079f0670de788e1d898a00c6bd7165bdf1d34005f3
+          manifest.yaml: 22dc3ade8ebe72bc6c0aab3dacedcb42af6409a07ad83860ef2aa3572bf58073
   - name: vaultwarden
     title: Vaultwarden
     summary:
@@ -2208,6 +2952,14 @@ apps:
           README.md: fb91853302057a542d0babda278776e3d35515f4696c3e4d24d111e1480d79fe
           compose.yaml: f8b32111e390e52316a74b761423ec7f481916ea8db0bce1e9c6a847f1db3d67
           manifest.yaml: 2f0d8b042773a1c212c559679664481ef7df638625af0dabb70d9a4ad47f14eb
+      - version: 1.0.1
+        appVersion: 1.38.0
+        channel: stable
+        files:
+          README.de.md: 24f2cb76e6bb8f913390d64f6959d0cc1224705bddfee52fa9b28139fcb3356b
+          README.md: fb91853302057a542d0babda278776e3d35515f4696c3e4d24d111e1480d79fe
+          compose.yaml: e33acf0091ee2dac61de3b0b005819186bed230be75974ee2e134ca1c94a59a5
+          manifest.yaml: 820e1ccc52279fc0436f133f5ef90228924cfb77a17dbe11c2fe11abdb6bcf4b
   - name: vikunja
     title: Vikunja
     summary:
@@ -2231,6 +2983,14 @@ apps:
           README.md: 66cb40abe7b3e92311c08420b7a7d005d1d404734c75f557abd5fb6f350786ea
           compose.yaml: 63a997a10debede4504951b3600081ed4e9864cabab1b21aaec1a11d58d8dc92
           manifest.yaml: 07f4d9a33c412e3bdb93cd6272a538bb04df05001f7470a8aaa5f39383ca74f3
+      - version: 1.0.1
+        appVersion: 2.9.1
+        channel: stable
+        files:
+          README.de.md: 4f43b3124d7af80cb753b1ad251b4ada2d2e4562d8d34e9f1bcb393486a0a6d7
+          README.md: 66cb40abe7b3e92311c08420b7a7d005d1d404734c75f557abd5fb6f350786ea
+          compose.yaml: 1067d600ab14b6d9d7a329477d5c62958961ee1ec9ddeecbac8df5d9a6d8831a
+          manifest.yaml: c1cf890a660ad3d6783e8aa06f34a72e6dd63e6cafa1f2c55b648496ff2f1f91
   - name: vite
     title: Vite (React, Vue, Svelte)
     summary:
@@ -2254,6 +3014,14 @@ apps:
           README.md: b71b5b08c70ff1fd319c3cbdd0413b4d14e2ed3462bb8a4aba359a94be096678
           compose.yaml: 91e8a69eb3442d8505e61df08a304cf77538329c92181be96ac2760e07617ca2
           manifest.yaml: 8b69f15670723b939b23ff4f32c5ddc32fdbdb2e75a9e61ef4dff02e7acb9a02
+      - version: 1.0.1
+        appVersion: "8"
+        channel: stable
+        files:
+          README.de.md: 3ecfc87deaa565b4cacd276fa8e2883cfc3c16458f9e6e54a12ff68d8a72abc4
+          README.md: b71b5b08c70ff1fd319c3cbdd0413b4d14e2ed3462bb8a4aba359a94be096678
+          compose.yaml: c3979f55b017fd18063ef6a9ed548d0a03a269efc756e58df7e86606a1d70296
+          manifest.yaml: 4116035423f14af2c55044343d446a611d5e130f1acb68880a979cd920173f63
   - name: wg-easy
     title: WireGuard Easy
     summary:
@@ -2277,6 +3045,14 @@ apps:
           README.md: d212a855d832574da4bc448d3bd7ec3249b387cc163502cd2c83df4a9ff0964d
           compose.yaml: dd443a512ebf92d173c75eb4779e1619d93a15325006a2d5cf5e20764f478c08
           manifest.yaml: a3498c31339d462ea94e915590c1d3869b1fb14962bb3821d3dc367055a8416f
+      - version: 1.0.1
+        appVersion: 15.5.0
+        channel: stable
+        files:
+          README.de.md: 307a37c93664cb79524e8343ca16c85651bdd2371ddd89a6139f1d83bd02d6d3
+          README.md: d212a855d832574da4bc448d3bd7ec3249b387cc163502cd2c83df4a9ff0964d
+          compose.yaml: 542d495faa2b005c2ce96efb544bdb7c669cac15042fe914c197aa0a48f4087d
+          manifest.yaml: bc21ee920b9b4ad07b56c671e68321aabab43adbf9bd0a7bcc6581df9c882a8e
   - name: wikijs
     title: Wiki.js
     summary:
@@ -2299,6 +3075,14 @@ apps:
           README.md: a42fdcfc038a26771bdc5811e79bd9382ed16383f3b098253661051606da6d33
           compose.yaml: f1d9f630a54d6ac342e88dbc5235cda56b3fbfc28ca4f97056dbbdddba81803e
           manifest.yaml: 8de46c14a1d7cefb58ff501e506808b090867b055a99294f6c5afe6d54914dd5
+      - version: 1.0.1
+        appVersion: 3.13.0
+        channel: stable
+        files:
+          README.de.md: 8433c8ab92b884162bb7beee93f386586cbdb6ef54756d4b06d2a45c8dfdeeac
+          README.md: a42fdcfc038a26771bdc5811e79bd9382ed16383f3b098253661051606da6d33
+          compose.yaml: 777d88909be9513bf7529fd8e5a5a1779d122c913a833bef2883ecfb54d845b0
+          manifest.yaml: 28061370937c64ea957dc4fc7b9d748be0a63557d9e0c32f73e7b6120f1bf755
   - name: wordpress
     title: WordPress
     summary:
@@ -2322,6 +3106,14 @@ apps:
           README.md: 76a9506334000a35b04395723fb9cfe4b5e5061669324382c5443f360585715b
           compose.yaml: 190dc56f2973199fba51a50fed6ee4928c4c60543ca03b9c5d38f7ec90394af9
           manifest.yaml: a2926a3638c66433506d3ecfc2e091268c39dfdd581111fd1c0273b2d0e9a4ca
+      - version: 1.0.1
+        appVersion: 7.2.0
+        channel: stable
+        files:
+          README.de.md: ee15bc07218cc7e25f9230fc5234edd055c1532cd9ab96a0fe92dd7d3f4c28d2
+          README.md: 76a9506334000a35b04395723fb9cfe4b5e5061669324382c5443f360585715b
+          compose.yaml: dcb1094deff7af2edd8992934fc51c756e8a435a0f95bdeeb40d998f408030e3
+          manifest.yaml: dc8400c399dcb2384f9da9c504bbc235433f2f1a9fea0913a308d0fc50882278
   - name: zabbix
     title: Zabbix
     summary:
@@ -2345,6 +3137,14 @@ apps:
           README.md: 5f6843231fdce6f8775feab9b5f89e7a4f8fff82163730596c175fc801133569
           compose.yaml: 6b86f81a4d54d460b48e8d24a821a48a0bac15fd02418cb135b927fa46511de6
           manifest.yaml: 997709507fbb1955627ae1b635cde83fb8b87e2e68d2b86d155539a5068ed38c
+      - version: 1.0.1
+        appVersion: 8.0.1
+        channel: stable
+        files:
+          README.de.md: 161cc49177106dfa1f2e5edeabf4d6f8abac84c1648e09d55854cab0f39448e1
+          README.md: 5f6843231fdce6f8775feab9b5f89e7a4f8fff82163730596c175fc801133569
+          compose.yaml: 43dbdfdb6154119aab19bbbfdaad90ba85aff4f3f79a039336cefd9bb4fb8499
+          manifest.yaml: 78f91c7e6bb2fdfa98072386a95be3caefbb58d9f6f71473a9df6cb80efe4a5a
   - name: zammad
     title: Zammad
     summary:
@@ -2368,4 +3168,12 @@ apps:
           README.md: f7458cf361a0e083c094909f638b8381a131eb86911bd2cb3ce73e460bceed57
           compose.yaml: 134ed7fc4371448b3375b5d84b6ca289e25af1048c650b0dc54326f04dd30711
           manifest.yaml: 4976b07636083dfe13e782fb834285c6999caf0e5cc14d3256e00f9845ef6826
+      - version: 1.0.1
+        appVersion: 7.3.1
+        channel: stable
+        files:
+          README.de.md: d9045a5350f174a81ecff51c4864e28e38d5863774ea97647a91aa9135b213c9
+          README.md: f7458cf361a0e083c094909f638b8381a131eb86911bd2cb3ce73e460bceed57
+          compose.yaml: 9826627b237b05c712af7aa257f1243a04a361c9479c3549e80bf28ed73f69af
+          manifest.yaml: 295aa514a328fdf75c90dfcca0f7ce6cc369b09581fba935856c26fbc2e9fa82
 takedowns: []

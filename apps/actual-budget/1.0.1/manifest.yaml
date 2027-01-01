@@ -1,0 +1,30 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: actual-budget
+version: 1.0.1
+appVersion: "26.12.0"
+releaseNotes:
+  en: "Suggested resource limits for new installations. Existing ones keep running as they are. Can now also be installed in a Docker Swarm."
+  de: "Vorgeschlagene Ressourcenlimits für neue Installationen. Bestehende laufen unverändert weiter. Lässt sich jetzt auch in einem Docker Swarm installieren."
+targets: [server, swarm]
+resources:
+  minMemoryMb: 192
+http:
+  - name: web
+    service: actual
+    port: 5006
+    label: { en: "Web interface", de: "Weboberfläche" }
+env:
+  - key: SERVER_PASSWORD
+    label: { en: "Server password", de: "Serverpasswort" }
+    description:
+      en: "Used for the first start only; change it in the application afterwards."
+      de: "Nur für den ersten Start; ändern Sie es danach in der Anwendung."
+    secret: true
+    required: true
+    generate: { length: 24, charset: alnum }
+outputs:
+  - { key: URL, label: { en: "Web interface", de: "Weboberfläche" }, value: "${http.web.url}" }
+  - { key: SERVER_PASSWORD, label: { en: "Initial server password", de: "Erstes Serverpasswort" }, value: "${env.SERVER_PASSWORD}", secret: true }
+updates:
+  from: ">=1.0.0"

@@ -1,0 +1,40 @@
+services:
+  ntfy:
+    image: binwiederhier/ntfy:v2.40.0@sha256:d8d5029228fea8cbb61feb0b1e1cc83d4efbf883912adf2c89faeb76cc8ea757
+    # Creates the administrator on the first start.
+    entrypoint:
+      - sh
+      - -c
+      - >-
+        mkdir -p /var/lib/ntfy/attachments && touch /var/lib/ntfy/user.db &&
+        NTFY_PASSWORD="$$ADMIN_PASSWORD" ntfy user add --ignore-exists --role=admin "$$ADMIN_USER" &&
+        exec ntfy serve
+    environment:
+      ADMIN_USER: ${ADMIN_USER}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      NTFY_BASE_URL: ${SITE_URL}
+      NTFY_BEHIND_PROXY: "true"
+      NTFY_LISTEN_HTTP: ":80"
+      NTFY_CACHE_FILE: /var/lib/ntfy/cache.db
+      NTFY_AUTH_FILE: /var/lib/ntfy/user.db
+      NTFY_AUTH_DEFAULT_ACCESS: ${DEFAULT_ACCESS}
+      NTFY_ATTACHMENT_CACHE_DIR: /var/lib/ntfy/attachments
+      NTFY_ENABLE_LOGIN: "true"
+      NTFY_UPSTREAM_BASE_URL: ${UPSTREAM}
+    volumes:
+      - data:/var/lib/ntfy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1/v1/health | grep -q true"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 20s
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 256M, pids: 1024 }
+
+volumes:
+  data: {}

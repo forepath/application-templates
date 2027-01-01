@@ -1,0 +1,70 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: joomla
+version: 1.0.1
+appVersion: "6.2.2"
+releaseNotes:
+  en: "Suggested resource limits for new installations. Existing ones keep running as they are. Can now also be installed in a Docker Swarm."
+  de: "Vorgeschlagene Ressourcenlimits für neue Installationen. Bestehende laufen unverändert weiter. Lässt sich jetzt auch in einem Docker Swarm installieren."
+targets: [server, swarm]
+resources:
+  minMemoryMb: 512
+http:
+  - name: web
+    service: joomla
+    port: 80
+    label: { en: "Website", de: "Website" }
+dependencies:
+  - name: mariadb
+    app: mariadb
+    version: ">=1.0.0 <2.0.0"
+    label: MariaDB
+    bundled: { services: [mariadb], volumes: [mariadb_data] }
+    provides:
+      HOST: { bundled: "${host.mariadb}", app: "${app.outputs.HOST}" }
+      PORT: { bundled: "3306", app: "${app.outputs.PORT}" }
+      PASSWORD: { bundled: "${env.BUNDLED_DB_PASSWORD}", app: "${app.outputs.PASSWORD}" }
+      USER: { bundled: "joomla", app: "${app.outputs.USER}" }
+      DATABASE: { bundled: "joomla", app: "${app.outputs.DATABASE}" }
+env:
+  - key: SITE_NAME
+    label: { en: "Name of the website", de: "Name der Website" }
+    description:
+      en: "Used for the first start only."
+      de: "Nur für den ersten Start."
+    default: "My website"
+    required: true
+    pattern: "[^\"\\\\\\\\$`]{1,80}"
+  - key: ADMIN_USER
+    label: { en: "Administrator", de: "Administrator" }
+    default: "admin"
+    required: true
+    pattern: "[A-Za-z0-9][A-Za-z0-9_.-]{0,38}"
+  - key: ADMIN_EMAIL
+    label: { en: "Administrator e-mail", de: "E-Mail des Administrators" }
+    type: email
+    default: "admin@${http.web.fqdn}"
+    required: true
+  - key: ADMIN_PASSWORD
+    label: { en: "Administrator password", de: "Administratorpasswort" }
+    description:
+      en: "Used for the first start only; change it in the application afterwards."
+      de: "Nur für den ersten Start; ändern Sie es danach in der Anwendung."
+    secret: true
+    required: true
+    generate: { length: 24, charset: alnum }
+  - { key: BUNDLED_DB_PASSWORD, secret: true, generate: { length: 32, charset: alnum } }
+  - { key: BUNDLED_DB_ROOT_PASSWORD, secret: true, generate: { length: 32, charset: alnum } }
+  - { key: DB_HOST, value: "${dep.mariadb.HOST}" }
+  - { key: DB_PORT, value: "${dep.mariadb.PORT}" }
+  - { key: DB_USER, value: "${dep.mariadb.USER}" }
+  - { key: DB_PASSWORD, value: "${dep.mariadb.PASSWORD}" }
+  - { key: DB_NAME, value: "${dep.mariadb.DATABASE}" }
+  - { key: SITE_HOST, value: "${http.web.fqdn}" }
+outputs:
+  - { key: URL, label: { en: "Web interface", de: "Weboberfläche" }, value: "${http.web.url}" }
+  - { key: ADMIN_USER, label: { en: "Administrator", de: "Administrator" }, value: "${env.ADMIN_USER}" }
+  - { key: ADMIN_PASSWORD, label: { en: "Initial administrator password", de: "Erstes Administratorpasswort" }, value: "${env.ADMIN_PASSWORD}", secret: true }
+  - { key: ADMIN_URL, label: { en: "Administration", de: "Verwaltung" }, value: "${http.web.url}/administrator" }
+updates:
+  from: ">=1.0.0"

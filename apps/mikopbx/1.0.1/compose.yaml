@@ -1,0 +1,43 @@
+services:
+  mikopbx:
+    image: ghcr.io/mikopbx/mikopbx:2026.11.1@sha256:2ca79dce4bb770a378b7f75cd6d6d341577b6e91c6ab3bbb511fe8aee2dcf45d
+    entrypoint: ["/sbin/docker-entrypoint"]
+    hostname: mikopbx
+    tty: true
+    environment:
+      PBX_NAME: MikoPBX
+      WEB_ADMIN_LOGIN: ${ADMIN_USER}
+      WEB_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      WEB_ADMIN_LANGUAGE: ${SITE_LANGUAGE}
+      WEB_PORT: "80"
+      REDIRECT_TO_HTTPS: "0"
+      SSH_DISABLE_SSH_PASSWORD: "1"
+      SIP_PORT: "5060"
+      TLS_PORT: "5061"
+      RTP_PORT_FROM: "10000"
+      RTP_PORT_TO: "10099"
+      ENABLE_USE_NAT: "1"
+      EXTERNAL_SIP_HOST_NAME: ${SITE_HOST}
+      EXTERNAL_SIP_IP_ADDR: ${PUBLIC_IP}
+      PBX_FIREWALL_ENABLED: "1"
+      PBX_FAIL2BAN_ENABLED: "1"
+      MIKOPBX_CONTAINER_FIREWALL: "1"
+    cap_add:
+      - NET_ADMIN
+    volumes:
+      - config:/cf
+      - storage:/storage
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsL -o /dev/null http://127.0.0.1:80/admin-cabinet/session/index && asterisk -rx 'core waitfullybooted' > /dev/null"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 240s
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 2G, pids: 4096 }
+
+volumes:
+  config: {}
+  storage: {}

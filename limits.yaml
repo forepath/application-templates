@@ -1,0 +1,546 @@
+# Suggested resource limits per app and service: the source of `deploy.resources.limits` in the compose files.
+# `npm run limits` writes them into a new version of each app (see README, "Resource limits").
+#
+# memory: about twice the highest use seen, so normal peaks fit. pids: a stop for runaway processes, far above normal use.
+# CPU stays without a suggestion: a full server slows applications down, it does not break them.
+# measured: false marks estimates. Set it to true once the values are based on `npm run measure`.
+apps:
+  actual-budget:
+    measured: false
+    services:
+      actual: { memory: 512M, pids: 1024 }
+  adguard-home:
+    measured: false
+    services:
+      adguard: { memory: 512M, pids: 1024 }
+      setup: { memory: 128M, pids: 256 }
+  adminer:
+    measured: false
+    services:
+      adminer: { memory: 256M, pids: 1024 }
+  agenstra-controller:
+    measured: false
+    services:
+      postgres: { memory: 512M, pids: 512 }
+      valkey: { memory: 256M, pids: 256 }
+      opensearch: { memory: 1536M, pids: 4096 }
+      api: { memory: 1536M, pids: 1024 }
+      worker: { memory: 1536M, pids: 1024 }
+      scheduler: { memory: 1G, pids: 1024 }
+      console: { memory: 512M, pids: 512 }
+      nginx: { memory: 128M, pids: 512 }
+  agenstra-manager:
+    measured: false
+    services:
+      postgres: { memory: 512M, pids: 512 }
+      api: { memory: 2G, pids: 4096 }
+  angular:
+    measured: false
+    services:
+      source: { memory: 1G, pids: 512 }
+      app: { memory: 3G, pids: 4096 }
+  bookstack:
+    measured: false
+    services:
+      mariadb: { memory: 768M, pids: 1024 }
+      bookstack: { memory: 512M, pids: 1024 }
+  chatwoot:
+    measured: false
+    services:
+      postgres: { memory: 512M, pids: 512 }
+      valkey: { memory: 256M, pids: 256 }
+      chatwoot: { memory: 1536M, pids: 1024 }
+      worker: { memory: 1G, pids: 1024 }
+  clickhouse:
+    measured: false
+    services:
+      clickhouse: { memory: 2G, pids: 8192 }
+  code-server:
+    measured: false
+    services:
+      code-server: { memory: 2G, pids: 4096 }
+  couchdb:
+    measured: false
+    services:
+      couchdb: { memory: 512M, pids: 1024 }
+  decabill:
+    measured: false
+    services:
+      postgres: { memory: 512M, pids: 512 }
+      valkey: { memory: 256M, pids: 256 }
+      opensearch: { memory: 1536M, pids: 4096 }
+      api: { memory: 1536M, pids: 1024 }
+      worker: { memory: 1536M, pids: 1024 }
+      scheduler: { memory: 1G, pids: 1024 }
+      console: { memory: 512M, pids: 512 }
+      nginx: { memory: 128M, pids: 512 }
+  django:
+    measured: false
+    services:
+      postgres: { memory: 512M, pids: 512 }
+      source: { memory: 1G, pids: 512 }
+      app: { memory: 768M, pids: 4096 }
+  dolibarr:
+    measured: false
+    services:
+      mariadb: { memory: 768M, pids: 1024 }
+      dolibarr: { memory: 512M, pids: 1024 }
+      cron: { memory: 512M, pids: 1024 }
+  drupal:
+    measured: false
+    services:
+      mariadb: { memory: 768M, pids: 1024 }
+      drupal: { memory: 768M, pids: 1024 }
+  erpnext:
+    measured: false
+    services:
+      mariadb: { memory: 768M, pids: 1024 }
+      valkey: { memory: 256M, pids: 256 }
+      cache: { memory: 256M, pids: 256 }
+      setup: { memory: 1536M, pids: 1024 }
+      erpnext: { memory: 1536M, pids: 1024 }
+      websocket: { memory: 512M, pids: 512 }
+      worker-short: { memory: 1G, pids: 512 }
+      worker-long: { memory: 1G, pids: 512 }
+      scheduler: { memory: 512M, pids: 512 }
+      proxy: { memory: 256M, pids: 512 }
+  espocrm:
+    measured: false
+    services:
+      mariadb: { memory: 768M, pids: 1024 }
+      espocrm: { memory: 512M, pids: 1024 }
+      worker: { memory: 512M, pids: 1024 }
+  etherpad:
+    measured: false
+    services:
+      postgres: { memory: 512M, pids: 512 }
+      etherpad: { memory: 512M, pids: 1024 }
+  fastapi:
+    measured: false
+    services:
+      source: { memory: 1G, pids: 512 }
+      app: { memory: 512M, pids: 4096 }
+  flask:
+    measured: false
+    services:
+      source: { memory: 1G, pids: 512 }
+      app: { memory: 512M, pids: 4096 }
+  forgejo:
+    measured: false
+    services:
+      postgres: { memory: 512M, pids: 512 }
+      forgejo: { memory: 512M, pids: 1024 }
+  freshrss:
+    measured: false
+    services:
+      freshrss: { memory: 256M, pids: 1024 }
+  frrouting:
+    measured: false
+    services:
+      frr: { memory: 512M, pids: 1024 }
+  garage:
+    measured: false
+    services:
+      garage: { memory: 512M, pids: 1024 }
+  ghost:
+    measured: false
+    services:
+      mysql: { memory: 1G, pids: 1024 }
+      ghost: { memory: 1G, pids: 1024 }
+  gitea:
+    measured: false
+    services:
+      postgres: { memory: 512M, pids: 512 }
+      gitea: { memory: 512M, pids: 1024 }
+  glpi:
+    measured: false
+    services:
+      mariadb: { memory: 768M, pids: 1024 }
+      glpi: { memory: 768M, pids: 1024 }
+  grafana:
+    measured: false
+    services:
+      grafana: { memory: 512M, pids: 1024 }
+  headscale:
+    measured: false
+    services:
+      headscale: { memory: 512M, pids: 1024 }
+      setup: { memory: 256M, pids: 256 }
+      headplane: { memory: 512M, pids: 512 }
+  healthchecks:
+    measured: false
+    services:
+      postgres: { memory: 512M, pids: 512 }
+      healthchecks: { memory: 512M, pids: 1024 }
+  hedgedoc:
+    measured: false
+    services:
+      postgres: { memory: 512M, pids: 512 }
+      hedgedoc: { memory: 512M, pids: 1024 }
+      setup: { memory: 512M, pids: 1024 }
+  immich:
+    measured: false
+    services:
+      postgres: { memory: 1G, pids: 512 }
+      valkey: { memory: 256M, pids: 256 }
+      immich: { memory: 2G, pids: 2048 }
+      machine-learning: { memory: 3G, pids: 2048 }
+  influxdb:
+    measured: false
+    services:
+      influxdb: { memory: 512M, pids: 1024 }
+  invoiceshelf:
+    measured: false
+    services:
+      postgres: { memory: 512M, pids: 512 }
+      prepare: { memory: 128M, pids: 256 }
+      invoiceshelf: { memory: 512M, pids: 1024 }
+  java:
+    measured: false
+    services:
+      source: { memory: 1G, pids: 512 }
+      app: { memory: 2304M, pids: 4096 }
+      tools: { memory: 2304M, pids: 4096 }
+  jellyfin:
+    measured: false
+    services:
+      jellyfin: { memory: 2G, pids: 2048 }
+  jenkins:
+    measured: false
+    services:
+      jenkins: { memory: 2G, pids: 4096 }
+  joomla:
+    measured: false
+    services:
+      mariadb: { memory: 768M, pids: 1024 }
+      joomla: { memory: 512M, pids: 1024 }
+  kafka:
+    measured: false
+    services:
+      kafka: { memory: 2G, pids: 4096 }
+  keycloak:
+    measured: false
+    services:
+      postgres: { memory: 512M, pids: 512 }
+      keycloak: { memory: 1536M, pids: 2048 }
+  kimai:
+    measured: false
+    services:
+      mariadb: { memory: 768M, pids: 1024 }
+      kimai: { memory: 512M, pids: 1024 }
+  ktor:
+    measured: false
+    services:
+      source: { memory: 1G, pids: 512 }
+      app: { memory: 2304M, pids: 4096 }
+      tools: { memory: 2304M, pids: 4096 }
+  laravel:
+    measured: false
+    services:
+      postgres: { memory: 512M, pids: 512 }
+      source: { memory: 1G, pids: 512 }
+      app: { memory: 1536M, pids: 4096 }
+      worker: { memory: 1536M, pids: 4096 }
+      scheduler: { memory: 1536M, pids: 4096 }
+  librenms:
+    measured: false
+    services:
+      mariadb: { memory: 768M, pids: 1024 }
+      valkey: { memory: 256M, pids: 256 }
+      librenms: { memory: 1G, pids: 1024 }
+      dispatcher: { memory: 1G, pids: 1024 }
+  listmonk:
+    measured: false
+    services:
+      postgres: { memory: 512M, pids: 512 }
+      listmonk: { memory: 512M, pids: 1024 }
+  mariadb:
+    measured: false
+    services:
+      mariadb: { memory: 1G, pids: 1024 }
+  matomo:
+    measured: false
+    services:
+      mariadb: { memory: 768M, pids: 1024 }
+      matomo: { memory: 512M, pids: 1024 }
+      archive: { memory: 512M, pids: 1024 }
+  matrix:
+    measured: false
+    services:
+      postgres: { memory: 512M, pids: 512 }
+      synapse: { memory: 1536M, pids: 1024 }
+      setup: { memory: 1536M, pids: 1024 }
+      element: { memory: 128M, pids: 256 }
+  mautic:
+    measured: false
+    services:
+      mariadb: { memory: 768M, pids: 1024 }
+      setup: { memory: 1536M, pids: 1024 }
+      mautic: { memory: 1536M, pids: 1024 }
+      worker: { memory: 1536M, pids: 1024 }
+      cron: { memory: 1G, pids: 1024 }
+  mediawiki:
+    measured: false
+    services:
+      mariadb: { memory: 768M, pids: 1024 }
+      mediawiki: { memory: 512M, pids: 1024 }
+  metabase:
+    measured: false
+    services:
+      postgres: { memory: 512M, pids: 512 }
+      metabase: { memory: 2G, pids: 2048 }
+  mikopbx:
+    measured: false
+    services:
+      mikopbx: { memory: 2G, pids: 4096 }
+  moodle:
+    measured: false
+    services:
+      postgres: { memory: 512M, pids: 512 }
+      moodle: { memory: 1G, pids: 1024 }
+  mosquitto:
+    measured: false
+    services:
+      mosquitto: { memory: 128M, pids: 256 }
+  mysql:
+    measured: false
+    services:
+      mysql: { memory: 1536M, pids: 1024 }
+  nats:
+    measured: false
+    services:
+      nats: { memory: 256M, pids: 1024 }
+  nestjs:
+    measured: false
+    services:
+      source: { memory: 1G, pids: 512 }
+      app: { memory: 1536M, pids: 4096 }
+  netbox:
+    measured: false
+    services:
+      postgres: { memory: 512M, pids: 512 }
+      valkey: { memory: 256M, pids: 256 }
+      netbox: { memory: 1536M, pids: 1024 }
+      worker: { memory: 1536M, pids: 1024 }
+  nextcloud:
+    measured: false
+    services:
+      postgres: { memory: 512M, pids: 512 }
+      valkey: { memory: 256M, pids: 256 }
+      nextcloud: { memory: 1536M, pids: 1024 }
+      cron: { memory: 1G, pids: 1024 }
+  nextjs:
+    measured: false
+    services:
+      source: { memory: 1G, pids: 512 }
+      app: { memory: 3G, pids: 4096 }
+  node-red:
+    measured: false
+    services:
+      node-red: { memory: 512M, pids: 1024 }
+  nodejs:
+    measured: false
+    services:
+      source: { memory: 1G, pids: 512 }
+      app: { memory: 768M, pids: 4096 }
+  ntfy:
+    measured: false
+    services:
+      ntfy: { memory: 256M, pids: 1024 }
+  nuxt:
+    measured: false
+    services:
+      source: { memory: 1G, pids: 512 }
+      app: { memory: 3G, pids: 4096 }
+  odoo:
+    measured: false
+    services:
+      postgres: { memory: 512M, pids: 512 }
+      odoo: { memory: 2G, pids: 1024 }
+  ollama:
+    measured: false
+    services:
+      proxy: { memory: 128M, pids: 512 }
+  openbao:
+    measured: false
+    services:
+      openbao: { memory: 512M, pids: 1024 }
+  openproject:
+    measured: false
+    services:
+      postgres: { memory: 512M, pids: 512 }
+      memcached: { memory: 128M, pids: 256 }
+      setup: { memory: 2G, pids: 1024 }
+      openproject: { memory: 2G, pids: 1024 }
+      worker: { memory: 1536M, pids: 1024 }
+      cron: { memory: 1G, pids: 512 }
+      hocuspocus: { memory: 512M, pids: 512 }
+      proxy: { memory: 128M, pids: 512 }
+  opensearch:
+    measured: false
+    services:
+      opensearch: { memory: 3G, pids: 4096 }
+  paperless-ngx:
+    measured: false
+    services:
+      postgres: { memory: 512M, pids: 512 }
+      valkey: { memory: 256M, pids: 256 }
+      paperless: { memory: 1536M, pids: 1024 }
+  passbolt:
+    measured: false
+    services:
+      mariadb: { memory: 768M, pids: 1024 }
+      passbolt: { memory: 512M, pids: 1024 }
+      setup: { memory: 512M, pids: 1024 }
+  php:
+    measured: false
+    services:
+      source: { memory: 1G, pids: 512 }
+      app: { memory: 512M, pids: 4096 }
+  phpmyadmin:
+    measured: false
+    services:
+      phpmyadmin: { memory: 256M, pids: 1024 }
+  pi-hole:
+    measured: false
+    services:
+      pihole: { memory: 512M, pids: 1024 }
+  postgres:
+    measured: false
+    services:
+      postgres: { memory: 1G, pids: 512 }
+  prestashop:
+    measured: false
+    services:
+      mariadb: { memory: 768M, pids: 1024 }
+      prestashop: { memory: 1G, pids: 1024 }
+  prometheus:
+    measured: false
+    services:
+      prometheus: { memory: 512M, pids: 1024 }
+      proxy: { memory: 128M, pids: 512 }
+  python:
+    measured: false
+    services:
+      source: { memory: 1G, pids: 512 }
+      app: { memory: 512M, pids: 4096 }
+  qdrant:
+    measured: false
+    services:
+      qdrant: { memory: 512M, pids: 1024 }
+  rabbitmq:
+    measured: false
+    services:
+      rabbitmq: { memory: 512M, pids: 1024 }
+  rails:
+    measured: false
+    services:
+      postgres: { memory: 512M, pids: 512 }
+      source: { memory: 1G, pids: 512 }
+      app: { memory: 1536M, pids: 4096 }
+  redmine:
+    measured: false
+    services:
+      postgres: { memory: 512M, pids: 512 }
+      redmine: { memory: 768M, pids: 1024 }
+  searxng:
+    measured: false
+    services:
+      searxng: { memory: 512M, pids: 1024 }
+      proxy: { memory: 128M, pids: 512 }
+  snipe-it:
+    measured: false
+    services:
+      mariadb: { memory: 768M, pids: 1024 }
+      snipe-it: { memory: 512M, pids: 1024 }
+  spring-boot:
+    measured: false
+    services:
+      postgres: { memory: 512M, pids: 512 }
+      source: { memory: 1G, pids: 512 }
+      app: { memory: 3G, pids: 4096 }
+      tools: { memory: 3G, pids: 4096 }
+  static-website:
+    measured: false
+    services:
+      source: { memory: 1G, pids: 512 }
+      web: { memory: 128M, pids: 256 }
+  symfony:
+    measured: false
+    services:
+      postgres: { memory: 512M, pids: 512 }
+      source: { memory: 1G, pids: 512 }
+      app: { memory: 1280M, pids: 4096 }
+  technitium-dns:
+    measured: false
+    services:
+      technitium: { memory: 512M, pids: 1024 }
+  traefik:
+    measured: false
+    services:
+      traefik: { memory: 256M, pids: 1024 }
+  typesense:
+    measured: false
+    services:
+      typesense: { memory: 512M, pids: 1024 }
+  umami:
+    measured: false
+    services:
+      postgres: { memory: 512M, pids: 512 }
+      umami: { memory: 512M, pids: 1024 }
+  uptime-kuma:
+    measured: false
+    services:
+      uptime-kuma: { memory: 512M, pids: 1024 }
+  valkey:
+    measured: false
+    services:
+      valkey: { memory: 512M, pids: 256 }
+  vaultwarden:
+    measured: false
+    services:
+      vaultwarden: { memory: 256M, pids: 1024 }
+  vikunja:
+    measured: false
+    services:
+      postgres: { memory: 512M, pids: 512 }
+      prepare: { memory: 128M, pids: 256 }
+      vikunja: { memory: 512M, pids: 1024 }
+  vite:
+    measured: false
+    services:
+      source: { memory: 1G, pids: 512 }
+      app: { memory: 1536M, pids: 4096 }
+  wg-easy:
+    measured: false
+    services:
+      wg-easy: { memory: 512M, pids: 1024 }
+  wikijs:
+    measured: false
+    services:
+      postgres: { memory: 512M, pids: 512 }
+      wiki: { memory: 768M, pids: 1024 }
+  wordpress:
+    measured: false
+    services:
+      mariadb: { memory: 768M, pids: 1024 }
+      wordpress: { memory: 768M, pids: 1024 }
+  zabbix:
+    measured: false
+    services:
+      postgres: { memory: 1G, pids: 512 }
+      zabbix: { memory: 1G, pids: 1024 }
+      setup: { memory: 512M, pids: 512 }
+      web: { memory: 512M, pids: 512 }
+      agent: { memory: 128M, pids: 256 }
+  zammad:
+    measured: false
+    services:
+      postgres: { memory: 512M, pids: 512 }
+      valkey: { memory: 256M, pids: 256 }
+      memcached: { memory: 128M, pids: 256 }
+      setup: { memory: 1536M, pids: 1024 }
+      zammad: { memory: 1536M, pids: 1024 }
+      websocket: { memory: 768M, pids: 512 }
+      scheduler: { memory: 1536M, pids: 1024 }
+      proxy: { memory: 256M, pids: 512 }

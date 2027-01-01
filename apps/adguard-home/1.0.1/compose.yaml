@@ -1,0 +1,72 @@
+services:
+  adguard:
+    image: adguard/adguardhome:v1.0.3@sha256:3b4649c9b1488ba0f4aca57c9a054bf70af1d712d34accd061c7d6fb7e450eb5
+    volumes:
+      - conf:/opt/adguardhome/conf
+      - work:/opt/adguardhome/work
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/login.html"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 30s
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 512M, pids: 1024 }
+
+  # Writes the first configuration, so that the open setup page never appears.
+  setup:
+    image: httpd:2.4-alpine@sha256:5f1037c652aeef1cba075073b478cccb3427c3926acf939f838f3eba33425b34
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+        f=/conf/AdGuardHome.yaml
+        if [ -s "$$f" ]; then echo "Already set up"; exit 0; fi
+        umask 077
+        hash=$$(printf '%s' "$$ADMIN_PASSWORD" | htpasswd -niB x | head -n 1 | cut -d: -f2)
+        cat > "$$f.new" <<EOF
+        http:
+          address: 0.0.0.0:3000
+        users:
+          - name: "$$ADMIN_USER"
+            password: "$$hash"
+        dns:
+          bind_hosts: [0.0.0.0]
+          port: 53
+          upstream_dns: ["$$UPSTREAM_1", "$$UPSTREAM_2"]
+          bootstrap_dns: ["$$UPSTREAM_1", "$$UPSTREAM_2"]
+          trusted_proxies: [127.0.0.0/8, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+          allowed_clients: [127.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 172.16.0.0/12, 192.168.0.0/16, "::1/128", "fc00::/7"]
+        filters:
+          - enabled: true
+            url: https://adguardteam.github.io/HostlistsRegistry/assets/filter_1.txt
+            name: AdGuard DNS filter
+            id: 1
+        schema_version: 35
+        EOF
+        mv "$$f.new" "$$f"
+        echo "Set up"
+    environment:
+      ADMIN_USER: ${ADMIN_USER}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      UPSTREAM_1: ${UPSTREAM_1}
+      UPSTREAM_2: ${UPSTREAM_2}
+    volumes:
+      - conf:/conf
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+    deploy:
+      resources:
+        limits: { memory: 128M, pids: 256 }
+
+volumes:
+  conf: {}
+  work: {}

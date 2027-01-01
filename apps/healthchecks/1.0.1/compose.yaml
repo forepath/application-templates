@@ -1,0 +1,75 @@
+services:
+  postgres:
+    image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    environment:
+      POSTGRES_USER: healthchecks
+      POSTGRES_PASSWORD: ${BUNDLED_DB_PASSWORD}
+      POSTGRES_DB: healthchecks
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U healthchecks -d healthchecks"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 512M, pids: 512 }
+
+  healthchecks:
+    image: healthchecks/healthchecks:v5.1@sha256:b9bbb91f605a57715808cb0c356e7e426727cd0223cc4138d1d2ef07b073f09b
+    # Migrates the database and creates the administrator on the first start.
+    command:
+      - sh
+      - -c
+      - >-
+        ./manage.py migrate && ./manage.py shell -c "exec(open('/decabill/setup.py').read())" && exec /opt/healthchecks/run.sh
+    environment:
+      DB: postgres
+      DB_HOST: "${DB_HOST}"
+      DB_PORT: "${DB_PORT}"
+      DB_USER: "${DB_USER}"
+      DB_PASSWORD: "${DB_PASSWORD}"
+      DB_NAME: "${DB_NAME}"
+      SECRET_KEY: ${SECRET_KEY}
+      DEBUG: "False"
+      SITE_ROOT: ${SITE_URL}
+      SITE_NAME: ${SITE_NAME}
+      ALLOWED_HOSTS: ${SITE_HOST},localhost,127.0.0.1
+      SECURE_PROXY_SSL_HEADER: HTTP_X_FORWARDED_PROTO,https
+      REGISTRATION_OPEN: "${ALLOW_REGISTRATION}"
+      DEFAULT_FROM_EMAIL: ${EMAIL_FROM}
+      EMAIL_HOST: ${SMTP_HOST}
+      EMAIL_PORT: "${SMTP_PORT}"
+      EMAIL_HOST_USER: ${SMTP_USER}
+      EMAIL_HOST_PASSWORD: ${SMTP_PASSWORD}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    configs:
+      - source: setup_py
+        target: /decabill/setup.py
+    depends_on:
+      postgres:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 512M, pids: 1024 }
+
+configs:
+  setup_py:
+    content: |
+      import os
+      from django.contrib.auth.models import User
+      from hc.accounts.views import _make_user
+      if not User.objects.exists():
+          user = _make_user(os.environ["ADMIN_EMAIL"].lower())
+          user.set_password(os.environ["ADMIN_PASSWORD"])
+          user.is_staff = user.is_superuser = True
+          user.save()
+
+volumes:
+  postgres_data: {}
