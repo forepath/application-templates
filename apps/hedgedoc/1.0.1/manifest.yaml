@@ -1,0 +1,64 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: hedgedoc
+version: 1.0.1
+appVersion: "1.12.3"
+releaseNotes:
+  en: "Suggested resource limits for new installations. Existing ones keep running as they are. Can now also be installed in a Docker Swarm."
+  de: "Vorgeschlagene Ressourcenlimits für neue Installationen. Bestehende laufen unverändert weiter. Lässt sich jetzt auch in einem Docker Swarm installieren."
+targets: [server, swarm]
+resources:
+  minMemoryMb: 384
+http:
+  - name: web
+    service: hedgedoc
+    port: 3000
+    label: { en: "Web interface", de: "Weboberfläche" }
+dependencies:
+  - name: postgres
+    app: postgres
+    version: ">=1.0.0 <2.0.0"
+    label: PostgreSQL
+    bundled: { services: [postgres], volumes: [postgres_data] }
+    provides:
+      HOST: { bundled: "${host.postgres}", app: "${app.outputs.HOST}" }
+      PORT: { bundled: "5432", app: "${app.outputs.PORT}" }
+      PASSWORD: { bundled: "${env.BUNDLED_DB_PASSWORD}", app: "${app.outputs.PASSWORD}" }
+      USER: { bundled: "hedgedoc", app: "${app.outputs.USER}" }
+      DATABASE: { bundled: "hedgedoc", app: "${app.outputs.DATABASE}" }
+env:
+  - key: ADMIN_EMAIL
+    label: { en: "E-mail of the first account", de: "E-Mail des ersten Kontos" }
+    type: email
+    default: "admin@${http.web.fqdn}"
+    required: true
+  - key: ADMIN_PASSWORD
+    label: { en: "Password of the first account", de: "Passwort des ersten Kontos" }
+    description:
+      en: "Used for the first start only; change it in the application afterwards."
+      de: "Nur für den ersten Start; ändern Sie es danach in der Anwendung."
+    secret: true
+    required: true
+    generate: { length: 24, charset: alnum }
+  - key: ALLOW_REGISTRATION
+    label: { en: "Allow registration", de: "Registrierung erlauben" }
+    type: boolean
+    default: "false"
+  - key: ALLOW_ANONYMOUS
+    label: { en: "Notes without signing in", de: "Notizen ohne Anmeldung" }
+    type: boolean
+    default: "false"
+  - { key: SESSION_SECRET, secret: true, generate: { length: 64, charset: alnum } }
+  - { key: BUNDLED_DB_PASSWORD, secret: true, generate: { length: 32, charset: alnum } }
+  - { key: DB_HOST, value: "${dep.postgres.HOST}" }
+  - { key: DB_PORT, value: "${dep.postgres.PORT}" }
+  - { key: DB_USER, value: "${dep.postgres.USER}" }
+  - { key: DB_PASSWORD, value: "${dep.postgres.PASSWORD}" }
+  - { key: DB_NAME, value: "${dep.postgres.DATABASE}" }
+  - { key: SITE_HOST, value: "${http.web.fqdn}" }
+outputs:
+  - { key: URL, label: { en: "Web interface", de: "Weboberfläche" }, value: "${http.web.url}" }
+  - { key: ADMIN_EMAIL, label: { en: "Account", de: "Konto" }, value: "${env.ADMIN_EMAIL}" }
+  - { key: ADMIN_PASSWORD, label: { en: "Initial password", de: "Erstes Passwort" }, value: "${env.ADMIN_PASSWORD}", secret: true }
+updates:
+  from: ">=1.0.0"

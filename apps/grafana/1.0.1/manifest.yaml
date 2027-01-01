@@ -1,0 +1,47 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: grafana
+version: 1.0.1
+appVersion: "13.4.1"
+releaseNotes:
+  en: "Suggested resource limits for new installations. Existing ones keep running as they are. Can now also be installed in a Docker Swarm."
+  de: "Vorgeschlagene Ressourcenlimits für neue Installationen. Bestehende laufen unverändert weiter. Lässt sich jetzt auch in einem Docker Swarm installieren."
+targets: [server, swarm]
+resources:
+  minMemoryMb: 256
+http:
+  - name: web
+    service: grafana
+    port: 3000
+    label: { en: Dashboards, de: Dashboards }
+env:
+  - key: GRAFANA_ADMIN_USER
+    label: { en: Administrator, de: Administrator }
+    default: admin
+    required: true
+    editable: advanced
+    pattern: "[A-Za-z0-9_.@-]{1,64}"
+  - key: GRAFANA_ADMIN_PASSWORD
+    label: { en: Administrator password, de: Administratorpasswort }
+    description:
+      en: Used to create the administrator on the first start; change it in Grafana afterwards.
+      de: Legt den Administrator beim ersten Start an; ändern Sie es danach in Grafana.
+    secret: true
+    required: true
+    generate: { length: 24, charset: alnum }
+  - key: GRAFANA_ALLOW_SIGN_UP
+    label: { en: Allow self sign-up, de: Selbstregistrierung erlauben }
+    type: boolean
+    default: "false"
+  - { key: GRAFANA_SECRET_KEY, secret: true, generate: { length: 40, charset: alnum } }
+  - { key: GRAFANA_ROOT_URL, value: "${http.web.url}/" }
+  - { key: GRAFANA_DOMAIN, value: "${http.web.fqdn}" }
+outputs:
+  - { key: URL, label: { en: Dashboards, de: Dashboards }, value: "${http.web.url}" }
+  - { key: ADMIN_USER, label: { en: Administrator, de: Administrator }, value: "${env.GRAFANA_ADMIN_USER}" }
+  - key: ADMIN_PASSWORD
+    label: { en: Initial administrator password, de: Erstes Administratorpasswort }
+    value: "${env.GRAFANA_ADMIN_PASSWORD}"
+    secret: true
+updates:
+  from: ">=1.0.0"

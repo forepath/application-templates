@@ -1,0 +1,59 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: wg-easy
+version: 1.0.1
+appVersion: "15.5.0"
+releaseNotes:
+  en: "Suggested resource limits for new installations. Existing ones keep running as they are. Can now also be installed in a Docker Swarm."
+  de: "Vorgeschlagene Ressourcenlimits für neue Installationen. Bestehende laufen unverändert weiter. Lässt sich jetzt auch in einem Docker Swarm installieren."
+targets: [server, swarm]
+resources:
+  minMemoryMb: 256
+http:
+  - name: web
+    service: wg-easy
+    port: 51821
+    label: { en: "Web interface", de: "Weboberfläche" }
+env:
+  - key: ADMIN_USER
+    label: { en: "Administrator", de: "Administrator" }
+    default: "admin"
+    required: true
+    pattern: "[A-Za-z0-9][A-Za-z0-9_.-]{0,38}"
+  - key: ADMIN_PASSWORD
+    label: { en: "Administrator password", de: "Administratorpasswort" }
+    description:
+      en: "Used for the first start only; change it in the application afterwards."
+      de: "Nur für den ersten Start; ändern Sie es danach in der Anwendung."
+    secret: true
+    required: true
+    generate: { length: 24, charset: alnum }
+  - key: VPN_DNS
+    label: { en: "DNS servers of the devices", de: "DNS-Server der Geräte" }
+    description:
+      en: "Used for the first start only; change it in the application afterwards."
+      de: "Nur für den ersten Start; ändern Sie es danach in der Anwendung."
+    default: "9.9.9.9,149.112.112.112"
+    required: true
+    editable: advanced
+    pattern: "[0-9.]{7,15}(,[0-9.]{7,15}){0,3}"
+  - { key: VPN_PORT, value: "${port.vpn.hostPort}" }
+  - { key: SITE_HOST, value: "${http.web.fqdn}" }
+ports:
+  - name: vpn
+    service: wg-easy
+    target: 51820
+    protocol: udp
+    label: { en: "VPN (WireGuard)", de: "VPN (WireGuard)" }
+    modes: [address, public]
+    default: public
+outputs:
+  - { key: URL, label: { en: "Web interface", de: "Weboberfläche" }, value: "${http.web.url}" }
+  - { key: ADMIN_USER, label: { en: "Administrator", de: "Administrator" }, value: "${env.ADMIN_USER}" }
+  - { key: ADMIN_PASSWORD, label: { en: "Initial administrator password", de: "Erstes Administratorpasswort" }, value: "${env.ADMIN_PASSWORD}", secret: true }
+exceptions:
+  - rule: capabilities
+    service: wg-easy
+    reason: "WireGuard creates a network interface and address translation inside the container network."
+updates:
+  from: ">=1.0.0"

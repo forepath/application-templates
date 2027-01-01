@@ -1,0 +1,104 @@
+services:
+  mariadb:
+    image: mariadb:12.3.4-noble@sha256:b34e1f2b9d369e43e98f3345357ad009bbbe05ccba97c83f1ee616b6f614d021
+    environment:
+      MARIADB_DATABASE: glpi
+      MARIADB_USER: glpi
+      MARIADB_PASSWORD: ${BUNDLED_DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${BUNDLED_DB_ROOT_PASSWORD}
+      MARIADB_AUTO_UPGRADE: "1"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 768M, pids: 1024 }
+
+  glpi:
+    image: glpi/glpi:12.0.3@sha256:888e80a530fb943cf94c096fce5feba2cad1296f4e27afb93698872ddec5785c
+    # After the installation the default accounts are replaced before the web server starts.
+    command:
+      - bash
+      - -c
+      - php /decabill/setup.php && exec /usr/bin/supervisord -c /etc/supervisor/supervisord.conf
+    environment:
+      GLPI_DB_HOST: "${DB_HOST}"
+      GLPI_DB_PORT: "${DB_PORT}"
+      GLPI_DB_USER: "${DB_USER}"
+      GLPI_DB_PASSWORD: "${DB_PASSWORD}"
+      GLPI_DB_NAME: "${DB_NAME}"
+      GLPI_CRONTAB_ENABLED: "1"
+      PHP_INI_SCAN_DIR: ":/decabill/php"
+      ADMIN_USER: ${ADMIN_USER}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      SITE_URL: ${SITE_URL}
+    configs:
+      - source: setup_php
+        target: /decabill/setup.php
+      - source: php_ini
+        target: /decabill/php/decabill.ini
+      - source: local_define_php
+        target: /var/www/glpi/config/local_define.php
+    volumes:
+      - data:/var/glpi
+      - plugins:/var/www/glpi/plugins
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs -o /dev/null -H 'X-Forwarded-Proto: https' http://127.0.0.1:80/"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 480s
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 768M, pids: 1024 }
+
+configs:
+  php_ini:
+    content: |
+      session.cookie_secure = On
+      session.cookie_httponly = On
+      session.cookie_samesite = Lax
+  local_define_php:
+    content: |
+      <?php
+      // Requests arrive through the ingress: take the address of the visitor and the https scheme from it.
+      define('GLPI_TRUSTED_REVERSE_PROXIES', ['127.0.0.1', '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16']);
+      define('GLPI_REVERSE_PROXY_HEADERS', ['X-Forwarded-For', 'X-Forwarded-Proto']);
+  setup_php:
+    content: |
+      <?php
+      // Works on the database directly: the default accounts of a new installation have publicly known passwords.
+      mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+      $$db = new mysqli(getenv('GLPI_DB_HOST'), getenv('GLPI_DB_USER'), getenv('GLPI_DB_PASSWORD'), getenv('GLPI_DB_NAME'), (int) getenv('GLPI_DB_PORT'));
+      if (file_exists('/var/glpi/config/.decabill-setup')) {
+          exit(0);
+      }
+      $$name = getenv('ADMIN_USER');
+      $$hash = password_hash(getenv('ADMIN_PASSWORD'), PASSWORD_DEFAULT);
+      $$user = $$db->prepare("UPDATE glpi_users SET name = ?, password = ?, password_last_update = NOW() WHERE name = 'glpi'");
+      $$user->bind_param('ss', $$name, $$hash);
+      $$user->execute();
+      $$db->query("UPDATE glpi_users SET is_active = 0 WHERE name IN ('tech', 'normal', 'post-only')");
+      $$url = getenv('SITE_URL');
+      $$config = $$db->prepare("UPDATE glpi_configs SET value = ? WHERE context = 'core' AND name IN ('url_base')");
+      $$config->bind_param('s', $$url);
+      $$config->execute();
+      touch('/var/glpi/config/.decabill-setup');
+      echo "Administrator set\n";
+
+volumes:
+  data: {}
+  plugins: {}
+  mariadb_data: {}

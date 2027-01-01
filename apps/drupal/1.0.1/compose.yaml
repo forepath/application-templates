@@ -1,0 +1,138 @@
+services:
+  mariadb:
+    image: mariadb:12.3.4-noble@sha256:b34e1f2b9d369e43e98f3345357ad009bbbe05ccba97c83f1ee616b6f614d021
+    environment:
+      MARIADB_DATABASE: drupal
+      MARIADB_USER: drupal
+      MARIADB_PASSWORD: ${BUNDLED_DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${BUNDLED_DB_ROOT_PASSWORD}
+      MARIADB_AUTO_UPGRADE: "1"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 768M, pids: 1024 }
+
+  drupal:
+    image: drupal:11.5.1-php8.4-apache-trixie@sha256:e7804bf911fe2b680b82e2b0070d19c385a54040cab55056815cdb5b66040cb8
+    # The first start installs the website; the settings of the database and the address come from the
+    # environment, so that they can change later.
+    command: ["sh", "/decabill/start.sh"]
+    environment:
+      DB_HOST: "${DB_HOST}"
+      DB_PORT: "${DB_PORT}"
+      DB_USER: "${DB_USER}"
+      DB_PASSWORD: "${DB_PASSWORD}"
+      DB_NAME: "${DB_NAME}"
+      SITE_NAME: ${SITE_NAME}
+      SITE_HOST: ${SITE_HOST}
+      ADMIN_USER: ${ADMIN_USER}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      HASH_SALT: ${HASH_SALT}
+    configs:
+      - source: apache_https
+        target: /etc/apache2/sites-available/000-default.conf
+      - source: start_sh
+        target: /decabill/start.sh
+      - source: settings_php
+        target: /decabill/settings.php
+      - source: install_php
+        target: /decabill/install.php
+    volumes:
+      - project:/opt/drupal
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs -o /dev/null -H 'X-Forwarded-Proto: https' http://127.0.0.1:80/user/login"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 420s
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 768M, pids: 1024 }
+
+configs:
+  # The default site with the public https address: TLS ends at the shared ingress. PHP sees https, and redirects of
+  # Apache itself stay on the public address.
+  apache_https:
+    content: |
+      <VirtualHost *:80>
+        ServerName https://${SITE_HOST}
+        UseCanonicalName On
+        DocumentRoot /var/www/html
+        SetEnvIf X-Forwarded-Proto "^https$$" HTTPS=on
+        ErrorLog $${APACHE_LOG_DIR}/error.log
+        CustomLog $${APACHE_LOG_DIR}/access.log combined
+      </VirtualHost>
+  start_sh:
+    content: |
+      set -eu
+      cd /opt/drupal
+      S=web/sites/default
+      mkdir -p $$S/files
+      if [ ! -f $$S/settings.php ]; then
+        cp $$S/default.settings.php $$S/settings.php
+        printf '\nrequire "/decabill/settings.php";\n' >> $$S/settings.php
+      fi
+      mkdir -p config/sync
+      # The installer writes to the settings file; afterwards it belongs to root again.
+      chown -R www-data:www-data $$S config/sync
+      runuser -u www-data -- php /decabill/install.php
+      chown root:root $$S $$S/settings.php
+      chmod 755 $$S && chmod 644 $$S/settings.php
+      exec apache2-foreground
+  settings_php:
+    content: |
+      <?php
+      $$databases['default']['default'] = [
+        'driver' => 'mysql', 'host' => getenv('DB_HOST'), 'port' => getenv('DB_PORT'), 'database' => getenv('DB_NAME'),
+        'username' => getenv('DB_USER'), 'password' => getenv('DB_PASSWORD'), 'prefix' => '', 'collation' => 'utf8mb4_general_ci',
+        'init_commands' => ['isolation_level' => 'SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED'],
+      ];
+      $$settings['hash_salt'] = getenv('HASH_SALT');
+      $$settings['trusted_host_patterns'] = ['^' . preg_quote(getenv('SITE_HOST')) . '$$', '^127\.0\.0\.1$$'];
+      $$settings['config_sync_directory'] = '/opt/drupal/config/sync';
+      if (PHP_SAPI !== 'cli') {
+        $$settings['reverse_proxy'] = TRUE;
+        $$settings['reverse_proxy_addresses'] = [$$_SERVER['REMOTE_ADDR']];
+      }
+  # Installs the website on the first start with the installer of Drupal.
+  install_php:
+    content: |
+      <?php
+      $$db = new PDO(sprintf('mysql:host=%s;port=%s;dbname=%s', getenv('DB_HOST'), getenv('DB_PORT'), getenv('DB_NAME')), getenv('DB_USER'), getenv('DB_PASSWORD'));
+      if ($$db->query("SHOW TABLES LIKE 'users_field_data'")->fetch() && $$db->query('SELECT 1 FROM users_field_data WHERE uid = 1')->fetch()) {
+        exit(0);
+      }
+      chdir('/opt/drupal/web');
+      $$loader = require 'autoload.php';
+      require_once 'core/includes/install.core.inc';
+      $$password = getenv('ADMIN_PASSWORD');
+      install_drupal($$loader, [
+        'interactive' => FALSE,
+        'site_path' => 'sites/default',
+        'parameters' => ['profile' => 'standard', 'langcode' => 'en'],
+        'forms' => ['install_configure_form' => [
+          'site_name' => getenv('SITE_NAME'),
+          'site_mail' => getenv('ADMIN_EMAIL'),
+          'account' => ['name' => getenv('ADMIN_USER'), 'mail' => getenv('ADMIN_EMAIL'), 'pass' => ['pass1' => $$password, 'pass2' => $$password]],
+          'enable_update_status_module' => TRUE,
+          'enable_update_status_emails' => NULL,
+        ]],
+      ]);
+      echo "Drupal is installed\n";
+
+volumes:
+  project: {}
+  mariadb_data: {}

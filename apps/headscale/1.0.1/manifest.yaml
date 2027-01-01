@@ -1,0 +1,47 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: headscale
+version: 1.0.1
+appVersion: "0.29.9"
+releaseNotes:
+  en: "Suggested resource limits for new installations. Existing ones keep running as they are."
+  de: "Vorgeschlagene Ressourcenlimits für neue Installationen. Bestehende laufen unverändert weiter."
+resources:
+  minMemoryMb: 512
+http:
+  - name: web
+    service: headscale
+    port: 8080
+    label: { en: "Control server for the devices", de: "Steuerungsserver für die Geräte" }
+  - name: admin
+    service: headplane
+    port: 3000
+    label: { en: "Administration", de: "Administration" }
+env:
+  - key: NET_DOMAIN
+    label: { en: "Domain of the devices", de: "Domain der Geräte" }
+    description:
+      en: "Names in the private network, for example laptop.net.internal. Not a domain that is used elsewhere."
+      de: "Namen im privaten Netzwerk, zum Beispiel laptop.net.internal. Keine Domain, die anderswo verwendet wird."
+    default: "net.internal"
+    required: true
+    pattern: "[a-z0-9]([a-z0-9.-]{1,60})[a-z0-9]"
+  - { key: COOKIE_SECRET, secret: true, generate: { length: 32, charset: alnum } }
+  - { key: SITE_URL, value: "${http.web.url}" }
+  - { key: ADMIN_URL, value: "${http.admin.url}" }
+ports:
+  - name: stun
+    service: headscale
+    target: 3478
+    protocol: udp
+    label: { en: "Connection help (STUN)", de: "Verbindungshilfe (STUN)" }
+    description:
+      en: "Helps devices to find a direct way to each other."
+      de: "Hilft Geräten, einen direkten Weg zueinander zu finden."
+    modes: [private, localhost, address, public]
+    default: public
+outputs:
+  - { key: LOGIN_SERVER, label: { en: "Control server for the devices", de: "Steuerungsserver für die Geräte" }, value: "${http.web.url}" }
+  - { key: ADMIN_URL, label: { en: "Administration", de: "Administration" }, value: "${http.admin.url}/admin" }
+updates:
+  from: ">=1.0.0"

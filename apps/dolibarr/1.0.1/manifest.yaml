@@ -1,0 +1,63 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: dolibarr
+version: 1.0.1
+appVersion: "24.0.4"
+releaseNotes:
+  en: "Suggested resource limits for new installations. Existing ones keep running as they are. Can now also be installed in a Docker Swarm."
+  de: "Vorgeschlagene Ressourcenlimits für neue Installationen. Bestehende laufen unverändert weiter. Lässt sich jetzt auch in einem Docker Swarm installieren."
+targets: [server, swarm]
+resources:
+  minMemoryMb: 512
+http:
+  - name: web
+    service: dolibarr
+    port: 80
+    label: { en: "Web interface", de: "Weboberfläche" }
+dependencies:
+  - name: mariadb
+    app: mariadb
+    version: ">=1.0.0 <2.0.0"
+    label: MariaDB
+    bundled: { services: [mariadb], volumes: [mariadb_data] }
+    provides:
+      HOST: { bundled: "${host.mariadb}", app: "${app.outputs.HOST}" }
+      PORT: { bundled: "3306", app: "${app.outputs.PORT}" }
+      PASSWORD: { bundled: "${env.BUNDLED_DB_PASSWORD}", app: "${app.outputs.PASSWORD}" }
+      USER: { bundled: "dolibarr", app: "${app.outputs.USER}" }
+      DATABASE: { bundled: "dolibarr", app: "${app.outputs.DATABASE}" }
+env:
+  - key: ADMIN_USER
+    label: { en: "Administrator", de: "Administrator" }
+    default: "admin"
+    required: true
+    pattern: "[A-Za-z0-9][A-Za-z0-9_.-]{0,38}"
+  - key: ADMIN_PASSWORD
+    label: { en: "Administrator password", de: "Administratorpasswort" }
+    description:
+      en: "Used for the first start only; change it in the application afterwards."
+      de: "Nur für den ersten Start; ändern Sie es danach in der Anwendung."
+    secret: true
+    required: true
+    generate: { length: 24, charset: alnum }
+  - key: TIMEZONE
+    label: { en: "Time zone", de: "Zeitzone" }
+    default: "Europe/Berlin"
+    required: true
+    pattern: "[A-Za-z0-9_+/-]{1,64}"
+  - { key: INSTANCE_ID, secret: true, generate: { length: 64, charset: hex } }
+  - { key: CRON_KEY, secret: true, generate: { length: 48, charset: alnum } }
+  - { key: BUNDLED_DB_PASSWORD, secret: true, generate: { length: 32, charset: alnum } }
+  - { key: BUNDLED_DB_ROOT_PASSWORD, secret: true, generate: { length: 32, charset: alnum } }
+  - { key: DB_HOST, value: "${dep.mariadb.HOST}" }
+  - { key: DB_PORT, value: "${dep.mariadb.PORT}" }
+  - { key: DB_USER, value: "${dep.mariadb.USER}" }
+  - { key: DB_PASSWORD, value: "${dep.mariadb.PASSWORD}" }
+  - { key: DB_NAME, value: "${dep.mariadb.DATABASE}" }
+  - { key: SITE_URL, value: "${http.web.url}" }
+outputs:
+  - { key: URL, label: { en: "Web interface", de: "Weboberfläche" }, value: "${http.web.url}" }
+  - { key: ADMIN_USER, label: { en: "Administrator", de: "Administrator" }, value: "${env.ADMIN_USER}" }
+  - { key: ADMIN_PASSWORD, label: { en: "Initial administrator password", de: "Erstes Administratorpasswort" }, value: "${env.ADMIN_PASSWORD}", secret: true }
+updates:
+  from: ">=1.0.0"

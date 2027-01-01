@@ -1,0 +1,57 @@
+services:
+  couchdb:
+    image: couchdb:3.5.4@sha256:5f8a06dd9abc87a90bebd86aee882d402314d68ebc3149b916f82677d63ade8e
+    # Runtime settings are kept in etc/local.d. CouchDB also stores the hash of the administrator's password there: it is
+    # removed before every start, so the image writes it again from the store's password.
+    entrypoint:
+      - sh
+      - -c
+      - |
+        f=/opt/couchdb/etc/local.d/docker.ini
+        if [ -f "$$f" ]; then
+          awk -v user="$$COUCHDB_USER" '
+            /^\[/ { section = $$0; header = $$0; next }
+            section == "[admins]" && $$1 == user { next }
+            NF { if (header != "") { print header; header = "" } print }
+          ' "$$f" > /tmp/docker.ini && cat /tmp/docker.ini > "$$f" && rm /tmp/docker.ini
+        fi
+        exec tini -- /docker-entrypoint.sh /opt/couchdb/bin/couchdb
+    environment:
+      COUCHDB_USER: ${COUCHDB_USER}
+      COUCHDB_PASSWORD: ${COUCHDB_PASSWORD}
+      COUCHDB_SECRET: ${COUCHDB_SECRET}
+    # The image corrects the owner and the mode of its files at every start, which fails on a read-only configuration
+    # file in a swarm: the file arrives with both already right.
+    configs:
+      - source: couchdb_ini
+        target: /opt/couchdb/etc/local.d/10-decabill.ini
+        uid: '5984'
+        gid: '5984'
+        mode: 420 # 0644, written in decimal so every YAML parser reads it the same
+    volumes:
+      - data:/opt/couchdb/data
+      - config:/opt/couchdb/etc/local.d
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://127.0.0.1:5984/_up"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 512M, pids: 1024 }
+
+configs:
+  couchdb_ini:
+    content: |
+      [couchdb]
+      single_node = true
+      uuid = ${COUCHDB_UUID}
+
+      [cluster]
+      n = 1
+
+volumes:
+  data: {}
+  config: {}

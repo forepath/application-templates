@@ -1,0 +1,194 @@
+services:
+  mariadb:
+    image: mariadb:12.3.4-noble@sha256:b34e1f2b9d369e43e98f3345357ad009bbbe05ccba97c83f1ee616b6f614d021
+    environment:
+      MARIADB_DATABASE: mautic
+      MARIADB_USER: mautic
+      MARIADB_PASSWORD: ${BUNDLED_DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${BUNDLED_DB_ROOT_PASSWORD}
+      MARIADB_AUTO_UPGRADE: "1"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 768M, pids: 1024 }
+
+  # Installs Mautic on the first start and updates the database after a new version.
+  setup:
+    image: mautic/mautic:7.2.4-apache@sha256:b163d05f9e87abff2696a948d23197699acaac0593a1a5cd9ca02ca872a2cb99
+    entrypoint: ["bash", "/decabill/setup.sh"]
+    environment:
+      MAUTIC_DB_HOST: "${DB_HOST}"
+      MAUTIC_DB_PORT: "${DB_PORT}"
+      MAUTIC_DB_USER: "${DB_USER}"
+      MAUTIC_DB_PASSWORD: "${DB_PASSWORD}"
+      MAUTIC_DB_DATABASE: "${DB_NAME}"
+      PHP_INI_VALUE_DATE_TIMEZONE: ${TIMEZONE}
+      PHP_INI_VALUE_MEMORY_LIMIT: 512M
+      ADMIN_USER: ${ADMIN_USER}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      SITE_URL: ${SITE_URL}
+    configs:
+      - source: setup_sh
+        target: /decabill/setup.sh
+    volumes:
+      - config:/var/www/html/config
+      - logs:/var/www/html/var/logs
+      - files:/var/www/html/docroot/media/files
+      - images:/var/www/html/docroot/media/images
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+    deploy:
+      resources:
+        limits: { memory: 1536M, pids: 1024 }
+
+  mautic:
+    image: mautic/mautic:7.2.4-apache@sha256:b163d05f9e87abff2696a948d23197699acaac0593a1a5cd9ca02ca872a2cb99
+    environment:
+      MAUTIC_DB_HOST: "${DB_HOST}"
+      MAUTIC_DB_PORT: "${DB_PORT}"
+      MAUTIC_DB_USER: "${DB_USER}"
+      MAUTIC_DB_PASSWORD: "${DB_PASSWORD}"
+      MAUTIC_DB_DATABASE: "${DB_NAME}"
+      PHP_INI_VALUE_DATE_TIMEZONE: ${TIMEZONE}
+      PHP_INI_VALUE_MEMORY_LIMIT: 512M
+      DOCKER_MAUTIC_ROLE: mautic_web
+    configs:
+      - source: apache_https
+        target: /etc/apache2/sites-available/000-default.conf
+    volumes:
+      - config:/var/www/html/config
+      - logs:/var/www/html/var/logs
+      - files:/var/www/html/docroot/media/files
+      - images:/var/www/html/docroot/media/images
+    # Healthy, and thus reachable from the internet, once Mautic is installed. A swarm starts this service together with
+    # the setup, and the web installer is open to everyone until then.
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - |
+          php -r 'include "/var/www/html/config/local.php"; exit(!empty($$parameters["db_driver"]) && !empty($$parameters["site_url"]) ? 0 : 1);' &&
+            curl -fs -o /dev/null -H 'X-Forwarded-Proto: https' http://127.0.0.1:80/s/login
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 600s
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 1536M, pids: 1024 }
+
+  # Sends e-mails and evaluates visits in the background.
+  worker:
+    image: mautic/mautic:7.2.4-apache@sha256:b163d05f9e87abff2696a948d23197699acaac0593a1a5cd9ca02ca872a2cb99
+    environment:
+      MAUTIC_DB_HOST: "${DB_HOST}"
+      MAUTIC_DB_PORT: "${DB_PORT}"
+      MAUTIC_DB_USER: "${DB_USER}"
+      MAUTIC_DB_PASSWORD: "${DB_PASSWORD}"
+      MAUTIC_DB_DATABASE: "${DB_NAME}"
+      PHP_INI_VALUE_DATE_TIMEZONE: ${TIMEZONE}
+      PHP_INI_VALUE_MEMORY_LIMIT: 512M
+      DOCKER_MAUTIC_ROLE: mautic_worker
+      DOCKER_MAUTIC_WORKERS_CONSUME_EMAIL: "1"
+      DOCKER_MAUTIC_WORKERS_CONSUME_HIT: "1"
+      DOCKER_MAUTIC_WORKERS_CONSUME_FAILED: "1"
+    volumes:
+      - config:/var/www/html/config
+      - logs:/var/www/html/var/logs
+      - files:/var/www/html/docroot/media/files
+      - images:/var/www/html/docroot/media/images
+    healthcheck:
+      test: ["CMD-SHELL", "kill -0 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 20
+      start_period: 10s
+    depends_on:
+      mautic:
+        condition: service_healthy
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 1536M, pids: 1024 }
+
+  # Updates segments and starts campaigns at regular times.
+  cron:
+    image: mautic/mautic:7.2.4-apache@sha256:b163d05f9e87abff2696a948d23197699acaac0593a1a5cd9ca02ca872a2cb99
+    environment:
+      MAUTIC_DB_HOST: "${DB_HOST}"
+      MAUTIC_DB_PORT: "${DB_PORT}"
+      MAUTIC_DB_USER: "${DB_USER}"
+      MAUTIC_DB_PASSWORD: "${DB_PASSWORD}"
+      MAUTIC_DB_DATABASE: "${DB_NAME}"
+      PHP_INI_VALUE_DATE_TIMEZONE: ${TIMEZONE}
+      PHP_INI_VALUE_MEMORY_LIMIT: 512M
+      DOCKER_MAUTIC_ROLE: mautic_cron
+    volumes:
+      - config:/var/www/html/config
+      - logs:/var/www/html/var/logs
+      - files:/var/www/html/docroot/media/files
+      - images:/var/www/html/docroot/media/images
+    healthcheck:
+      test: ["CMD-SHELL", "kill -0 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 20
+      start_period: 10s
+    depends_on:
+      mautic:
+        condition: service_healthy
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 1G, pids: 1024 }
+
+configs:
+  # The default site with the public https address: TLS ends at the shared ingress. PHP sees https, and redirects of
+  # Apache itself stay on the public address.
+  apache_https:
+    content: |
+      <VirtualHost *:80>
+        ServerName https://${SITE_HOST}
+        UseCanonicalName On
+        DocumentRoot /var/www/html/docroot
+        SetEnvIf X-Forwarded-Proto "^https$$" HTTPS=on
+        ErrorLog $${APACHE_LOG_DIR}/error.log
+        CustomLog $${APACHE_LOG_DIR}/access.log combined
+      </VirtualHost>
+  setup_sh:
+    content: |
+      set -eu
+      cd /var/www/html
+      chown www-data:www-data config var/logs docroot/media/files docroot/media/images
+      if [ ! -f config/local.php ]; then cp -p /templates/local.php config/local.php; chown www-data:www-data config/local.php; fi
+      as() { setpriv --reuid=www-data --regid=www-data --clear-groups "$$@"; }
+      if php -r 'include "config/local.php"; exit(!empty($$parameters["db_driver"]) && !empty($$parameters["site_url"]) ? 0 : 1);'; then
+        as php bin/console doctrine:migrations:migrate -n
+        exit 0
+      fi
+      as php bin/console mautic:install --force --db_driver=pdo_mysql --db_host="$$MAUTIC_DB_HOST" --db_port="$$MAUTIC_DB_PORT" \
+        --db_name="$$MAUTIC_DB_DATABASE" --db_user="$$MAUTIC_DB_USER" --db_password="$$MAUTIC_DB_PASSWORD" \
+        --admin_firstname=Admin --admin_lastname=Admin --admin_username="$$ADMIN_USER" --admin_email="$$ADMIN_EMAIL" --admin_password="$$ADMIN_PASSWORD" "$$SITE_URL"
+
+volumes:
+  config: {}
+  logs: {}
+  files: {}
+  images: {}
+  mariadb_data: {}

@@ -1,0 +1,104 @@
+services:
+  postgres:
+    image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    environment:
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: ${BUNDLED_DB_PASSWORD}
+      POSTGRES_DB: odoo
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U odoo -d odoo"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 512M, pids: 512 }
+
+  odoo:
+    image: odoo:20.0-20261223@sha256:839a056252415d56c130ac520c2fdb0cca2d851ad6c9d5f5eccce94f047aa5be
+    # The first start creates the tables and the administrator, before the web server is reachable.
+    entrypoint: ["bash", "/decabill/start.sh"]
+    environment:
+      PGHOST: "${DB_HOST}"
+      PGPORT: "${DB_PORT}"
+      PGUSER: "${DB_USER}"
+      PGPASSWORD: "${DB_PASSWORD}"
+      PGDATABASE: "${DB_NAME}"
+      ADMIN_USER: ${ADMIN_USER}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      SITE_URL: ${SITE_URL}
+      SITE_LANGUAGE: ${SITE_LANGUAGE}
+      MASTER_PASSWORD: ${MASTER_PASSWORD}
+    configs:
+      - source: start_sh
+        target: /decabill/start.sh
+      - source: setup_py
+        target: /decabill/setup.py
+    volumes:
+      - data:/var/lib/odoo
+      - addons:/mnt/extra-addons
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8069/web/health', timeout=5)"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 540s
+    depends_on:
+      postgres:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 2G, pids: 1024 }
+
+configs:
+  start_sh:
+    content: |
+      set -eu
+      umask 077
+      cat > /tmp/odoo.conf <<EOF
+      [options]
+      addons_path = /mnt/extra-addons
+      data_dir = /var/lib/odoo
+      http_interface = 0.0.0.0
+      proxy_mode = True
+      list_db = False
+      admin_passwd = $$MASTER_PASSWORD
+      db_host = $$PGHOST
+      db_port = $$PGPORT
+      db_user = $$PGUSER
+      db_password = $$PGPASSWORD
+      db_name = $$PGDATABASE
+      dbfilter = ^$$PGDATABASE$$
+      workers = 2
+      max_cron_threads = 1
+      limit_time_cpu = 600
+      limit_time_real = 1200
+      EOF
+      export ODOO_RC=/tmp/odoo.conf
+      if [ "$$(psql -tAc "SELECT count(*) FROM information_schema.tables WHERE table_name = 'ir_module_module'")" = 0 ] || [ "$$(psql -tAc "SELECT count(*) FROM ir_config_parameter WHERE key = 'decabill.setup'")" = 0 ]; then
+        odoo -c /tmp/odoo.conf --init base --load-language "$$SITE_LANGUAGE" --without-demo=all --workers 0 --stop-after-init --no-http
+        odoo shell -c /tmp/odoo.conf --workers 0 --no-http < /decabill/setup.py
+      fi
+      unset ADMIN_PASSWORD MASTER_PASSWORD
+      exec odoo -c /tmp/odoo.conf
+  setup_py:
+    content: |
+      import os
+      admin = env.ref('base.user_admin')
+      admin.write({'login': os.environ['ADMIN_USER'], 'password': os.environ['ADMIN_PASSWORD'], 'lang': os.environ['SITE_LANGUAGE']})
+      params = env['ir.config_parameter'].sudo()
+      params.set_str('web.base.url', os.environ['SITE_URL'])
+      params.set_bool('web.base.url.freeze', True)
+      params.set_str('decabill.setup', '1')
+      env.cr.commit()
+
+volumes:
+  data: {}
+  addons: {}
+  postgres_data: {}

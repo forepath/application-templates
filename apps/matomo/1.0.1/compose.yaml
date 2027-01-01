@@ -1,0 +1,111 @@
+services:
+  mariadb:
+    image: mariadb:12.3.4-noble@sha256:b34e1f2b9d369e43e98f3345357ad009bbbe05ccba97c83f1ee616b6f614d021
+    command: ["--max-allowed-packet=64M"]
+    environment:
+      MARIADB_DATABASE: matomo
+      MARIADB_USER: matomo
+      MARIADB_PASSWORD: ${BUNDLED_DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${BUNDLED_DB_ROOT_PASSWORD}
+      MARIADB_AUTO_UPGRADE: "1"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 768M, pids: 1024 }
+
+  matomo:
+    image: matomo:6.0.1-apache@sha256:f1ce5d6f3462d2f3e62839ebfa9653134c36772111bd3ff7cdd57ed7b17ab051
+    environment:
+      MATOMO_DATABASE_ADAPTER: PDO\MYSQL
+      MATOMO_DATABASE_HOST: ${DB_HOST}:${DB_PORT}
+      MATOMO_DATABASE_USERNAME: ${DB_USER}
+      MATOMO_DATABASE_PASSWORD: ${DB_PASSWORD}
+      MATOMO_DATABASE_DBNAME: ${DB_NAME}
+      MATOMO_DATABASE_TABLES_PREFIX: matomo_
+    configs:
+      - source: apache_https
+        target: /etc/apache2/sites-available/000-default.conf
+      - source: common_config
+        target: /var/www/html/config/common.config.ini.php
+    volumes:
+      - data:/var/www/html
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs -o /dev/null -H 'X-Forwarded-Proto: https' http://127.0.0.1:80/robots.txt"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 60s
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 512M, pids: 1024 }
+
+  # Prepares the reports every hour, so that they open quickly.
+  archive:
+    image: matomo:6.0.1-apache@sha256:f1ce5d6f3462d2f3e62839ebfa9653134c36772111bd3ff7cdd57ed7b17ab051
+    user: "33:33"
+    entrypoint:
+      - sh
+      - -c
+      - >-
+        while :; do
+        if [ -f config/config.ini.php ]; then php console core:archive --url="$$SITE_URL"; else echo "Waiting for the setup"; fi;
+        sleep 3600 & wait $$!; done
+    init: true
+    environment:
+      SITE_URL: ${SITE_URL}
+    volumes:
+      - data:/var/www/html
+    healthcheck:
+      test: ["CMD-SHELL", "kill -0 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 20
+      start_period: 10s
+    depends_on:
+      matomo:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 512M, pids: 1024 }
+
+configs:
+  # The default site with the public https address: TLS ends at the shared ingress. PHP sees https, and redirects of
+  # Apache itself stay on the public address.
+  apache_https:
+    content: |
+      <VirtualHost *:80>
+        ServerName https://${SITE_HOST}
+        UseCanonicalName On
+        DocumentRoot /var/www/html
+        SetEnvIf X-Forwarded-Proto "^https$$" HTTPS=on
+        ErrorLog $${APACHE_LOG_DIR}/error.log
+        CustomLog $${APACHE_LOG_DIR}/access.log combined
+      </VirtualHost>
+  common_config:
+    content: |
+      ; <?php exit; ?> Settings behind the shared ingress; your own settings belong into config.ini.php.
+      [General]
+      assume_secure_protocol = 1
+      force_ssl = 1
+      proxy_client_headers[] = HTTP_X_FORWARDED_FOR
+      proxy_ip_read_last_in_list = 0
+      enable_browser_archiving_triggering = 0
+
+volumes:
+  data: {}
+  mariadb_data: {}

@@ -1,0 +1,39 @@
+services:
+  actual:
+    image: actualbudget/actual-server:26.12.0@sha256:8d54b6672b0f006b24280899baa16feb84f68b4e79b14040aaaed4227ebe3316
+    environment:
+      SERVER_PASSWORD: ${SERVER_PASSWORD}
+    volumes:
+      - data:/data
+    configs:
+      - source: ready
+        target: /decabill/ready.mjs
+    # The check sets the password on the first start, before anyone else can. Healthy, and thus
+    # reachable from the internet, only afterwards.
+    healthcheck:
+      test: ["CMD", "node", "/decabill/ready.mjs"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 120s
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 512M, pids: 1024 }
+
+configs:
+  ready:
+    content: |
+      const api = 'http://127.0.0.1:5006/account/';
+      const headers = { 'Content-Type': 'application/json', 'X-Forwarded-Proto': 'https' };
+      const state = await (await fetch(api + 'needs-bootstrap', { headers })).json();
+      if (!state.data.bootstrapped) {
+        const reply = await fetch(api + 'bootstrap', { method: 'POST', headers, body: JSON.stringify({ password: process.env.SERVER_PASSWORD }) });
+        if (!reply.ok) throw new Error(await reply.text());
+        console.log('Password set');
+      }
+
+volumes:
+  data: {}

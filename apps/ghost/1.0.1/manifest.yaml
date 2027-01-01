@@ -1,0 +1,101 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: ghost
+version: 1.0.1
+appVersion: "6.85.2"
+releaseNotes:
+  en: "Suggested resource limits for new installations. Existing ones keep running as they are. Can now also be installed in a Docker Swarm."
+  de: "Vorgeschlagene Ressourcenlimits für neue Installationen. Bestehende laufen unverändert weiter. Lässt sich jetzt auch in einem Docker Swarm installieren."
+targets: [server, swarm]
+resources:
+  minMemoryMb: 1024
+http:
+  - name: web
+    service: ghost
+    port: 2368
+    label: { en: "Website", de: "Website" }
+dependencies:
+  - name: mysql
+    app: mysql
+    version: ">=1.0.0 <2.0.0"
+    label: MySQL
+    bundled: { services: [mysql], volumes: [mysql_data] }
+    provides:
+      HOST: { bundled: "${host.mysql}", app: "${app.outputs.HOST}" }
+      PORT: { bundled: "3306", app: "${app.outputs.PORT}" }
+      PASSWORD: { bundled: "${env.BUNDLED_DB_PASSWORD}", app: "${app.outputs.PASSWORD}" }
+      USER: { bundled: "ghost", app: "${app.outputs.USER}" }
+      DATABASE: { bundled: "ghost", app: "${app.outputs.DATABASE}" }
+env:
+  - key: SITE_NAME
+    label: { en: "Name of the website", de: "Name der Website" }
+    description:
+      en: "Used for the first start only."
+      de: "Nur für den ersten Start."
+    default: "My blog"
+    required: true
+    pattern: "[^\"\\\\\\\\$`]{1,80}"
+  - key: ADMIN_NAME
+    label: { en: "Name of the owner", de: "Name des Eigentümers" }
+    default: "Admin"
+    required: true
+    pattern: "[^\"\\\\\\\\$`]{1,80}"
+  - key: ADMIN_EMAIL
+    label: { en: "Administrator e-mail", de: "E-Mail des Administrators" }
+    type: email
+    default: "admin@${http.web.fqdn}"
+    required: true
+  - key: ADMIN_PASSWORD
+    label: { en: "Administrator password", de: "Administratorpasswort" }
+    description:
+      en: "Used for the first start only; change it in the application afterwards."
+      de: "Nur für den ersten Start; ändern Sie es danach in der Anwendung."
+    secret: true
+    required: true
+    generate: { length: 24, charset: alnum }
+  - key: DEVICE_VERIFICATION
+    label: { en: "Confirm new devices by e-mail", de: "Neue Geräte per E-Mail bestätigen" }
+    description:
+      en: "Only with a working SMTP server, otherwise nobody can sign in."
+      de: "Nur mit funktionierendem SMTP-Server, sonst kann sich niemand anmelden."
+    type: boolean
+    default: "false"
+    editable: advanced
+  - key: SMTP_HOST
+    label: { en: "SMTP server", de: "SMTP-Server" }
+    type: hostname
+    editable: advanced
+  - key: SMTP_PORT
+    label: { en: "SMTP port", de: "SMTP-Port" }
+    type: integer
+    default: "587"
+    min: 1
+    max: 65535
+    editable: advanced
+  - key: SMTP_USER
+    label: { en: "SMTP user", de: "SMTP-Benutzer" }
+    editable: advanced
+  - key: SMTP_PASSWORD
+    label: { en: "SMTP password", de: "SMTP-Passwort" }
+    secret: true
+    editable: advanced
+  - key: EMAIL_FROM
+    label: { en: "Sender address", de: "Absenderadresse" }
+    type: email
+    default: "noreply@${http.web.fqdn}"
+    editable: advanced
+  - { key: BUNDLED_DB_PASSWORD, secret: true, generate: { length: 32, charset: alnum } }
+  - { key: BUNDLED_DB_ROOT_PASSWORD, secret: true, generate: { length: 32, charset: alnum } }
+  - { key: DB_HOST, value: "${dep.mysql.HOST}" }
+  - { key: DB_PORT, value: "${dep.mysql.PORT}" }
+  - { key: DB_USER, value: "${dep.mysql.USER}" }
+  - { key: DB_PASSWORD, value: "${dep.mysql.PASSWORD}" }
+  - { key: DB_NAME, value: "${dep.mysql.DATABASE}" }
+  - { key: SITE_URL, value: "${http.web.url}" }
+outputs:
+  - { key: URL, label: { en: "Web interface", de: "Weboberfläche" }, value: "${http.web.url}" }
+  - { key: ADMIN_URL, label: { en: "Administration", de: "Verwaltung" }, value: "${http.web.url}/ghost" }
+  - { key: ADMIN_EMAIL, label: { en: "Owner", de: "Eigentümer" }, value: "${env.ADMIN_EMAIL}" }
+  - { key: ADMIN_PASSWORD, label: { en: "Initial password", de: "Erstes Passwort" }, value: "${env.ADMIN_PASSWORD}", secret: true }
+updates:
+  from: ">=1.0.0"

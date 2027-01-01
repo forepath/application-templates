@@ -1,0 +1,282 @@
+services:
+  mariadb:
+    image: mariadb:11.8.10-noble@sha256:2b25eed044d8a905fc485627cd479a424b44561ae5f5a39b63cc3e89edbb20d8
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci", "--skip-character-set-client-handshake", "--innodb-snapshot-isolation=OFF"]
+    environment:
+      MARIADB_DATABASE: erpnext
+      MARIADB_USER: erpnext
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_AUTO_UPGRADE: "1"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 768M, pids: 1024 }
+
+  valkey:
+    image: valkey/valkey:9.2.2-alpine@sha256:63acba13b60aa26caba528dd1db935fc635607daf043cd49f76162187059784c
+    command: ["valkey-server", "--appendonly", "yes", "--requirepass", "${VALKEY_PASSWORD}"]
+    environment:
+      REDISCLI_AUTH: ${VALKEY_PASSWORD}
+    volumes:
+      - valkey_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "valkey-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 256M, pids: 256 }
+
+  cache:
+    image: valkey/valkey:9.2.2-alpine@sha256:63acba13b60aa26caba528dd1db935fc635607daf043cd49f76162187059784c
+    command: ["valkey-server", "--save", "", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru", "--requirepass", "${VALKEY_PASSWORD}"]
+    environment:
+      REDISCLI_AUTH: ${VALKEY_PASSWORD}
+    tmpfs:
+      - /data
+    healthcheck:
+      test: ["CMD-SHELL", "valkey-cli ping | grep -q PONG"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 10s
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 256M, pids: 256 }
+
+  # Creates the site on the first start and updates its database after a new version.
+  setup:
+    image: frappe/erpnext:v16.64.1@sha256:2556493fff75a15476bd2f6c3bfd5d443bac28dbd7cee5b5aa91cf43a2e9fdc4
+    entrypoint: ["bash", "/decabill/setup.sh"]
+    environment:
+      FRAPPE_REDIS_CACHE: redis://:${VALKEY_PASSWORD}@cache:6379
+      FRAPPE_REDIS_QUEUE: redis://:${VALKEY_PASSWORD}@valkey:6379
+      VALKEY_PASSWORD: ${VALKEY_PASSWORD}
+      DB_PASSWORD: ${DB_PASSWORD}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      SITE_URL: ${SITE_URL}
+    configs:
+      - source: setup_sh
+        target: /decabill/setup.sh
+    volumes:
+      - sites:/home/frappe/frappe-bench/sites
+      - logs:/home/frappe/frappe-bench/logs
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+    deploy:
+      resources:
+        limits: { memory: 1536M, pids: 1024 }
+
+  erpnext:
+    image: frappe/erpnext:v16.64.1@sha256:2556493fff75a15476bd2f6c3bfd5d443bac28dbd7cee5b5aa91cf43a2e9fdc4
+    environment:
+      FRAPPE_REDIS_CACHE: redis://:${VALKEY_PASSWORD}@cache:6379
+      FRAPPE_REDIS_QUEUE: redis://:${VALKEY_PASSWORD}@valkey:6379
+    volumes:
+      - sites:/home/frappe/frappe-bench/sites
+      - logs:/home/frappe/frappe-bench/logs
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8000'"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 120s
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 1536M, pids: 1024 }
+
+  websocket:
+    image: frappe/erpnext:v16.64.1@sha256:2556493fff75a15476bd2f6c3bfd5d443bac28dbd7cee5b5aa91cf43a2e9fdc4
+    command: ["node", "/home/frappe/frappe-bench/apps/frappe/socketio.js"]
+    environment:
+      FRAPPE_REDIS_CACHE: redis://:${VALKEY_PASSWORD}@cache:6379
+      FRAPPE_REDIS_QUEUE: redis://:${VALKEY_PASSWORD}@valkey:6379
+    volumes:
+      - sites:/home/frappe/frappe-bench/sites
+      - logs:/home/frappe/frappe-bench/logs
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/9000'"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 60s
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 512M, pids: 512 }
+
+  worker-short:
+    image: frappe/erpnext:v16.64.1@sha256:2556493fff75a15476bd2f6c3bfd5d443bac28dbd7cee5b5aa91cf43a2e9fdc4
+    command: ["bench", "worker", "--queue", "short,default"]
+    environment:
+      FRAPPE_REDIS_CACHE: redis://:${VALKEY_PASSWORD}@cache:6379
+      FRAPPE_REDIS_QUEUE: redis://:${VALKEY_PASSWORD}@valkey:6379
+    volumes:
+      - sites:/home/frappe/frappe-bench/sites
+      - logs:/home/frappe/frappe-bench/logs
+    healthcheck:
+      test: ["CMD-SHELL", "kill -0 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 20
+      start_period: 10s
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 1G, pids: 512 }
+
+  worker-long:
+    image: frappe/erpnext:v16.64.1@sha256:2556493fff75a15476bd2f6c3bfd5d443bac28dbd7cee5b5aa91cf43a2e9fdc4
+    command: ["bench", "worker", "--queue", "long,default,short"]
+    environment:
+      FRAPPE_REDIS_CACHE: redis://:${VALKEY_PASSWORD}@cache:6379
+      FRAPPE_REDIS_QUEUE: redis://:${VALKEY_PASSWORD}@valkey:6379
+    volumes:
+      - sites:/home/frappe/frappe-bench/sites
+      - logs:/home/frappe/frappe-bench/logs
+    healthcheck:
+      test: ["CMD-SHELL", "kill -0 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 20
+      start_period: 10s
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 1G, pids: 512 }
+
+  scheduler:
+    image: frappe/erpnext:v16.64.1@sha256:2556493fff75a15476bd2f6c3bfd5d443bac28dbd7cee5b5aa91cf43a2e9fdc4
+    command: ["bench", "schedule"]
+    environment:
+      FRAPPE_REDIS_CACHE: redis://:${VALKEY_PASSWORD}@cache:6379
+      FRAPPE_REDIS_QUEUE: redis://:${VALKEY_PASSWORD}@valkey:6379
+    volumes:
+      - sites:/home/frappe/frappe-bench/sites
+      - logs:/home/frappe/frappe-bench/logs
+    healthcheck:
+      test: ["CMD-SHELL", "kill -0 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 20
+      start_period: 10s
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 512M, pids: 512 }
+
+  proxy:
+    image: frappe/erpnext:v16.64.1@sha256:2556493fff75a15476bd2f6c3bfd5d443bac28dbd7cee5b5aa91cf43a2e9fdc4
+    command: ["nginx-entrypoint.sh"]
+    stop_signal: SIGQUIT
+    environment:
+      FRAPPE_REDIS_CACHE: redis://:${VALKEY_PASSWORD}@cache:6379
+      FRAPPE_REDIS_QUEUE: redis://:${VALKEY_PASSWORD}@valkey:6379
+      BACKEND: erpnext:8000
+      SOCKETIO: websocket:9000
+      FRAPPE_SITE_NAME_HEADER: site
+      TRUST_UPSTREAM_FORWARDED_PROTO: "on"
+      UPSTREAM_REAL_IP_ADDRESS: 172.16.0.0/12
+      UPSTREAM_REAL_IP_HEADER: X-Forwarded-For
+      UPSTREAM_REAL_IP_RECURSIVE: "on"
+      PROXY_READ_TIMEOUT: "300"
+      CLIENT_MAX_BODY_SIZE: 100m
+    volumes:
+      - sites:/home/frappe/frappe-bench/sites
+      - logs:/home/frappe/frappe-bench/logs
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs -o /dev/null http://127.0.0.1:8080/api/method/ping"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 120s
+    depends_on:
+      erpnext:
+        condition: service_healthy
+      websocket:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 256M, pids: 512 }
+
+configs:
+  setup_sh:
+    content: |
+      set -eu
+      cd /home/frappe/frappe-bench
+      ls -1 apps > sites/apps.txt
+      bench set-config -g db_host mariadb
+      bench set-config -gp db_port 3306
+      bench set-config -g redis_cache "$$FRAPPE_REDIS_CACHE"
+      bench set-config -g redis_queue "$$FRAPPE_REDIS_QUEUE"
+      bench set-config -g redis_socketio "$$FRAPPE_REDIS_QUEUE"
+      bench set-config -gp socketio_port 9000
+      # The live update service checks sign-ins against this address.
+      bench set-config -g webserver_host erpnext
+      bench set-config -gp webserver_port 8000
+      if [ ! -f sites/site/.decabill-setup ]; then
+        # An interrupted first start begins again.
+        bench new-site site --force --no-setup-db --db-host mariadb --db-port 3306 --db-name erpnext --db-user erpnext --db-password "$$DB_PASSWORD" --admin-password "$$ADMIN_PASSWORD" --install-app erpnext --set-default
+        touch sites/site/.decabill-setup
+      else
+        bench --site site migrate
+      fi
+      bench --site site set-config host_name "$$SITE_URL"
+      bench --site site enable-scheduler
+
+volumes:
+  sites: {}
+  logs: {}
+  valkey_data: {}
+  mariadb_data: {}

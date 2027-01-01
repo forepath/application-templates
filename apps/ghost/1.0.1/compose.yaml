@@ -1,0 +1,81 @@
+services:
+  mysql:
+    image: mysql:9.7.4@sha256:5f4a2cb7e07ec00c119d129fea05b4f6013017ff1967eec9754c33dbb076be96
+    environment:
+      MYSQL_DATABASE: ghost
+      MYSQL_USER: ghost
+      MYSQL_PASSWORD: ${BUNDLED_DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${BUNDLED_DB_ROOT_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h127.0.0.1 -u$$MYSQL_USER -e 'SELECT 1' > /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 1G, pids: 1024 }
+
+  ghost:
+    image: ghost:6.85.2-bookworm@sha256:a120d3f6c0ee507c36246d6e911bc43f2e88f49a829f6cca714d1365ada55a4b
+    environment:
+      url: ${SITE_URL}
+      database__client: mysql
+      database__connection__host: "${DB_HOST}"
+      database__connection__port: "${DB_PORT}"
+      database__connection__user: "${DB_USER}"
+      database__connection__password: "${DB_PASSWORD}"
+      database__connection__database: "${DB_NAME}"
+      # The sign-in on a new device would need a working mail server.
+      security__staffDeviceVerification: "${DEVICE_VERIFICATION}"
+      mail__transport: SMTP
+      mail__from: ${EMAIL_FROM}
+      mail__options__host: ${SMTP_HOST}
+      mail__options__port: "${SMTP_PORT}"
+      mail__options__auth__user: ${SMTP_USER}
+      mail__options__auth__pass: ${SMTP_PASSWORD}
+      SITE_URL: ${SITE_URL}
+      SITE_NAME: ${SITE_NAME}
+      ADMIN_NAME: ${ADMIN_NAME}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    volumes:
+      - content:/var/lib/ghost/content
+    configs:
+      - source: ready
+        target: /decabill/ready.mjs
+    # The check creates the owner on the first start, before anyone else can. Healthy, and thus
+    # reachable from the internet, only afterwards.
+    healthcheck:
+      test: ["CMD", "node", "/decabill/ready.mjs"]
+      interval: 15s
+      timeout: 60s
+      retries: 20
+      start_period: 300s
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 1G, pids: 1024 }
+
+configs:
+  ready:
+    content: |
+      const { SITE_URL, SITE_NAME: blogTitle, ADMIN_NAME: name, ADMIN_EMAIL: email, ADMIN_PASSWORD: password } = process.env;
+      const api = 'http://127.0.0.1:2368/ghost/api/admin/authentication/setup/';
+      const headers = { 'Content-Type': 'application/json', 'X-Forwarded-Proto': 'https', Host: new URL(SITE_URL).host, Origin: SITE_URL };
+      const state = await (await fetch(api, { headers })).json();
+      if (!state.setup[0].status) {
+        const reply = await fetch(api, { method: 'POST', headers, body: JSON.stringify({ setup: [{ name, email, password, blogTitle }] }) });
+        if (!reply.ok) throw new Error(await reply.text());
+        console.log('Owner created');
+      }
+
+volumes:
+  content: {}
+  mysql_data: {}

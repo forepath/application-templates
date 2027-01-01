@@ -1,0 +1,20 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: uptime-kuma
+version: 1.0.1
+appVersion: "2.5.13"
+releaseNotes:
+  en: "Suggested resource limits for new installations. Existing ones keep running as they are. Can now also be installed in a Docker Swarm."
+  de: "Vorgeschlagene Ressourcenlimits für neue Installationen. Bestehende laufen unverändert weiter. Lässt sich jetzt auch in einem Docker Swarm installieren."
+targets: [server, swarm]
+resources:
+  minMemoryMb: 256
+http:
+  - name: web
+    service: uptime-kuma
+    port: 3001
+    label: { en: Dashboard, de: Dashboard }
+outputs:
+  - { key: URL, label: { en: Dashboard, de: Dashboard }, value: "${http.web.url}" }
+updates:
+  from: ">=1.0.0"

@@ -14,7 +14,8 @@ keys/*.pub                      public signing keys (documentation; Decabill tru
 index.yaml + index.yaml.sig     built and signed by CI (sha256 of every file, Ed25519 signature)
 apps/<app>/app.yaml             title, summary, categories, licence (SPDX), homepage, source, role
 apps/<app>/icon.svg             optional icon (shown as an image)
-apps/<app>/<version>/           manifest.yaml, compose.yaml, README.md, README.de.md
+apps/<app>/<version>/           manifest.yaml, compose.yaml, README.md, README.de.md, rarely compose.swarm.yaml
+limits.yaml                     suggested resource limits (source for the compose files)
 ```
 
 Every version has its own folder: the compose file and everything around it are versioned together. The template
@@ -29,6 +30,7 @@ name: valkey                  # = app folder
 version: 1.0.0                # = version folder
 appVersion: "9.2.2"
 channel: stable               # or beta
+targets: [server, swarm]      # where it can be installed; left out: single servers only
 requires:
   modules: [dns-manager]      # add-ons the service needs (optional)
   host: [vm-max-map-count]    # host preparations of Decabill: vm-max-map-count, gvisor
@@ -99,6 +101,62 @@ installed when its compose file passes the policy check:
 - variables only in `environment`, `command`, `entrypoint`, `healthcheck` and config `content` (all other keys are
   checked literally, so they must not use variables)
 - the licence (`app.yaml`) is an OSI-approved SPDX id
+
+## Docker Swarm
+
+`targets` in the manifest says where a version can be installed: `server` (Docker Compose on one server), `swarm` or
+both. Without it a version is for single servers only. Set `swarm` only after the version has really run in a swarm of
+at least two nodes: start, sign-in, a write that is still there after `docker service update --force` and a second
+deployment with a changed setting. Decabill versions that do not know `targets` skip these versions.
+
+One `compose.yaml` usually serves both. Decabill translates it for a swarm: `restart` becomes a restart policy, a
+service with `restart: "no"` a job, `tmpfs` and `shm_size` become mounts, ports are published on all nodes, and the
+services of one volume stay on the node that has the volume. Only if the two really have to differ, add a
+`compose.swarm.yaml` with the same service names; it is used in swarms instead.
+
+Rules for templates that run in a swarm:
+
+- **Any start order.** A swarm ignores `depends_on`: everything starts at once, also after an update. A service has to
+  wait for what it needs or end, so that it is started again.
+- **No setup that the health check waits for.** Other services only find a service once it is healthy. If the health
+  check waits for a setup job, and the job for the service, neither ever finishes. Let the health check do the first
+  setup itself (see `actual-budget` or `jellyfin`).
+- **Nothing open before the setup is done.** As the web service no longer waits for a setup job, its health check must
+  fail as long as a default password or an installer is reachable (see `zabbix` or `mautic`).
+- **Shared folders need a sign.** A job that fills a volume for another service leaves a marker when it is done, and the
+  other service waits for it (see `source` and `app` of the framework templates).
+- **Jobs run at every deployment** and are repeated until they succeed.
+- **Health checks must be right.** A swarm replaces a container that stays unhealthy; a server only marks it.
+- **Configuration files are read-only** there. If an image wants to change their owner or mode, set `uid`, `gid` and
+  `mode` (in decimal: `420` is `0644`).
+- **No client addresses.** Published ports reach the container with an address of the swarm. Applications that need the
+  real one (DNS resolvers, telephony, BGP with a password, STUN) stay with single servers. Web applications get it from
+  the ingress in `X-Forwarded-For`.
+- **No senders by name.** Inside an installation too, a service sees the address of a load balancer, not the one behind
+  the name of the caller. Allow private ranges instead of names (see `agent` of `zabbix`).
+- **Setup jobs wait for the finished application**, not for the tables they need: an early attempt can leave half an
+  account behind (see `passbolt`).
+- **Ports** are `private` or `public` there: `localhost` and `address` do not exist and become `private`.
+- Not possible: host preparations, `network_mode`, the Docker socket, host devices.
+
+## Resource limits
+
+Suggested limits are standard Compose: `deploy.resources.limits` with `memory`, `pids` and, rarely, `cpus` per service.
+Decabill fills them into the form of new installations, where they can be changed or removed. Installations without
+limits keep running without them after an update. Decabill versions that do not know the suggestions apply them as fixed
+limits.
+
+The values come from `limits.yaml`:
+
+```sh
+npm run measure -- <compose project> 300   # highest use of a running application, with suggestions
+npm run limits                             # writes limits.yaml into the compose files
+npm run limits -- --check                  # only lists what differs
+```
+
+`npm run limits` never changes a published version: it creates the next patch version, and updates that one until it is
+published. Set `measured: true` once an app's values are based on real use. Runtimes that size themselves by the memory
+they see (Java with `MaxRAMPercentage`) go by the limit, so measure again after changing it.
 
 ## Publishing
 

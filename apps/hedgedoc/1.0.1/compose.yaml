@@ -1,0 +1,74 @@
+services:
+  postgres:
+    image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    environment:
+      POSTGRES_USER: hedgedoc
+      POSTGRES_PASSWORD: ${BUNDLED_DB_PASSWORD}
+      POSTGRES_DB: hedgedoc
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hedgedoc -d hedgedoc"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 512M, pids: 512 }
+
+  hedgedoc:
+    image: quay.io/hedgedoc/hedgedoc:1.12.3@sha256:f25066ac700801f96a8e73c7bcb963ade377ca93e0fd958b98a6b336991504bf
+    environment:
+      CMD_DB_URL: postgres://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}
+      CMD_DOMAIN: ${SITE_HOST}
+      CMD_PROTOCOL_USESSL: "true"
+      CMD_URL_ADDPORT: "false"
+      CMD_SESSION_SECRET: ${SESSION_SECRET}
+      CMD_ALLOW_EMAIL_REGISTER: "${ALLOW_REGISTRATION}"
+      CMD_ALLOW_ANONYMOUS: "${ALLOW_ANONYMOUS}"
+      CMD_ALLOW_ANONYMOUS_EDITS: "true"
+      CMD_IMAGE_UPLOAD_TYPE: filesystem
+    volumes:
+      - uploads:/hedgedoc/public/uploads
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/status',{redirect:'manual',headers:{'X-Forwarded-Proto':'https'}}).then(r=>process.exit(r.status<400?0:1),()=>process.exit(1))"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 60s
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 512M, pids: 1024 }
+
+  # Creates the first account.
+  setup:
+    image: quay.io/hedgedoc/hedgedoc:1.12.3@sha256:f25066ac700801f96a8e73c7bcb963ade377ca93e0fd958b98a6b336991504bf
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        cd /hedgedoc
+        out=$$(bin/manage_users --add "$$ADMIN_EMAIL" --pass "$$ADMIN_PASSWORD" 2>&1) && { echo "Account created"; exit 0; }
+        case "$$out" in *"already exists"*) echo "Already set up";; *) echo "$$out"; exit 1;; esac
+    environment:
+      CMD_DB_URL: postgres://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}
+      CMD_SESSION_SECRET: ${SESSION_SECRET}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    depends_on:
+      hedgedoc:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+    deploy:
+      resources:
+        limits: { memory: 512M, pids: 1024 }
+
+volumes:
+  uploads: {}
+  postgres_data: {}

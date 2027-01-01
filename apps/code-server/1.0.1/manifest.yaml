@@ -1,0 +1,34 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: code-server
+version: 1.0.1
+appVersion: "4.151.0"
+releaseNotes:
+  en: "Suggested resource limits for new installations. Existing ones keep running as they are. Can now also be installed in a Docker Swarm."
+  de: "Vorgeschlagene Ressourcenlimits für neue Installationen. Bestehende laufen unverändert weiter. Lässt sich jetzt auch in einem Docker Swarm installieren."
+targets: [server, swarm]
+resources:
+  minMemoryMb: 1024
+http:
+  - name: web
+    service: code-server
+    port: 8080
+    label: { en: "Editor", de: "Editor" }
+env:
+  - key: PASSWORD
+    label: { en: "Password", de: "Passwort" }
+    secret: true
+    required: true
+    generate: { length: 32, charset: alnum }
+    minLength: 12
+  - key: TIMEZONE
+    label: { en: "Time zone", de: "Zeitzone" }
+    default: "Europe/Berlin"
+    required: true
+    pattern: "[A-Za-z0-9_+/-]{1,64}"
+  - { key: SITE_HOST, value: "${http.web.fqdn}" }
+outputs:
+  - { key: URL, label: { en: "Web interface", de: "Weboberfläche" }, value: "${http.web.url}" }
+  - { key: PASSWORD, label: { en: "Password", de: "Passwort" }, value: "${env.PASSWORD}", secret: true }
+updates:
+  from: ">=1.0.0"

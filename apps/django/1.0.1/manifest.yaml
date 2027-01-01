@@ -1,0 +1,137 @@
+apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: django
+version: 1.0.1
+appVersion: "6.1.4"
+releaseNotes:
+  en: "Suggested resource limits for new installations. Existing ones keep running as they are. Can now also be installed in a Docker Swarm."
+  de: "Vorgeschlagene Ressourcenlimits für neue Installationen. Bestehende laufen unverändert weiter. Lässt sich jetzt auch in einem Docker Swarm installieren."
+targets: [server, swarm]
+resources:
+  minMemoryMb: 512
+http:
+  - name: web
+    service: app
+    port: 8000
+    label: { en: "Website", de: "Website" }
+dependencies:
+  - name: postgres
+    app: postgres
+    version: ">=1.0.0 <2.0.0"
+    label: PostgreSQL
+    bundled: { services: [postgres], volumes: [postgres_data] }
+    provides:
+      HOST: { bundled: "${host.postgres}", app: "${app.outputs.HOST}" }
+      PORT: { bundled: "5432", app: "${app.outputs.PORT}" }
+      PASSWORD: { bundled: "${env.BUNDLED_DB_PASSWORD}", app: "${app.outputs.PASSWORD}" }
+      USER: { bundled: "app", app: "${app.outputs.USER}" }
+      DATABASE: { bundled: "app", app: "${app.outputs.DATABASE}" }
+env:
+  - key: GIT_URL
+    label: { en: "Git repository (HTTPS)", de: "Git-Repository (HTTPS)" }
+    description:
+      en: "Your project. Leave it empty to start with a runnable starter project."
+      de: "Ihr Projekt. Leer lassen, um mit einem lauffähigen Startprojekt zu beginnen."
+    type: url
+  - key: GIT_BRANCH
+    label: { en: "Branch", de: "Branch" }
+    description:
+      en: "Empty: the default branch of the repository."
+      de: "Leer: der Standard-Branch des Repositorys."
+    pattern: "[A-Za-z0-9][A-Za-z0-9._/-]{0,199}"
+  - key: GIT_USER
+    label: { en: "Git user", de: "Git-Benutzer" }
+    description:
+      en: "Only when your Git host asks for a certain user name with the token."
+      de: "Nur wenn Ihr Git-Anbieter zum Token einen bestimmten Benutzernamen verlangt."
+    editable: advanced
+  - key: GIT_TOKEN
+    label: { en: "Access token", de: "Zugriffstoken" }
+    description:
+      en: "For private repositories. Read access is enough."
+      de: "Für private Repositorys. Lesezugriff genügt."
+    secret: true
+  - key: DJANGO_ADMIN_USER
+    label: { en: "Administrator", de: "Administrator" }
+    default: "admin"
+    required: true
+    editable: advanced
+    pattern: "[A-Za-z0-9_.@-]{1,64}"
+  - key: DJANGO_ADMIN_EMAIL
+    label: { en: "Administrator e-mail", de: "E-Mail des Administrators" }
+    type: email
+    default: "admin@${http.web.fqdn}"
+    required: true
+  - key: DJANGO_ADMIN_PASSWORD
+    label: { en: "Administrator password", de: "Administratorpasswort" }
+    description:
+      en: "Used for the first start only; change it in the application afterwards."
+      de: "Nur für den ersten Start; ändern Sie es danach in der Anwendung."
+    secret: true
+    required: true
+    generate: { length: 24, charset: alnum }
+  - key: WSGI_APP
+    label: { en: "Application (module:variable)", de: "Anwendung (Modul:Variable)" }
+    default: "config.wsgi:application"
+    required: true
+    editable: advanced
+    pattern: "[A-Za-z0-9_.]+:[A-Za-z0-9_.]+"
+  - key: WEB_CONCURRENCY
+    label: { en: "Worker processes", de: "Worker-Prozesse" }
+    type: integer
+    default: "2"
+    min: 1
+    max: 64
+    required: true
+    editable: advanced
+  - key: APP_DIRECTORY
+    label: { en: "Folder in the repository", de: "Ordner im Repository" }
+    description:
+      en: "When the project is not in the top folder."
+      de: "Wenn das Projekt nicht im obersten Ordner liegt."
+    default: "."
+    required: true
+    editable: advanced
+    pattern: "[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*"
+  - key: INSTALL_COMMAND
+    label: { en: "Install command", de: "Installationsbefehl" }
+    description:
+      en: "Empty: found automatically."
+      de: "Leer: wird automatisch ermittelt."
+    editable: advanced
+  - key: BUILD_COMMAND
+    label: { en: "Build command", de: "Build-Befehl" }
+    description:
+      en: "Empty: found automatically."
+      de: "Leer: wird automatisch ermittelt."
+    editable: advanced
+  - key: START_COMMAND
+    label: { en: "Start command", de: "Startbefehl" }
+    description:
+      en: "Empty: found automatically."
+      de: "Leer: wird automatisch ermittelt."
+    editable: advanced
+  - key: EXTRA_ENV
+    label: { en: "Further environment variables", de: "Weitere Umgebungsvariablen" }
+    description:
+      en: "NAME=value pairs, separated by semicolons."
+      de: "Paare NAME=Wert, getrennt durch Semikolons."
+    type: text
+    secret: true
+    editable: advanced
+  - { key: BUNDLED_DB_PASSWORD, secret: true, generate: { length: 32, charset: alnum } }
+  - { key: DB_HOST, value: "${dep.postgres.HOST}" }
+  - { key: DB_PORT, value: "${dep.postgres.PORT}" }
+  - { key: DB_USER, value: "${dep.postgres.USER}" }
+  - { key: DB_PASSWORD, value: "${dep.postgres.PASSWORD}" }
+  - { key: DB_NAME, value: "${dep.postgres.DATABASE}" }
+  - { key: SECRET_KEY, secret: true, generate: { length: 64, charset: alnum } }
+  - { key: APP_URL, value: "${http.web.url}" }
+  - { key: APP_HOST, value: "${http.web.fqdn}" }
+outputs:
+  - { key: URL, label: { en: "Website", de: "Website" }, value: "${http.web.url}" }
+  - { key: ADMIN_URL, label: { en: "Administration", de: "Administration" }, value: "${http.web.url}/admin/" }
+  - { key: ADMIN_USER, label: { en: "Administrator", de: "Administrator" }, value: "${env.DJANGO_ADMIN_USER}" }
+  - { key: ADMIN_PASSWORD, label: { en: "Initial administrator password", de: "Erstes Administratorpasswort" }, value: "${env.DJANGO_ADMIN_PASSWORD}", secret: true }
+updates:
+  from: ">=1.0.0"

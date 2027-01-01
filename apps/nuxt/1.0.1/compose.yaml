@@ -1,0 +1,171 @@
+services:
+  # Runs once per deployment: clones or updates the repository. The access token and the Git data stay out of the
+  # application's containers.
+  source:
+    image: alpine/git:v2.56.1@sha256:6b1d697616ee661cada7b2eb3e46202087ccb6aa14cdee2b316b3cf0f2930d06
+    entrypoint: ["sh", "/decabill/source.sh"]
+    environment:
+      GIT_URL: ${GIT_URL}
+      GIT_BRANCH: ${GIT_BRANCH}
+      GIT_USER: ${GIT_USER}
+      GIT_TOKEN: ${GIT_TOKEN}
+      APP_UID: "1000"
+    configs:
+      - source: source_sh
+        target: /decabill/source.sh
+    volumes:
+      - app:/srv
+      - repository:/repository
+    # The image declares a volume here, which would otherwise be left behind.
+    tmpfs:
+      - /git
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+    deploy:
+      resources:
+        limits: { memory: 1G, pids: 512 }
+
+  app:
+    image: node:26.15.1-trixie@sha256:92161bd46fb90ae229ff170d73c37f231bb152f52d2264b72b8ac5d00c760f21
+    user: "1000:1000"
+    init: true
+    entrypoint: ["sh", "/decabill/start.sh"]
+    environment:
+      APP_DIRECTORY: ${APP_DIRECTORY}
+      INSTALL_COMMAND: ${INSTALL_COMMAND}
+      BUILD_COMMAND: ${BUILD_COMMAND}
+      START_COMMAND: ${START_COMMAND}
+      EXTRA_ENV: ${EXTRA_ENV}
+      # A changed repository or branch has to recreate this container, so that it installs and builds again.
+      GIT_URL: ${GIT_URL}
+      GIT_BRANCH: ${GIT_BRANCH}
+      PORT: "3000"
+      HOST: 0.0.0.0
+      HOSTNAME: 0.0.0.0
+      APP_URL: ${APP_URL}
+      APP_HOST: ${APP_HOST}
+      CI: "true"
+    configs:
+      - source: start_sh
+        target: /decabill/start.sh
+    volumes:
+      - app:/srv
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/',{redirect:'manual'}).then(r=>process.exit(r.status<500?0:1),()=>process.exit(1))"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+      start_period: 600s
+    depends_on:
+      source:
+        condition: service_completed_successfully
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 3G, pids: 4096 }
+
+configs:
+  source_sh:
+    content: |
+      set -eu
+      export HOME=/tmp GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/tmp/askpass
+      mkdir -p /srv/app /srv/home
+      echo running > /srv/.source
+      finish() { chown -R "$$APP_UID:$$APP_UID" /srv; echo done > /srv/.source; exit "$${1:-0}"; }
+      if [ -z "$$GIT_URL" ]; then
+        finish
+      fi
+      printf '%s\n' '#!/bin/sh' 'case "$$1" in Username*) printf "%s" "$${GIT_USER:-oauth2}";; *) printf "%s" "$$GIT_TOKEN";; esac' > "$$GIT_ASKPASS"
+      chmod 700 "$$GIT_ASKPASS"
+      git config --global protocol.allow never
+      git config --global protocol.https.allow always
+      git config --global protocol.http.allow always
+      git config --global --add safe.directory '*'
+      repo() { git --git-dir=/repository/git --work-tree=/srv/app "$$@"; }
+      cd /srv/app
+      if [ ! -d /repository/git ]; then
+        rm -rf /repository/new
+        git clone --quiet --no-checkout $${GIT_BRANCH:+--branch "$$GIT_BRANCH"} --separate-git-dir=/repository/new "$$GIT_URL" /tmp/clone
+        if [ -n "$$(ls -A /srv/app)" ]; then
+          kept="previous-$$(date +%Y%m%d-%H%M%S)"
+          echo "Keeping the files that were here before in $$kept"
+          mkdir "/srv/$$kept"
+          find /srv/app -mindepth 1 -maxdepth 1 -exec mv {} "/srv/$$kept/" \;
+        fi
+        mv /repository/new /repository/git
+        git --git-dir=/repository/git config --unset core.worktree || true
+        repo reset --quiet --hard
+        echo "Cloned $$(repo log -1 --format='%h %s')"
+        finish
+      fi
+      repo remote set-url origin "$$GIT_URL"
+      if ! repo fetch --quiet --prune origin; then
+        echo "WARNING: the repository could not be read. The files of the last deployment stay in use."
+        finish
+      fi
+      repo remote set-head origin --auto > /dev/null 2>&1 || true
+      branch="$${GIT_BRANCH:-$$(repo symbolic-ref --short refs/remotes/origin/HEAD | sed 's#^origin/##')}"
+      if [ "$$(repo branch --show-current)" != "$$branch" ] && ! repo checkout --quiet "$$branch"; then
+        echo "WARNING: local changes conflict with the branch $$branch. The local state stays in use."
+        finish
+      fi
+      if repo merge --quiet --ff-only "origin/$$branch"; then
+        echo "At $$(repo log -1 --format='%h %s')"
+      else
+        echo "WARNING: local changes conflict with the repository. The local state stays in use."
+      fi
+      finish
+  start_sh:
+    content: |
+      set -euf
+      export HOME=/srv/home
+      if [ -n "$${EXTRA_ENV:-}" ]; then
+        old_ifs=$$IFS; IFS=';'
+        for pair in $$EXTRA_ENV; do
+          pair=$$(printf '%s' "$$pair" | sed 's/^ *//')
+          case "$$pair" in
+            '') ;;
+            [A-Za-z_]*=*) export "$$pair" ;;
+            *) echo "Ignored a variable without a valid name or value" ;;
+          esac
+        done
+        IFS=$$old_ifs
+      fi
+      unset EXTRA_ENV
+      # A swarm starts this container together with the source service: a new container waits until the files are complete.
+      # After an update it gives the source service a few seconds to begin.
+      n=0
+      while [ ! -f /tmp/built ] && { [ "$$(cat /srv/.source 2> /dev/null)" != done ] || { [ "$$n" -lt 20 ] && [ -z "$$(find /srv/.source -mmin -1)" ]; }; }; do
+        n=$$((n + 1)); sleep 1
+      done
+      cd /srv/app
+      if [ -z "$$(ls -A .)" ]; then
+        echo "Creating the starter project"
+        npx -y nuxi@4.2.0 init . --template minimal --packageManager npm --gitInit=false --install=false --modules="" --force
+      fi
+      cd "$$APP_DIRECTORY"
+      export NEXT_TELEMETRY_DISABLED=1 NUXT_TELEMETRY_DISABLED=1 NG_CLI_ANALYTICS=false
+      # A new container installs and builds; a restart of the same one starts right away.
+      if [ ! -f /tmp/built ]; then
+        if [ -n "$$INSTALL_COMMAND" ]; then sh -c "$$INSTALL_COMMAND"; else
+          if [ -f pnpm-lock.yaml ]; then npx -y pnpm@12 install --frozen-lockfile
+          elif [ -f yarn.lock ]; then npx -y yarn@1.22.22 install --frozen-lockfile
+          elif [ -f package-lock.json ]; then npm ci --include=dev --no-audit --no-fund
+          elif [ -f package.json ]; then npm install --include=dev --no-audit --no-fund
+          fi
+        fi
+        if [ -n "$$BUILD_COMMAND" ]; then sh -c "$$BUILD_COMMAND"; else
+          if [ -f package.json ]; then npm run build --if-present; fi
+        fi
+        touch /tmp/built
+      fi
+      if [ -n "$$START_COMMAND" ]; then exec sh -c "$$START_COMMAND"; fi
+      export NODE_ENV=production
+      exec node .output/server/index.mjs
+
+volumes:
+  app: {}
+  repository: {}

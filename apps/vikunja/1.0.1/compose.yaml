@@ -1,0 +1,75 @@
+services:
+  postgres:
+    image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    environment:
+      POSTGRES_USER: vikunja
+      POSTGRES_PASSWORD: ${BUNDLED_DB_PASSWORD}
+      POSTGRES_DB: vikunja
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vikunja -d vikunja"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 512M, pids: 512 }
+
+  # Runs once per deployment: a new volume belongs to root, the application runs as user 1000.
+  prepare:
+    image: busybox:1.37.0@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+    command: ["sh", "-c", "chown 1000 /v/files"]
+    volumes:
+      - files:/v/files
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+    deploy:
+      resources:
+        limits: { memory: 128M, pids: 256 }
+
+  vikunja:
+    image: vikunja/vikunja:2.9.1@sha256:16a1048ae97df4a591b5f58e7481445c96a1fbc66bf63c0d76533259612f200a
+    environment:
+      VIKUNJA_SERVICE_PUBLICURL: ${SITE_URL}/
+      VIKUNJA_SERVICE_SECRET: ${SERVICE_SECRET}
+      VIKUNJA_SERVICE_JWTSECRET: ${SERVICE_SECRET}
+      VIKUNJA_SERVICE_ENABLEREGISTRATION: "${ALLOW_REGISTRATION}"
+      VIKUNJA_SERVICE_TIMEZONE: ${TIMEZONE}
+      VIKUNJA_DATABASE_TYPE: postgres
+      VIKUNJA_DATABASE_HOST: ${DB_HOST}:${DB_PORT}
+      VIKUNJA_DATABASE_USER: ${DB_USER}
+      VIKUNJA_DATABASE_PASSWORD: ${DB_PASSWORD}
+      VIKUNJA_DATABASE_DATABASE: ${DB_NAME}
+      VIKUNJA_FILES_BASEPATH: /files
+      VIKUNJA_MAILER_ENABLED: "${MAIL_ENABLED}"
+      VIKUNJA_MAILER_HOST: ${SMTP_HOST}
+      VIKUNJA_MAILER_PORT: "${SMTP_PORT}"
+      VIKUNJA_MAILER_USERNAME: ${SMTP_USER}
+      VIKUNJA_MAILER_PASSWORD: ${SMTP_PASSWORD}
+      VIKUNJA_MAILER_FROMEMAIL: ${EMAIL_FROM}
+    volumes:
+      - files:/files
+    healthcheck:
+      test: ["CMD", "/app/vikunja/vikunja", "healthcheck"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 60s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      prepare:
+        condition: service_completed_successfully
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 512M, pids: 1024 }
+
+volumes:
+  files: {}
+  postgres_data: {}

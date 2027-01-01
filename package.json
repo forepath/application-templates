@@ -9,7 +9,9 @@
     "build-index": "node scripts/build-index.mjs",
     "sign": "node scripts/sign-index.mjs",
     "verify": "node scripts/verify-index.mjs",
-    "keygen": "node scripts/keygen.mjs"
+    "keygen": "node scripts/keygen.mjs",
+    "limits": "node scripts/limits.mjs",
+    "measure": "node scripts/measure.mjs"
   },
   "dependencies": {
     "yaml": "2.9.1"
