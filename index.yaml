@@ -5,7 +5,7 @@ repository:
   title:
     en: Decabill official templates
     de: Offizielle Decabill-Vorlagen
-generatedAt: 2027-01-01T16:39:46.240Z
+generatedAt: 2027-01-01T16:42:26.605Z
 apps:
   - name: actual-budget
     title: Actual Budget
